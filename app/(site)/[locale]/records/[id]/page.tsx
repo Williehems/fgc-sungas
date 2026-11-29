@@ -1,0 +1,103 @@
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { Markdown } from "@/components/markdown";
+import { formatDay } from "@/lib/dates";
+import { pickLocale } from "@/lib/i18n-content";
+import { buildPageMetadata } from "@/lib/metadata";
+import { getRecord } from "@/lib/queries";
+
+export const revalidate = 60;
+
+// generateMetadata and the page both need the record. React's cache dedupes
+// them into one query per request (unlike fetch, a raw pg call is not deduped).
+const loadRecord = cache(getRecord);
+
+export async function generateMetadata({
+  params: { locale, id },
+}: {
+  params: { locale: string; id: string };
+}) {
+  const record = await loadRecord(id);
+  if (!record) {
+    const t = await getTranslations({ locale, namespace: "records" });
+    return { title: t("heading") };
+  }
+  const title = pickLocale(record.title, locale as Locale);
+  // The layout canonical is the locale root, so without this every record
+  // declared itself a duplicate of the homepage and was effectively de-indexed.
+  // The body's first paragraph makes a better description than the heading.
+  const description =
+    pickLocale(record.body, locale as Locale).replace(/[#*_>`]/g, "").trim().slice(0, 160) ||
+    title;
+
+  return buildPageMetadata(locale, {
+    title,
+    description,
+    path: `records/${id}`,
+    image: record.image_url || "/og.jpg",
+    type: "article",
+  });
+}
+
+export default async function RecordPage({
+  params: { locale, id },
+}: {
+  params: { locale: string; id: string };
+}) {
+  setRequestLocale(locale);
+  const record = await loadRecord(id);
+  if (!record) notFound();
+
+  const t = await getTranslations({ locale, namespace: "records" });
+  const tc = await getTranslations({ locale, namespace: "common" });
+  const activeLocale = locale as Locale;
+
+  return (
+    <article className="mx-auto max-w-3xl px-4 pb-16 pt-10 sm:pb-24 sm:pt-14">
+      <Link
+        href="/records"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/60 transition hover:text-ink"
+      >
+        <span aria-hidden>&larr;</span>
+        {tc("back")}
+      </Link>
+
+      {record.image_url && (
+        <div className="fade-in mt-6 overflow-hidden rounded-2xl ring-1 ring-ink/10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={record.image_url}
+            alt=""
+            className="h-auto w-full object-cover"
+          />
+        </div>
+      )}
+
+      <header className="fade-in mt-6">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          <span className="rounded-full bg-brand-blue/10 px-2.5 py-0.5 text-xs font-medium text-brand-blue ring-1 ring-brand-blue/20">
+            {t(`types.${record.type}`)}
+          </span>
+          <time dateTime={record.date} className="text-ink/55">
+            {formatDay(record.date, activeLocale)}
+          </time>
+        </div>
+
+        <h1 className="mt-4 text-balance display text-3xl leading-tight sm:text-4xl">
+          {pickLocale(record.title, activeLocale)}
+        </h1>
+        <span
+          className="mt-5 block h-1 w-10 rounded-full bg-accent"
+          aria-hidden
+        />
+      </header>
+
+      <div className="mt-6">
+        <Markdown>{pickLocale(record.body, activeLocale)}</Markdown>
+      </div>
+    </article>
+  );
+}

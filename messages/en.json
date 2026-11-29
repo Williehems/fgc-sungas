@@ -1,0 +1,166 @@
+{
+  "site": {
+    "name": "Foursquare Gospel Church, Sungas",
+    "tagline": "Land of Fulfilled Destiny"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "beliefs": "What We Believe",
+    "records": "Records",
+    "welcomeMessages": "Welcome Messages",
+    "bibleStudy": "Bible Study",
+    "hymns": "Hymns",
+    "events": "Events",
+    "visit": "Plan Your Visit",
+    "contact": "Contact",
+    "menu": "Open menu",
+    "closeMenu": "Close menu",
+    "more": "More"
+  },
+  "hero": {
+    "heading": "You are welcome here",
+    "subheading": "Foursquare Gospel Church, Sungas. A family in Bariga, growing together in the Word.",
+    "ctaPrimary": "Plan a visit",
+    "ctaSecondary": "Service times"
+  },
+  "tiles": {
+    "records": {
+      "title": "Records",
+      "subtitle": "Minutes, reports and summaries"
+    },
+    "welcomeMessages": {
+      "title": "Welcome Messages",
+      "subtitle": "A word for every visitor"
+    },
+    "bibleStudy": {
+      "title": "Thursday Bible Study",
+      "subtitle": "Listen to the midweek teaching"
+    },
+    "visit": {
+      "title": "Plan Your Visit",
+      "subtitle": "Service times and directions"
+    }
+  },
+  "home": {
+    "quickLinksEyebrow": "Find your way in",
+    "welcomeEyebrow": "Believing in God's Word and Spirit",
+    "welcomeHeading": "Hello and welcome",
+    "welcomeCta": "More about us",
+    "visitEyebrow": "A place for you",
+    "visitHeading": "There is room for you here",
+    "visitBody": "Whether it is your first time or you are returning home, come and worship with us this week.",
+    "latestEyebrow": "From the church",
+    "latestHeading": "Latest records",
+    "latestViewAll": "View all records",
+    "communityEyebrow": "Come and see",
+    "communityHeading": "Grow with us in the Word",
+    "communityBody": "A family in Bariga, gathering to worship God and to welcome everyone through our doors.",
+    "communityCta": "About our church"
+  },
+  "services": {
+    "heading": "Service Times",
+    "sunday": "Sunday Worship Service",
+    "midweek": "Midweek Service",
+    "bibleStudy": "Thursday Bible Study",
+    "online": "Online",
+    "eyebrow": "Weekly Gatherings",
+    "featured": "Featured"
+  },
+  "footer": {
+    "visitHeading": "Visit Us",
+    "servicesHeading": "Service Times",
+    "connectHeading": "Connect",
+    "rights": "All rights reserved."
+  },
+  "localeSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "yo": "Yorùbá",
+    "pcm": "Pidgin"
+  },
+  "common": {
+    "readMore": "Read more",
+    "listen": "Listen",
+    "back": "Back",
+    "loading": "One moment...",
+    "empty": "Nothing here yet.",
+    "openInMaps": "Open in Google Maps"
+  },
+  "about": {
+    "heading": "About Our Church",
+    "intro": "Foursquare Gospel Church, Sungas is a family of believers in Bariga, Shomolu, Lagos. We gather to worship God, to grow in His Word, and to welcome everyone who comes through our doors.",
+    "foursquareHeading": "The Foursquare Gospel",
+    "foursquareBody": "Our name and our emblem hold four truths about Jesus Christ: the Saviour who redeems, the Baptiser with the Holy Spirit, the Healer who makes whole, and the Soon-Coming King. The four quadrants of our logo carry these four truths.",
+    "leadershipHeading": "Our Leadership",
+    "leadershipEmpty": "Profiles of our pastor and leaders will be shared here soon."
+  },
+  "visit": {
+    "heading": "Plan Your Visit",
+    "intro": "We would love to worship with you. Whether it is your first time or you are returning home, there is a place for you here.",
+    "whereHeading": "Where We Are",
+    "whereBody": "We meet on 8th Kadiri Street, Bariga, in Shomolu, Lagos. Look out for the church signboard along the street.",
+    "expectHeading": "What to Expect",
+    "expectBody": "Come as you are. Our services are full of warmth and unhurried, with worship, prayer and teaching from the Bible. Thursday Bible Study also holds online.",
+    "wearHeading": "What to Wear",
+    "wearBody": "There is no dress code. Come in whatever you are comfortable in. You will find some in traditional attire and others in everyday clothes, and you are welcome exactly as you are.",
+    "kidsHeading": "Coming with Children",
+    "kidsBody": "Children are very welcome. Families worship together, and little ones are never a disturbance here. If you need anything for your child, an usher will be glad to help.",
+    "arrivalHeading": "Arriving and Parking",
+    "arrivalBody": "Try to come a few minutes early so you can settle in. Street parking is available nearby, and an usher at the entrance will help you find a seat.",
+    "firstTimeHeading": "First Time?",
+    "firstTimeBody": "If it is your first visit, simply let an usher know at the door. There is no pressure and no obligation. We would just love to welcome you and pray with you if you wish."
+  },
+  "contact": {
+    "heading": "Contact Us",
+    "intro": "Have a question, a prayer request, or would you like to plan a visit? Reach out and we will be glad to hear from you.",
+    "addressHeading": "Visit or Write",
+    "connectHeading": "Reach Us",
+    "empty": "More contact details are coming soon."
+  },
+  "events": {
+    "heading": "Events",
+    "intro": "Services, programmes and special gatherings at Foursquare Gospel Church, Sungas.",
+    "empty": "There are no upcoming events at the moment. Please check back soon."
+  },
+  "records": {
+    "heading": "Records",
+    "intro": "Minutes of our meetings, ministry and annual reports, and summaries of what God is doing among us.",
+    "empty": "No records have been published yet. Please check back soon.",
+    "types": {
+      "minutes": "Minutes",
+      "report": "Report",
+      "other": "Record"
+    }
+  },
+  "welcomeMessages": {
+    "heading": "Welcome Messages",
+    "intro": "A word of welcome for every visitor, and for every member returning home.",
+    "empty": "No welcome messages have been shared yet. Please check back soon."
+  },
+  "bibleStudy": {
+    "heading": "Thursday Bible Study",
+    "intro": "Recordings of our midweek teaching, so you can listen again or catch up on a study you missed.",
+    "empty": "No Bible Study recordings have been shared yet. Please check back soon."
+  },
+  "tenets": {
+    "heading": "What We Believe",
+    "intro": "The twenty-two tenets of faith of the Foursquare Gospel Church, the truths we hold and teach.",
+    "empty": "Our statement of faith will be shared here soon."
+  },
+  "hymns": {
+    "heading": "Hymns",
+    "intro": "Hymns we sing together, gathered here so you can follow along and carry them with you through the week.",
+    "empty": "No hymns have been added yet. Please check back soon."
+  },
+  "notFound": {
+    "title": "This page wandered off",
+    "body": "We could not find what you were looking for. It may have moved, or the link may be out of date.",
+    "cta": "Back to home"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "The page could not load. Please try again — if it keeps happening, come back in a little while.",
+    "retry": "Try again"
+  }
+}

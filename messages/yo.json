@@ -1,0 +1,167 @@
+{
+  "site": {
+    "name": "Foursquare Gospel Church, Sungas",
+    "tagline": "Ilẹ̀ Àyànmọ́ Tí Ó Ṣẹ"
+  },
+  "nav": {
+    "home": "Ilé",
+    "about": "Nípa Wa",
+    "beliefs": "Ohun Tí A Gbàgbọ́",
+    "records": "Àkọsílẹ̀",
+    "welcomeMessages": "Ọ̀rọ̀ Ìkíni",
+    "bibleStudy": "Ìkẹ́kọ̀ọ́ Bíbélì",
+    "hymns": "Àwọn Orin",
+    "events": "Àwọn Ìṣẹ̀lẹ̀",
+    "visit": "Ṣètò Ìbẹ̀wò Rẹ",
+    "contact": "Kàn Sí Wa",
+    "menu": "Ṣí àkójọ",
+    "closeMenu": "Ti àkójọ",
+    "more": "Àwọn Mìíràn"
+  },
+  "hero": {
+    "heading": "Ẹ káàbọ̀ sí ọ̀dọ̀ wa",
+    "subheading": "Foursquare Gospel Church, Sungas. Ìdílé kan ní Bariga, tí ń dàgbà pọ̀ nínú Ọ̀rọ̀ Ọlọ́run.",
+    "ctaPrimary": "Ṣètò ìbẹ̀wò",
+    "ctaSecondary": "Àkókò ìsìn"
+  },
+  "home": {
+    "quickLinksEyebrow": "Wa ọna rẹ",
+    "welcomeEyebrow": "Bí a ṣe ní ìgbàgbọ́",
+    "welcomeHeading": "Káabọ̀",
+    "welcomeCta": "Kọ́ sí i",
+    "visitEyebrow": "Aaye fun ọ",
+    "visitHeading": "Ibi ti o wa",
+    "visitBody": "Bóyá ó jẹ́ ìbẹ̀rẹ̀ rẹ tàbí o padà, wá wà níbẹ̀",
+    "latestEyebrow": "Tuntun",
+    "latestHeading": "Àwọn ohun tó ṣẹ̀ṣẹ̀",
+    "latestViewAll": "Wo gbogbo",
+    "communityEyebrow": "Jọ́ wá",
+    "communityHeading": "Jọ́ pọ̀ mọ́ wa",
+    "communityBody": "Ẹbí kan ní Bariga, ń jọ̀sìn Ọlọ́run",
+    "communityCta": "Kọ́ sí i nípa wa"
+  },
+  "tiles": {
+    "records": {
+      "title": "Àkọsílẹ̀",
+      "subtitle": "Àkọsílẹ̀ ìpàdé, ìròyìn àti àkópọ̀"
+    },
+    "welcomeMessages": {
+      "title": "Ọ̀rọ̀ Ìkíni",
+      "subtitle": "Ọ̀rọ̀ fún gbogbo àlejò"
+    },
+    "bibleStudy": {
+      "title": "Ìkẹ́kọ̀ọ́ Bíbélì Ọjọ́bọ̀",
+      "subtitle": "Tẹ́tí sí ẹ̀kọ́ àárín ọ̀sẹ̀"
+    },
+    "visit": {
+      "title": "Ṣètò Ðbẹ̀wò Rẹ",
+      "subtitle": "Àkókò ìsìn àti ọ̀nà",
+      "wearHeading": "Aṣọ tí ó yẹ kí o wọ",
+      "wearBody": "Kò sí kóòdì àṣọ. Wọ ohun tí o wọ̀nù.",
+      "kidsHeading": "Pẹ̀lú ọmọ",
+      "kidsBody": "Ọmọ wá a bọ̀. Ẹ̀bí ń wá kí ó lè rí ṣí",
+      "arrivalHeading": "Dẹ́ wá àti àpáròkì",
+      "arrivalBody": "Yara kí á dé",
+      "firstTimeHeading": "Ìgbà àkọ́kọ́?",
+      "firstTimeBody": "Ṣe e sọ fún wa ní ilé ìwọ̀n"
+    }
+  },
+  "services": {
+    "heading": "Àkókò Ìsìn",
+    "sunday": "Ìsìn Ọjọ́ Àìkú",
+    "midweek": "Ìsìn Àárín Ọ̀sẹ̀",
+    "bibleStudy": "Ìkẹ́kọ̀ọ́ Bíbélì Ọjọ́bọ̀",
+    "online": "Lórí Ayélujára",
+    "eyebrow": "Àwọn Ìpàdé Ọ̀sẹ̀",
+    "featured": "Pàtàkì"
+  },
+  "footer": {
+    "visitHeading": "Bẹ̀ Wá Wò",
+    "servicesHeading": "Àkókò Ìsìn",
+    "connectHeading": "Bá Wa Sọ̀rọ̀",
+    "rights": "Gbogbo ẹ̀tọ́ ni a fi pamọ́."
+  },
+  "localeSwitcher": {
+    "label": "Èdè",
+    "en": "English",
+    "yo": "Yorùbá",
+    "pcm": "Pidgin"
+  },
+  "common": {
+    "readMore": "Ka síwájú",
+    "listen": "Tẹ́tí sí",
+    "back": "Padà",
+    "loading": "Ìṣẹ́jú kan...",
+    "empty": "Kò sí nǹkan níbí síbẹ̀.",
+    "openInMaps": "Ṣí i ní Google Maps"
+  },
+  "about": {
+    "heading": "Nípa Ìjọ Wa",
+    "intro": "Foursquare Gospel Church, Sungas jẹ́ ìdílé àwọn onígbàgbọ́ ní Bariga, Shomolu, Èkó. A kójọpọ̀ láti jọ́sìn Ọlọ́run, láti dàgbà nínú Ọ̀rọ̀ Rẹ̀, àti láti kí gbogbo ẹni tí ó bá wọlé wá káàbọ̀.",
+    "foursquareHeading": "Ìhìnrere Foursquare",
+    "foursquareBody": "Orúkọ wa àti àmì wa gbé òtítọ́ mẹ́rin nípa Jésù Krístì: Olùgbàlà tí ó ra ni padà, Olùbatisí pẹ̀lú Ẹ̀mí Mímọ́, Olùwòsàn tí ó mú ni lára dá, àti Ọba tí ń bọ̀ láìpẹ́. Àwọn igun mẹ́rin àmì wa gbé òtítọ́ mẹ́rin wọ̀nyí.",
+    "leadershipHeading": "Àwọn Aṣáájú Wa",
+    "leadershipEmpty": "A ó pín ìtàn àwọn pásítọ̀ àti aṣáájú wa níbí láìpẹ́."
+  },
+  "visit": {
+    "heading": "Ṣètò Ìbẹ̀wò Rẹ",
+    "intro": "Inú wa yóò dùn láti jọ́sìn pẹ̀lú rẹ. Yálà ìgbà àkọ́kọ́ rẹ ni tàbí o ń padà wálé, ààyè wà fún ọ níbí.",
+    "whereHeading": "Ibi Tí A Wà",
+    "whereBody": "A máa ń pàdé ní 8th Kadiri Street, Bariga, ní Shomolu, Èkó. Wá àmì-ìdánimọ̀ ìjọ ní ẹ̀gbẹ́ ọ̀nà.",
+    "expectHeading": "Ohun Tí O Lè Retí",
+    "expectBody": "Wá bí o ti wà. Ìsìn wa kún fún ìfẹ́, kò sì ní kánjúkánjú, pẹ̀lú ìjọ́sìn, àdúrà àti ẹ̀kọ́ Bíbélì. Ìkẹ́kọ̀ọ́ Bíbélì Ọjọ́bọ̀ tún ń wáyé lórí Ayélujára."
+  },
+  "contact": {
+    "heading": "Kàn Sí Wa",
+    "intro": "Ṣé o ní ìbéèrè, ìbéèrè àdúrà, tàbí o fẹ́ ṣètò ìbẹ̀wò? Kàn sí wa, inú wa yóò sì dùn láti gbọ́ lọ́wọ́ rẹ.",
+    "addressHeading": "Bẹ̀ Wá Wò tàbí Kọ̀wé Sí Wa",
+    "connectHeading": "Bá Wa Sọ̀rọ̀",
+    "empty": "A ó pèsè àwọn àlàyé ìkànsí sí i láìpẹ́."
+  },
+  "events": {
+    "heading": "Àwọn Ìṣẹ̀lẹ̀",
+    "intro": "Àwọn ìsìn, ètò àti ìpàdé pàtàkì ní Foursquare Gospel Church, Sungas.",
+    "empty": "Kò sí ìṣẹ̀lẹ̀ tí ń bọ̀ lọ́wọ́lọ́wọ́. Jọ̀wọ́ padà wá bẹ̀ wò láìpẹ́."
+  },
+  "records": {
+    "heading": "Àkọsílẹ̀",
+    "intro": "Àkọsílẹ̀ àwọn ìpàdé wa, ìròyìn iṣẹ́-ìsìn àti ti ọdún, àti àkópọ̀ ohun tí Ọlọ́run ń ṣe láàrin wa.",
+    "empty": "A kò tí ì gbé àkọsílẹ̀ kankan síbí. Jọ̀wọ́ padà wá bẹ̀ wò láìpẹ́.",
+    "types": {
+      "minutes": "Àkọsílẹ̀ Ìpàdé",
+      "report": "Ìròyìn",
+      "other": "Àkọsílẹ̀"
+    }
+  },
+  "welcomeMessages": {
+    "heading": "Ọ̀rọ̀ Ìkíni",
+    "intro": "Ọ̀rọ̀ ìkíni fún gbogbo àlejò, àti fún olúkúlùkù tí ń padà wálé.",
+    "empty": "A kò tí ì pín ọ̀rọ̀ ìkíni kankan. Jọ̀wọ́ padà wá bẹ̀ wò láìpẹ́."
+  },
+  "bibleStudy": {
+    "heading": "Ìkẹ́kọ̀ọ́ Bíbélì Ọjọ́bọ̀",
+    "intro": "Ìgbàsílẹ̀ ẹ̀kọ́ àárín ọ̀sẹ̀ wa, kí o lè tẹ́tí sí i lẹ́ẹ̀kan sí i tàbí kí o bá ẹ̀kọ́ tí o pàdánù.",
+    "empty": "A kò tí ì pín ìgbàsílẹ̀ Ìkẹ́kọ̀ọ́ Bíbélì kankan. Jọ̀wọ́ padà wá bẹ̀ wò láìpẹ́."
+  },
+  "notFound": {
+    "title": "Ojú-ìwé yìí ti sọnù",
+    "body": "A kò rí ohun tí ẹ ń wá. Ó lè ti kó lọ, tàbí ọ̀nà-àsopọ̀ náà ti di àtijọ́.",
+    "cta": "Padà sí ilé"
+  },
+  "error": {
+    "title": "Nǹkan kan ṣàṣìṣe",
+    "body": "Ojú-ìwé kò lọ́wọ́. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i — bí ó bá ń tẹ̀síwájú, padà wá lẹ́yìn díẹ̀.",
+    "retry": "Gbìyànjú lẹ́ẹ̀kan sí i"
+  },
+  "tenets": {
+    "heading": "Ohun Tí A Gbàgbọ́",
+    "intro": "Àwọn àkànṣe méjìlá àdójú ti Igbagbọ́ Foursquare Gospel, àwọn otito tí a ń kọ́ àti ṣègbé.",
+    "empty": "A ó pín ìtàn ìgbagbọ́ wa níbí láìpẹ́."
+  },
+  "hymns": {
+    "heading": "Àwọn Orin",
+    "intro": "Àwọn orin tí a máa kọ́ pẹlu rẹ̀ kí o lè tẹ́lẹ̀, ṣíṣe pẹ̀lú ọ̀sẹ̀.",
+    "empty": "A kò ti fi orin kankan sí i níbí. Jọ̀wọ́ padà wá lẹ́kùn-ún."
+  }
+}
+

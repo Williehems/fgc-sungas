@@ -1,0 +1,220 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff; /* opaque white — the theme uses flat photo/colour sections */
+  --foreground: #1c2b3a; /* ink */
+
+  /* Display + accent faces (imported in the locale layout). Noto stays the
+     Yoruba-glyph fallback under both stacks. */
+  --font-poppins: "Poppins";
+  --font-playfair: "Playfair Display Variable";
+  --font-noto-sans: "Noto Sans Variable";
+  --font-noto-serif: "Noto Serif Variable";
+
+  /* Foursquare logo colors & theme accents.
+     --accent is one step darker than the logo red so white-on-accent buttons
+     and accent-on-white text both clear WCAG AA (5.0:1 instead of 3.93:1).
+     --brand-red keeps the exact logo red for non-text surfaces. */
+  --accent: #d22f35;
+  --accent-dark: #a9242a;
+  --brand-red: #ee3b41;
+  --brand-blue: #2867ae;
+  --brand-gold: #f2a646;
+  --brand-magenta: #cd4695;
+  --band-slate: #1c2b3a;
+
+  /* Vertical rhythm between full-width sections. */
+  --section-space: clamp(4rem, 3rem + 5vw, 8rem);
+}
+
+html {
+  background-color: var(--background);
+}
+
+body {
+  color: var(--foreground);
+  font-family: var(--font-noto-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-poppins), var(--font-noto-sans), system-ui, sans-serif;
+}
+
+@layer base {
+  /* Keyboard focus: one consistent brand ring for any focusable element that
+     doesn't define its own. :focus-visible so mouse clicks stay ring-free. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  ::selection {
+    background: rgba(238, 59, 65, 0.22);
+  }
+
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  /*
+   * Editorial type from the reference theme. `.display` forces the heavy
+   * geometric sans (Poppins) for hero + section headlines; `.eyebrow` is the
+   * italic-serif accent line (Playfair) in accent red, uppercase and spaced.
+   */
+  .display {
+    font-family: var(--font-poppins), var(--font-noto-sans), system-ui,
+      sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .eyebrow {
+    font-family: var(--font-playfair), var(--font-noto-serif), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  /*
+   * Solid accent "DONATE" pill: the theme's primary CTA. Uppercase, spaced.
+   */
+  .btn-donate {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: var(--accent);
+    padding: 0.75rem 1.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.8125rem;
+    color: #fff;
+    transition:
+      background-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .btn-donate:hover {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+  }
+
+  /*
+   * Ghost pill: thin-outline, uppercase, spaced — the quiet secondary CTA.
+   * Default reads on light; `.pill-ghost-invert` for dark photo/colour blocks.
+   */
+  .pill-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(28, 43, 58, 0.25);
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.8125rem;
+    color: #1c2b3a;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .pill-ghost:hover {
+    background: rgba(28, 43, 58, 0.06);
+    border-color: rgba(28, 43, 58, 0.45);
+  }
+  .pill-ghost-invert {
+    border-color: rgba(255, 255, 255, 0.6);
+    color: #fff;
+  }
+  .pill-ghost-invert:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: #fff;
+  }
+
+  /*
+   * Full-bleed photo surface with a colour-multiply overlay, for the hero and
+   * CTA banners. Put the <Image> as the first child (absolute, object-cover)
+   * and content above `.overlay-photo::after`. The ::after tint keeps white
+   * text legible over any photo.
+   */
+  .overlay-photo {
+    position: relative;
+    isolation: isolate;
+  }
+  .overlay-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      rgba(43, 57, 72, 0.55),
+      rgba(43, 57, 72, 0.78)
+    );
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/*
+ * Scroll-reveal base state. Elements marked `.reveal` start hidden + shifted;
+ * the IntersectionObserver in hooks/use-reveal.ts adds `.is-visible` once they
+ * enter the viewport. Gated behind reduced-motion below — when a user prefers
+ * reduced motion the base state is neutral so content is never hidden.
+ */
+.reveal {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .fade-in {
+    animation: fade-in 0.35s ease-out both;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

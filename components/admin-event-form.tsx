@@ -1,0 +1,240 @@
+"use client";
+
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import { AdminImagePicker } from "@/components/admin-image-picker";
+import { Markdown } from "@/components/markdown";
+import { fromLagosInput, toLagosInput } from "@/lib/datetime";
+import type { Translatable } from "@/lib/i18n-content";
+
+/** Shape exchanged between the admin event form and `/admin/api/events`. */
+export type EventForm = {
+  title: Translatable;
+  description: Translatable | null;
+  /** ISO instant (`YYYY-MM-DDTHH:MM` for datetime-local). */
+  eventDate: string;
+  location?: string;
+  imageUrl?: string;
+};
+
+const LOCALES: Array<"en" | "yo" | "pcm"> = ["en", "yo", "pcm"];
+
+/**
+ * Shared client editor for an `events` row. Controlled via `value`/`onChange`;
+ * the parent owns the mutable draft and the persistence step (`onSave`),
+ * which differs between POST (new) and PUT (edit).
+ */
+export function AdminEventForm({
+  value: form,
+  onChange,
+  saving,
+  error,
+  apiError,
+  onSave,
+  submitLabel = "Save",
+}: {
+  value: EventForm;
+  onChange: (value: EventForm) => void;
+  saving: boolean;
+  error: string;
+  apiError: string | null;
+  onSave: (form: EventForm) => Promise<void>;
+  submitLabel?: string;
+}) {
+  const [preview, setPreview] = useState(false);
+  function setField(
+    field: "title",
+    locale: "en" | "yo" | "pcm",
+    next: string,
+  ) {
+    const src = form[field];
+    onChange({
+      ...form,
+      [field]: { en: src.en, yo: src.yo, pcm: src.pcm, [locale]: next },
+    });
+  }
+
+  function setDescriptionField(
+    locale: "en" | "yo" | "pcm",
+    next: string,
+  ) {
+    const src = form.description ?? { en: "", yo: "", pcm: "" };
+    onChange({
+      ...form,
+      description: { en: src.en, yo: src.yo, pcm: src.pcm, [locale]: next },
+    });
+  }
+
+  function clearDescription() {
+    onChange({ ...form, description: null });
+  }
+
+  function enableDescription() {
+    onChange({ ...form, description: { en: "", yo: "", pcm: "" } });
+  }
+
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        await onSave(form);
+      }}
+      className="space-y-6"
+    >
+      {apiError && (
+        <p className="rounded-md bg-brand-red/10 px-3 py-2 text-sm text-brand-red">
+          {apiError}
+        </p>
+      )}
+      {error && <p className="text-sm text-brand-red">{error}</p>}
+
+      <div className="space-y-1">
+        <label className="block text-sm font-medium text-ink">
+          Title
+        </label>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          {LOCALES.map((locale) => (
+            <div key={locale} className="flex-1">
+              <label
+                htmlFor={`title-${locale}`}
+                className="block text-xs text-ink/50"
+              >
+                {locale.toUpperCase()}
+              </label>
+              <input
+                id={`title-${locale}`}
+                value={form.title[locale] ?? ""}
+                onChange={(e) => setField("title", locale, e.target.value)}
+                className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <div className="flex items-center justify-between">
+          <label className="block text-sm font-medium text-ink">
+            Description (optional, Markdown)
+          </label>
+          <div className="flex items-center gap-3">
+            {form.description ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setPreview((v) => !v)}
+                  className="text-xs font-medium text-ink/60 hover:text-accent"
+                >
+                  {preview ? "Hide preview" : "Preview"}
+                </button>
+                <button
+                  type="button"
+                  onClick={clearDescription}
+                  className="text-xs text-ink/60 hover:text-brand-red underline"
+                >
+                  remove
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={enableDescription}
+                className="text-xs text-ink/60 hover:text-accent underline"
+              >
+                + add
+              </button>
+            )}
+          </div>
+        </div>
+
+        {form.description && (
+          <div className="space-y-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              {LOCALES.map((locale) => (
+                <div key={locale} className="flex-1">
+                  <label
+                    htmlFor={`description-${locale}`}
+                    className="block text-xs text-ink/50"
+                  >
+                    {locale.toUpperCase()}
+                  </label>
+                  <textarea
+                    id={`description-${locale}`}
+                    value={form.description?.[locale] ?? ""}
+                    onChange={(e) => setDescriptionField(locale, e.target.value)}
+                    rows={4}
+                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-goldDark/60"
+                  />
+                </div>
+              ))}
+            </div>
+            {preview ? (
+              <div
+                className="rounded-md bg-cloud p-3 prose prose-sm max-w-none ring-1 ring-ink/10"
+                aria-label="Markdown preview of English description"
+              >
+                <Markdown>{form.description?.en ?? ""}</Markdown>
+              </div>
+            ) : null}
+          </div>
+        )}
+      </div>
+      {/* Image Picker for event cover */}
+      <div className="space-y-1">
+        <label className="block text-sm font-medium text-ink">Cover Image</label>
+        <AdminImagePicker
+          value={form.imageUrl ?? ""}
+          onChange={(url) => onChange({ ...form, imageUrl: url })}
+          category="event"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-1">
+          <label
+            htmlFor="eventDate"
+            className="block text-sm font-medium text-ink"
+          >
+            Event date &amp; time
+          </label>
+          <input
+            id="eventDate"
+            type="datetime-local"
+            value={form.eventDate ? toLagosInput(form.eventDate) : ""}
+            onChange={(e) =>
+              onChange({ ...form, eventDate: fromLagosInput(e.target.value) })
+            }
+            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 focus:ring-brand-red/60"
+          />
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="location" className="block text-sm font-medium text-ink">
+            Location
+          </label>
+          <input
+            id="location"
+            value={form.location ?? ""}
+            onChange={(e) => onChange({ ...form, location: e.target.value })}
+            placeholder="e.g. Fellowship Hall"
+            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+          />
+        </div>
+      </div>
+
+      <div className="sm:max-w-xs">
+        <button
+          type="submit"
+          disabled={saving}
+          className={cn(
+            "w-full rounded-md bg-brand-blue px-4 py-2 text-sm font-medium text-cloud",
+            "hover:bg-brand-blue/85 focus:ring-2 focus:ring-brand-blue/40",
+            "disabled:opacity-60",
+          )}
+        >
+          {saving ? "Saving…" : submitLabel}
+        </button>
+      </div>
+    </form>
+  );
+}

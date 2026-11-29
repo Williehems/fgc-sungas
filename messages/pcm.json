@@ -1,0 +1,153 @@
+{
+  "site": {
+    "name": "Foursquare Gospel Church, Sungas",
+    "tagline": "Land Wey Destiny Dey Complete"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "beliefs": "Wetin We Believe",
+    "records": "Records",
+    "welcomeMessages": "Welcome Messages",
+    "bibleStudy": "Bible Study",
+    "hymns": "Hymns",
+    "events": "Events",
+    "visit": "Plan Your Visit",
+    "contact": "Contact Us",
+    "menu": "Open menu",
+    "closeMenu": "Close menu",
+    "more": "More"
+  },
+  "hero": {
+    "heading": "You welcome here well well",
+    "subheading": "Foursquare Gospel Church, Sungas. Na one family for Bariga wey dey grow together inside God word.",
+    "ctaPrimary": "Plan your visit",
+    "ctaSecondary": "Service time"
+  },
+  "tiles": {
+    "records": {
+      "title": "Records",
+      "subtitle": "Meeting notes, reports and summary"
+    },
+    "welcomeMessages": {
+      "title": "Welcome Messages",
+      "subtitle": "One word for every person wey visit"
+    },
+    "bibleStudy": {
+      "title": "Thursday Bible Study",
+      "subtitle": "Listen to the teaching for middle of the week"
+    },
+    "visit": {
+    "title": "Plan Your Visit",
+    "subtitle": "Service time and how to reach us",
+    "wearHeading": "What to Wear",
+    "wearBody": "There is no dress code. Come in whatever you are comfortable in.",
+    "kidsHeading": "Coming with Children",
+    "kidsBody": "Children are very welcome. Families worship together, and little ones are never a disturbance here.",
+    "arrivalHeading": "Arriving and Parking",
+    "arrivalBody": "Try to come a few minutes early so you can settle in. Street parking is available nearby, and an usher at the entrance will help you find a seat.",
+    "firstTimeHeading": "First Time?",
+    "firstTimeBody": "If it is your first visit, simply let an usher know at the door. There is no pressure and no obligation. We would just love to welcome you and pray with you if you wish."
+  }
+
+      
+
+  },
+  "services": {
+    "heading": "Service Time",
+    "sunday": "Sunday Worship Service",
+    "midweek": "Midweek Service",
+    "bibleStudy": "Thursday Bible Study",
+    "online": "Online",
+    "eyebrow": "Weekly Gatherings",
+    "featured": "Featured"
+  },
+  "footer": {
+    "visitHeading": "Come See Us",
+    "servicesHeading": "Service Time",
+    "connectHeading": "Reach Us",
+    "rights": "All rights reserved."
+  },
+  "localeSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "yo": "Yorùbá",
+    "pcm": "Pidgin"
+  },
+  "common": {
+    "readMore": "Read more",
+    "listen": "Listen",
+    "back": "Go back",
+    "loading": "E dey load...",
+    "empty": "Nothing dey here yet.",
+    "openInMaps": "Open am for Google Maps"
+  },
+  "about": {
+    "heading": "About Our Church",
+    "intro": "Foursquare Gospel Church, Sungas na family of believers for Bariga, Shomolu, Lagos. We dey gather to worship God, to grow inside im Word, and to welcome everybody wey enter our door.",
+    "foursquareHeading": "The Foursquare Gospel",
+    "foursquareBody": "Our name and our emblem carry four truth about Jesus Christ: the Saviour wey dey save, the One wey dey baptise with Holy Spirit, the Healer wey dey make person whole, and the King wey dey come soon. The four part of our logo dey carry these four truth.",
+    "leadershipHeading": "Our Leadership",
+    "leadershipEmpty": "We go share profile of our pastor and leaders here soon."
+  },
+  "visit": {
+    "heading": "Plan Your Visit",
+    "intro": "We go really like to worship with you. Whether na your first time or you dey return home, space dey for you here.",
+    "whereHeading": "Where We Dey",
+    "whereBody": "We dey meet for 8th Kadiri Street, Bariga, for Shomolu, Lagos. Look for the church signboard for the street.",
+    "expectHeading": "Wetin to Expect",
+    "expectBody": "Come as you be. Our service dey full of love, e no dey rush, with worship, prayer and teaching from the Bible. Thursday Bible Study dey also hold online."
+  },
+  "contact": {
+    "heading": "Contact Us",
+    "intro": "You get question, prayer request, or you wan plan visit? Reach us, we go dey happy to hear from you.",
+    "addressHeading": "Come See Us or Write",
+    "connectHeading": "Reach Us",
+    "empty": "More contact details dey come soon."
+  },
+  "events": {
+    "heading": "Events",
+    "intro": "Service, programme and special gathering for Foursquare Gospel Church, Sungas.",
+    "empty": "No event dey come now. Abeg check back soon."
+  },
+  "records": {
+    "heading": "Records",
+    "intro": "Note from our meeting, ministry and year report, and summary of wetin God dey do among us.",
+    "empty": "We no publish any record yet. Abeg check back soon.",
+    "types": {
+      "minutes": "Meeting Note",
+      "report": "Report",
+      "other": "Record"
+    }
+  },
+  "welcomeMessages": {
+    "heading": "Welcome Messages",
+    "intro": "Word of welcome for every person wey visit, and for every member wey dey come back home.",
+    "empty": "We no share any welcome message yet. Abeg check back soon."
+  },
+  "bibleStudy": {
+    "heading": "Thursday Bible Study",
+    "intro": "Recording of our midweek teaching, so you can listen again or catch up the one you miss.",
+    "empty": "We no share any Bible Study recording yet. Abeg check back soon."
+  },
+  "notFound": {
+    "title": "Dis page don lost",
+    "body": "We no fit find wetin you dey find. E fit don move, or di link don old.",
+    "cta": "Go back home"
+  },
+  "error": {
+    "title": "Sometin no work",
+    "body": "Di page no load. Abeg try again — if e continue, come back small time.",
+    "retry": "Try again"
+  },
+  "tenets": {
+    "heading": "What We Believe",
+    "intro": "The twenty-two tenets of faith of the Foursquare Gospel Church, the truths we hold and teach.",
+    "empty": "Our statement of faith will be shared here soon."
+  },
+  "hymns": {
+    "heading": "Hymns",
+    "intro": "Hymns we sing together, gathered here so you can follow along and carry them with you through the week.",
+    "empty": "No hymns have been added yet. Please check back soon."
+  }
+}

@@ -1,0 +1,110 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
+import { notFound } from "next/navigation";
+import { Markdown } from "@/components/markdown";
+import { pickLocale } from "@/lib/i18n-content";
+import { getEvent } from "@/lib/queries";
+import { AUTH_COOKIE, issueCsrfToken } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export const metadata = {
+  title: "Event — FGC Admin",
+  description: "Preview an event.",
+};
+
+function fmtDate(iso: string): string {
+  return new Date(iso).toLocaleString("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+export default async function AdminEventView({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const event = await getEvent(params.id);
+  if (!event) {
+    notFound();
+    return null;
+  }
+  const csrfToken = issueCsrfToken(cookies().get(AUTH_COOKIE)?.value ?? "");
+
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-8">
+      <header className="mb-6 flex items-center justify-between">
+        <Link
+          href="/admin/events"
+          className="text-sm text-ink/60 hover:text-accent"
+        >
+          ← Events
+        </Link>
+        <div className="flex items-center gap-3 text-sm">
+          <Link
+            href={`/admin/events/${event.id}/edit`}
+            className="text-ink hover:text-accent"
+          >
+            edit
+          </Link>
+          <span className="text-ink/30" aria-hidden>
+            ·
+          </span>
+          <AdminDeleteConfirm
+            action={`/admin/api/events/${event.id}/delete`}
+            label="event"
+            csrfToken={csrfToken}
+          />
+        </div>
+      </header>
+
+      {event.image_url && (
+        <div className="mb-6 overflow-hidden rounded-xl ring-1 ring-ink/10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={event.image_url}
+            alt=""
+            className="h-auto w-full object-cover"
+          />
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <time dateTime={event.event_date} className="font-accent italic text-ink/55">
+          {fmtDate(event.event_date)}
+        </time>
+        {event.location && (
+          <span className="inline-flex items-center gap-1 text-ink/70">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.75}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-3.5 w-3.5"
+              aria-hidden
+            >
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            {event.location}
+          </span>
+        )}
+      </div>
+
+      <h1 className="mt-3 text-2xl font-display text-ink">
+        {pickLocale(event.title, "en")}
+      </h1>
+
+      {event.description && pickLocale(event.description, "en") && (
+        <div className="mt-4 text-ink/90">
+          <Markdown>{pickLocale(event.description, "en")}</Markdown>
+        </div>
+      )}
+    </main>
+  );
+}

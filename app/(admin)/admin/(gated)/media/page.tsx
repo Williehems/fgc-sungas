@@ -1,0 +1,68 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { AdminMediaList } from "@/components/admin-media-list";
+import { AdminUndoToast } from "@/components/admin-undo-toast";
+import { listAllMedia } from "@/lib/queries";
+import { AUTH_COOKIE, issueCsrfToken } from "@/lib/auth";
+
+// Admin is locale-free: content is shown in English (the source of truth).
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export const metadata = {
+  title: "Media — FGC Admin",
+  description: "Manage welcome messages and recordings.",
+};
+
+export default async function AdminMediaPage({
+  searchParams,
+}: {
+  searchParams?: { trashed?: string };
+}) {
+  const media = await listAllMedia();
+  const csrfToken = issueCsrfToken(cookies().get(AUTH_COOKIE)?.value ?? "");
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-display text-ink">Media</h1>
+          <p className="text-xs text-ink/60 mt-0.5">
+            Manage audio recordings, welcome messages, and sermon media.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/media/trash"
+            className="rounded-lg border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink/70 hover:bg-ink/5 hover:text-ink transition-colors"
+          >
+            🗑 Trash
+          </Link>
+          <Link
+            href="/admin/media/new"
+            className="inline-flex items-center rounded-lg bg-brand-red px-3.5 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-red/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+          >
+            + New media
+          </Link>
+        </div>
+      </header>
+
+      {/* a11y: screen-reader feedback for delete/restore/reload transitions. */}
+      <span aria-live="polite" className="sr-only">
+        {searchParams?.trashed
+          ? `Media moved to trash. ${media.length} shown.`
+          : `${media.length} media items shown.`}
+      </span>
+
+      {searchParams?.trashed ? (
+        <AdminUndoToast
+          kind="media"
+          trashedId={searchParams.trashed}
+          csrfToken={csrfToken}
+        />
+      ) : null}
+
+      <AdminMediaList initialMedia={media} csrfToken={csrfToken} />
+    </main>
+  );
+}
