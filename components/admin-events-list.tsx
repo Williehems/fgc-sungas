@@ -1,0 +1,273 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
+import { EmptyState } from "@/components/empty-state";
+import { pickLocale } from "@/lib/i18n-content";
+import type { EventRow } from "@/lib/queries";
+
+interface AdminEventsListProps {
+  initialEvents: EventRow[];
+  csrfToken: string;
+}
+
+function fmtDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  } catch {
+    return iso;
+  }
+}
+
+export function AdminEventsList({
+  initialEvents,
+  csrfToken,
+}: AdminEventsListProps) {
+  const [query, setQuery] = useState("");
+  const [timingFilter, setTimingFilter] = useState<"all" | "upcoming" | "past">("all");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+
+  const now = useMemo(() => new Date().getTime(), []);
+
+  const filteredEvents = useMemo(() => {
+    let result = initialEvents;
+
+    if (timingFilter === "upcoming") {
+      result = result.filter((e) => new Date(e.event_date).getTime() >= now);
+    } else if (timingFilter === "past") {
+      result = result.filter((e) => new Date(e.event_date).getTime() < now);
+    }
+
+    if (query.trim()) {
+      const q = query.toLowerCase().trim();
+      result = result.filter((e) => {
+        const titleEn = pickLocale(e.title, "en").toLowerCase();
+        const titleYo = (e.title.yo ?? "").toLowerCase();
+        const titlePcm = (e.title.pcm ?? "").toLowerCase();
+        const loc = (e.location ?? "").toLowerCase();
+        return (
+          titleEn.includes(q) ||
+          titleYo.includes(q) ||
+          titlePcm.includes(q) ||
+          loc.includes(q)
+        );
+      });
+    }
+
+    return [...result].sort((a, b) => {
+      const cmp = new Date(a.event_date).getTime() - new Date(b.event_date).getTime();
+      return sortOrder === "asc" ? cmp : -cmp;
+    });
+  }, [initialEvents, query, timingFilter, sortOrder, now]);
+
+  const countsByTiming = useMemo(() => {
+    let upcoming = 0;
+    let past = 0;
+    for (const e of initialEvents) {
+      if (new Date(e.event_date).getTime() >= now) {
+        upcoming++;
+      } else {
+        past++;
+      }
+    }
+    return { all: initialEvents.length, upcoming, past };
+  }, [initialEvents, now]);
+
+  if (initialEvents.length === 0) {
+    return <EmptyState>No events yet. Create one with the button above.</EmptyState>;
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Search and Filters Bar */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-white p-3.5 rounded-xl ring-1 ring-ink/10 shadow-sm">
+        {/* Search Input */}
+        <div className="relative flex-1">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search events by title or location…"
+            aria-label="Search events"
+            className="w-full rounded-lg bg-ink/[0.03] pl-9 pr-3 py-1.5 text-sm text-ink placeholder:text-ink/40 ring-1 ring-ink/15 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-goldDark/50 transition-colors"
+          />
+          <svg
+            className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink/40"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
+        </div>
+
+        {/* Timing Filter Pills & Sort */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setTimingFilter("all")}
+            aria-pressed={timingFilter === "all"}
+            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+              timingFilter === "all"
+                ? "bg-brand-goldDark text-white shadow-sm"
+                : "bg-ink/[0.04] text-ink/70 hover:bg-ink/[0.08] hover:text-ink"
+            }`}
+          >
+            All ({countsByTiming.all})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTimingFilter("upcoming")}
+            aria-pressed={timingFilter === "upcoming"}
+            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+              timingFilter === "upcoming"
+                ? "bg-brand-goldDark text-white shadow-sm"
+                : "bg-ink/[0.04] text-ink/70 hover:bg-ink/[0.08] hover:text-ink"
+            }`}
+          >
+            Upcoming ({countsByTiming.upcoming})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTimingFilter("past")}
+            aria-pressed={timingFilter === "past"}
+            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+              timingFilter === "past"
+                ? "bg-brand-goldDark text-white shadow-sm"
+                : "bg-ink/[0.04] text-ink/70 hover:bg-ink/[0.08] hover:text-ink"
+            }`}
+          >
+            Past ({countsByTiming.past})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSortOrder((o) => (o === "asc" ? "desc" : "asc"))}
+            title={sortOrder === "asc" ? "Sort: Soonest first" : "Sort: Furthest first"}
+            aria-label={sortOrder === "asc" ? "Sort: Soonest first" : "Sort: Furthest first"}
+            className="ml-auto sm:ml-1 rounded-lg px-2 py-1 text-xs font-medium bg-ink/[0.04] text-ink/65 hover:bg-ink/[0.08] transition-colors"
+          >
+            {sortOrder === "asc" ? "↑ Earliest" : "↓ Latest"}
+          </button>
+        </div>
+      </div>
+
+      {/* Results Count feedback */}
+      <div className="flex items-center justify-between text-xs text-ink/55 px-1">
+        <span>
+          Showing {filteredEvents.length} of {initialEvents.length} events
+        </span>
+        {(query || timingFilter !== "all") && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setTimingFilter("all");
+            }}
+            className="text-brand-goldDark hover:underline font-medium"
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
+
+      {/* Events List */}
+      {filteredEvents.length === 0 ? (
+        <div className="rounded-xl bg-white p-8 text-center ring-1 ring-ink/10">
+          <p className="text-sm text-ink/60">No events match your search criteria.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setTimingFilter("all");
+            }}
+            className="mt-2 text-xs font-medium text-brand-goldDark hover:underline"
+          >
+            Reset search &amp; filters
+          </button>
+        </div>
+      ) : (
+        <ul className="space-y-3">
+          {filteredEvents.map((event) => {
+            const isUpcoming = new Date(event.event_date).getTime() >= now;
+            return (
+              <li
+                key={event.id}
+                className="rounded-xl bg-white p-4 ring-1 ring-ink/10 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${
+                      isUpcoming
+                        ? "bg-brand-goldDark/10 text-brand-goldDark ring-brand-goldDark/30"
+                        : "bg-ink/[0.06] text-ink/60 ring-ink/15"
+                    }`}
+                  >
+                    {isUpcoming ? "Upcoming" : "Past"}
+                  </span>
+                  <time
+                    dateTime={event.event_date}
+                    className="font-accent italic text-ink/70 text-xs"
+                  >
+                    {fmtDate(event.event_date)}
+                  </time>
+                  {event.location && (
+                    <span className="text-xs text-ink/55 flex items-center gap-1">
+                      <span>📍</span>
+                      <span>{event.location}</span>
+                    </span>
+                  )}
+                  <span className="ml-auto flex items-center gap-3 text-sm">
+                    <Link
+                      href={`/admin/events/${event.id}`}
+                      className="text-ink/70 hover:text-ink text-xs font-medium"
+                    >
+                      view
+                    </Link>
+                    <span className="text-ink/20" aria-hidden>
+                      ·
+                    </span>
+                    <Link
+                      href={`/admin/events/${event.id}/edit`}
+                      className="text-accent hover:underline text-xs font-medium"
+                    >
+                      edit
+                    </Link>
+                    <span className="text-ink/20" aria-hidden>
+                      ·
+                    </span>
+                    <span className="inline-flex items-center">
+                      <AdminDeleteConfirm
+                        action={`/admin/api/events/${event.id}/delete`}
+                        label="event"
+                        csrfToken={csrfToken}
+                      />
+                    </span>
+                  </span>
+                </div>
+                <h2 className="mt-2 text-base font-medium text-ink">
+                  <Link
+                    href={`/admin/events/${event.id}`}
+                    className="hover:text-accent transition-colors"
+                  >
+                    {pickLocale(event.title, "en")}
+                  </Link>
+                </h2>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

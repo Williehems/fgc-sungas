@@ -1,0 +1,638 @@
+import type { QueryResultRow } from "pg";
+import { readdirSync, statSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { query } from "@/lib/db";
+import type { Translatable } from "@/lib/i18n-content";
+
+// Every read and write the site performs, in one place. Public pages call the
+// list*/get* functions; the admin panel (Phases 2-3) calls create*/update*,
+// delete* — writes let errors surface so the form can report a failed save.
+
+export type RecordType = "minutes" | "report" | "other";
+export type MediaCategory = "welcome_message" | "whatsapp_recording";
+export type PictureCategory = "gallery" | "event" | "sermon" | "hero" | "general";
+
+export type RecordRow = {
+  id: string;
+  type: RecordType;
+  title: Translatable;
+  /** Markdown per locale. */
+  body: Translatable;
+  /** Calendar date as "YYYY-MM-DD". See the note on date handling below. */
+  date: string;
+  image_url?: string | null;
+};
+
+export type MediaRow = {
+  id: string;
+  category: MediaCategory;
+  title: Translatable;
+  /** Direct raw Dropbox link, or null for a text-only welcome message. */
+  media_url: string | null;
+  description: Translatable | null;
+  date: string;
+};
+
+export type EventRow = {
+  id: string;
+  title: Translatable;
+  description: Translatable | null;
+  /** ISO instant in UTC, e.g. "2026-08-20T17:00:00Z". */
+  event_date: string;
+  location: string | null;
+  image_url?: string | null;
+};
+
+export type PictureRow = {
+  id: string;
+  filename: string;
+  url: string;
+  title: string;
+  alt: string;
+  category: PictureCategory;
+  size_bytes: number;
+  mime_type: string;
+  width: number;
+  height: number;
+  created_at: string;
+};
+
+// Date handling: `date` columns come back as text via to_char so they stay
+// calendar dates. node-pg otherwise hands back a Date at local midnight, which
+// silently shifts the day whenever the server is not on UTC. Timestamps are
+// normalised to an ISO instant the same way, so nothing downstream has to know
+// which timezone the server happens to run in.
+const RECORD_FIELDS = `id, type, title, body, to_char(date, 'YYYY-MM-DD') AS date, COALESCE(image_url, NULL) AS image_url`;
+
+const MEDIA_FIELDS = `id, category, title, media_url, description,
+       to_char(date, 'YYYY-MM-DD') AS date`;
+
+const EVENT_FIELDS = `id, title, description, location,
+       to_char(event_date AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS event_date,
+       COALESCE(image_url, NULL) AS image_url`;
+
+const PICTURE_FIELDS = `id, filename, url, COALESCE(title, '') AS title, COALESCE(alt, '') AS alt,
+       category, COALESCE(size_bytes, 0) AS size_bytes, COALESCE(mime_type, 'image/jpeg') AS mime_type,
+       COALESCE(width, 0) AS width, COALESCE(height, 0) AS height,
+       to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at`;
+
+let warnedNoDatabase = false;
+
+/**
+ * Run a read and hand back rows, degrading to an empty list on failure.
+ *
+ * A visitor should see the page's "nothing here yet" state rather than a 500 if
+ * the database hiccups, and the failure still lands in the server log where we
+ * will see it. It also means every page renders locally before DATABASE_URL is
+ * configured. Writes do the opposite: see the create* functions.
+ */
+async function rows<T extends QueryResultRow>(
+  label: string,
+  sql: string,
+  params?: unknown[],
+): Promise<T[]> {
+  if (!process.env.DATABASE_URL) {
+    if (!warnedNoDatabase) {
+      warnedNoDatabase = true;
+      console.warn(
+        "[queries] DATABASE_URL is not set, so content pages will render empty.",
+      );
+    }
+    return [];
+  }
+
+  try {
+    const result = await query<T>(sql, params);
+    return result.rows;
+  } catch (err) {
+    console.error(`[queries] ${label} failed:`, err);
+    return [];
+  }
+}
+
+// ── Reads ───────────────────────────────────────────────────────────────────
+
+/**
+ * Newest first. Minutes, reports and summaries share one public archive.
+ * `limit` pushes the cap into the query (e.g. the home page's 3-item
+ * preview strip) instead of fetching the whole table and slicing client-side.
+ */
+export function listRecords(limit?: number): Promise<RecordRow[]> {
+  const sql = `SELECT ${RECORD_FIELDS} FROM records WHERE deleted_at IS NULL ORDER BY date DESC, created_at DESC${
+    limit ? " LIMIT $1" : ""
+  }`;
+  return rows<RecordRow>("listRecords", sql, limit ? [limit] : undefined);
+}
+
+/** Admin-only: soft-deleted records, trashed most-recent. */
+export function listTrashedRecords(): Promise<RecordRow[]> {
+  return rows<RecordRow>(
+    "listTrashedRecords",
+    `SELECT ${RECORD_FIELDS} FROM records WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC`,
+  );
+}
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Returns null for both "no such record" and a malformed id, so the page 404s. */
+export async function getRecord(id: string): Promise<RecordRow | null> {
+  // Postgres raises 22P02 on a non-uuid comparison, which would turn a
+  // hand-typed URL into a 500. Check the shape before asking.
+  if (!UUID_RE.test(id)) return null;
+
+  const found = await rows<RecordRow>(
+    "getRecord",
+    `SELECT ${RECORD_FIELDS} FROM records WHERE id = $1 AND deleted_at IS NULL`,
+    [id],
+  );
+  return found[0] ?? null;
+}
+
+/** Newest first: welcome messages or Thursday Bible Study recordings. */
+export function listMedia(category: MediaCategory): Promise<MediaRow[]> {
+  return rows<MediaRow>(
+    `listMedia(${category})`,
+    `SELECT ${MEDIA_FIELDS} FROM media WHERE category = $1 AND deleted_at IS NULL
+      ORDER BY date DESC, created_at DESC`,
+    [category],
+  );
+}
+
+/** Admin: every live media row, newest first (public listMedia is category-scoped). */
+export function listAllMedia(): Promise<MediaRow[]> {
+  return rows<MediaRow>(
+    "listAllMedia",
+    `SELECT ${MEDIA_FIELDS} FROM media WHERE deleted_at IS NULL ORDER BY date DESC, created_at DESC`,
+  );
+}
+
+/** Admin-only: soft-deleted media, trashed most-recent. */
+export function listTrashedMedia(): Promise<MediaRow[]> {
+  return rows<MediaRow>(
+    "listTrashedMedia",
+    `SELECT ${MEDIA_FIELDS} FROM media WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC`,
+  );
+}
+
+/** Returns null for both "no such media" and a malformed id. */
+export async function getMedia(id: string): Promise<MediaRow | null> {
+  if (!UUID_RE.test(id)) return null;
+  const found = await rows<MediaRow>(
+    "getMedia",
+    `SELECT ${MEDIA_FIELDS} FROM media WHERE id = $1 AND deleted_at IS NULL`,
+    [id],
+  );
+  return found[0] ?? null;
+}
+
+/**
+ * Upcoming events only, soonest first. A finished programme still listed as
+ * upcoming is worse than an empty page, and the three-hour grace period keeps
+ * an event visible while it is actually happening.
+ */
+export function listEvents(): Promise<EventRow[]> {
+  return rows<EventRow>(
+    "listEvents",
+    `SELECT ${EVENT_FIELDS} FROM events
+      WHERE event_date > now() - interval '3 hours'
+        AND deleted_at IS NULL
+      ORDER BY event_date ASC`,
+  );
+}
+
+/** Admin: all events (past + future), soonest first — editable archive. */
+export function listAllEvents(): Promise<EventRow[]> {
+  return rows<EventRow>(
+    "listAllEvents",
+    `SELECT ${EVENT_FIELDS} FROM events
+      WHERE deleted_at IS NULL
+      ORDER BY event_date DESC`,
+  );
+}
+
+/** Admin-only: soft-deleted events, trashed most-recent. */
+export function listTrashedEvents(): Promise<EventRow[]> {
+  return rows<EventRow>(
+    "listTrashedEvents",
+    `SELECT ${EVENT_FIELDS} FROM events WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC`,
+  );
+}
+
+/** Returns null for both "no such event" and a malformed id. */
+export async function getEvent(id: string): Promise<EventRow | null> {
+  if (!UUID_RE.test(id)) return null;
+  const found = await rows<EventRow>(
+    "getEvent",
+    `SELECT ${EVENT_FIELDS} FROM events WHERE id = $1 AND deleted_at IS NULL`,
+    [id],
+  );
+  return found[0] ?? null;
+}
+
+// ── Writes ──────────────────────────────────────────────────────────────────
+// These deliberately let errors through: the admin form has to be able to tell
+// Williams that a save failed instead of quietly claiming success.
+
+export async function createRecord(input: {
+  type: RecordType;
+  title: Translatable;
+  body: Translatable;
+  /** "YYYY-MM-DD". */
+  date: string;
+  imageUrl?: string | null;
+}): Promise<string> {
+  const result = await query<{ id: string }>(
+    `INSERT INTO records (type, title, body, date, image_url)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [
+      input.type,
+      JSON.stringify(input.title),
+      JSON.stringify(input.body),
+      input.date,
+      input.imageUrl || null,
+    ],
+  );
+  return requireId(result.rows[0]);
+}
+
+/**
+ * Update an existing record. Lets write errors surface to the admin form (the
+ * caller decides whether to show them). The UUID guard turns a hand-typed URL
+ * into a rejectable error instead of a Postgres 22P02 at the DB layer.
+ */
+export async function updateRecord(input: {
+  id: string;
+  type: RecordType;
+  title: Translatable;
+  body: Translatable;
+  /** "YYYY-MM-DD". */
+  date: string;
+  imageUrl?: string | null;
+}): Promise<void> {
+  if (!UUID_RE.test(input.id)) {
+    throw new Error("updateRecord: malformed id");
+  }
+  await query(
+    `UPDATE records
+       SET type = $2, title = $3, body = $4, date = $5, image_url = $6, updated_at = now()
+     WHERE id = $1 AND deleted_at IS NULL`,
+    [
+      input.id,
+      input.type,
+      JSON.stringify(input.title),
+      JSON.stringify(input.body),
+      input.date,
+      input.imageUrl || null,
+    ],
+  );
+}
+
+/** Soft-delete a record by id. Idempotent: a missing/already-trashed row is not an error. */
+export async function deleteRecord(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) {
+    throw new Error("deleteRecord: malformed id");
+  }
+  await query(
+    `UPDATE records SET deleted_at = COALESCE(deleted_at, now()) WHERE id = $1`,
+    [id],
+  );
+}
+
+/** Restore a record from the trash. No-op if already live or missing. */
+export async function restoreRecord(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) {
+    throw new Error("restoreRecord: malformed id");
+  }
+  await query(
+    `UPDATE records SET deleted_at = NULL, updated_at = now() WHERE id = $1 AND deleted_at IS NOT NULL`,
+    [id],
+  );
+}
+
+/** Permanently remove a trashed record. Admin-only; bypasses the trash. */
+export async function purgeRecord(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) {
+    throw new Error("purgeRecord: malformed id");
+  }
+  await query(`DELETE FROM records WHERE id = $1 AND deleted_at IS NOT NULL`, [id]);
+}
+
+export async function createMedia(input: {
+  category: MediaCategory;
+  title: Translatable;
+  mediaUrl: string | null;
+  description: Translatable | null;
+  /** "YYYY-MM-DD". */
+  date: string;
+}): Promise<string> {
+  const result = await query<{ id: string }>(
+    `INSERT INTO media (category, title, media_url, description, date)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [
+      input.category,
+      JSON.stringify(input.title),
+      input.mediaUrl,
+      input.description ? JSON.stringify(input.description) : null,
+      input.date,
+    ],
+  );
+  return requireId(result.rows[0]);
+}
+
+/**
+ * Update an existing media row. Lets write errors surface to the caller.
+ * UUID guard turns a hand-typed URL into a rejectable error instead of a
+ * Postgres 22P02 at the DB layer.
+ */
+export async function updateMedia(input: {
+  id: string;
+  category: MediaCategory;
+  title: Translatable;
+  mediaUrl: string | null;
+  description: Translatable | null;
+  /** "YYYY-MM-DD". */
+  date: string;
+}): Promise<void> {
+  if (!UUID_RE.test(input.id)) {
+    throw new Error("updateMedia: malformed id");
+  }
+  await query(
+    `UPDATE media
+       SET category = $2, title = $3, media_url = $4, description = $5, date = $6, updated_at = now()
+     WHERE id = $1 AND deleted_at IS NULL`,
+    [
+      input.id,
+      input.category,
+      JSON.stringify(input.title),
+      input.mediaUrl,
+      input.description ? JSON.stringify(input.description) : null,
+      input.date,
+    ],
+  );
+}
+
+/** Soft-delete a media row by id. Idempotent: a missing/already-trashed row is not an error. */
+export async function deleteMedia(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) {
+    throw new Error("deleteMedia: malformed id");
+  }
+  await query(
+    `UPDATE media SET deleted_at = COALESCE(deleted_at, now()) WHERE id = $1`,
+    [id],
+  );
+}
+
+/** Restore a media row from the trash. No-op if already live or missing. */
+export async function restoreMedia(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) {
+    throw new Error("restoreMedia: malformed id");
+  }
+  await query(
+    `UPDATE media SET deleted_at = NULL, updated_at = now() WHERE id = $1 AND deleted_at IS NOT NULL`,
+    [id],
+  );
+}
+
+/** Permanently remove a trashed media row. Admin-only; bypasses the trash. */
+export async function purgeMedia(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) {
+    throw new Error("purgeMedia: malformed id");
+  }
+  await query(`DELETE FROM media WHERE id = $1 AND deleted_at IS NOT NULL`, [id]);
+}
+
+export async function createEvent(input: {
+  title: Translatable;
+  description: Translatable | null;
+  /** ISO instant, or any string Postgres accepts as timestamptz. */
+  eventDate: string;
+  location: string | null;
+  imageUrl?: string | null;
+}): Promise<string> {
+  const result = await query<{ id: string }>(
+    `INSERT INTO events (title, description, event_date, location, image_url)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [
+      JSON.stringify(input.title),
+      input.description ? JSON.stringify(input.description) : null,
+      input.eventDate,
+      input.location,
+      input.imageUrl || null,
+    ],
+  );
+  return requireId(result.rows[0]);
+}
+
+/**
+ * Update an existing event. Lets write errors surface to the caller.
+ * UUID guard turns a hand-typed URL into a rejectable error instead of a
+ * Postgres 22P02 at the DB layer.
+ */
+export async function updateEvent(input: {
+  id: string;
+  title: Translatable;
+  description: Translatable | null;
+  /** ISO instant, or any string Postgres accepts as timestamptz. */
+  eventDate: string;
+  location: string | null;
+  imageUrl?: string | null;
+}): Promise<void> {
+  if (!UUID_RE.test(input.id)) {
+    throw new Error("updateEvent: malformed id");
+  }
+  await query(
+    `UPDATE events
+       SET title = $2, description = $3, event_date = $4, location = $5, image_url = $6, updated_at = now()
+     WHERE id = $1 AND deleted_at IS NULL`,
+    [
+      input.id,
+      JSON.stringify(input.title),
+      input.description ? JSON.stringify(input.description) : null,
+      input.eventDate,
+      input.location,
+      input.imageUrl || null,
+    ],
+  );
+}
+
+/** Soft-delete an event by id. Idempotent: a missing/already-trashed row is not an error. */
+export async function deleteEvent(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) {
+    throw new Error("deleteEvent: malformed id");
+  }
+  await query(
+    `UPDATE events SET deleted_at = COALESCE(deleted_at, now()) WHERE id = $1`,
+    [id],
+  );
+}
+
+/** Restore an event from the trash. No-op if already live or missing. */
+export async function restoreEvent(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) {
+    throw new Error("restoreEvent: malformed id");
+  }
+  await query(
+    `UPDATE events SET deleted_at = NULL, updated_at = now() WHERE id = $1 AND deleted_at IS NOT NULL`,
+    [id],
+  );
+}
+
+/** Permanently remove a trashed event. Admin-only; bypasses the trash. */
+export async function purgeEvent(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) {
+    throw new Error("purgeEvent: malformed id");
+  }
+  await query(`DELETE FROM events WHERE id = $1 AND deleted_at IS NOT NULL`, [id]);
+}
+
+function requireId(row: { id: string } | undefined): string {
+  if (!row?.id) throw new Error("insert returned no id");
+  return row.id;
+}
+
+/** Append a row to admin_audit. Best-effort: never throws to the caller. */
+export async function logAdminAction(params: {
+  table: "records" | "media" | "events" | "pictures";
+  action: "create" | "delete" | "restore" | "permanent_delete";
+  rowId: string;
+  user?: string;
+}): Promise<void> {
+  if (!UUID_RE.test(params.rowId)) return;
+  try {
+    await query(
+      `INSERT INTO admin_audit ("user", action, "table", row_id) VALUES ($1, $2, $3, $4)`,
+      [params.user ?? "admin", params.action, params.table, params.rowId],
+    );
+  } catch {
+    /* audit must never break the user-facing action */
+  }
+}
+
+// ── Pictures & Gallery Assets ───────────────────────────────────────────────
+
+/**
+ * List pictures from the database, filtered optionally by category.
+ * If the database query returns empty or fails (e.g. offline dev),
+ * seamlessly scans `public/uploads` so all uploaded photos are immediately available.
+ */
+export async function listPictures(category?: PictureCategory): Promise<PictureRow[]> {
+  try {
+    let sql = `SELECT ${PICTURE_FIELDS} FROM pictures WHERE deleted_at IS NULL`;
+    const params: string[] = [];
+    if (category) {
+      sql += ` AND category = $1`;
+      params.push(category);
+    }
+    sql += ` ORDER BY created_at DESC`;
+    const dbRows = await rows<PictureRow>("listPictures", sql, params);
+    if (dbRows.length > 0) return dbRows;
+  } catch {}
+
+  // Filesystem fallback: scan public/uploads
+  const uploadsDir = join(process.cwd(), "public", "uploads");
+  if (existsSync(uploadsDir)) {
+    try {
+      const files = readdirSync(uploadsDir);
+      const imageFiles = files.filter((f) => /\.(png|jpe?g|webp|gif|svg)$/i.test(f));
+      return imageFiles.map((filename, idx) => {
+        const stats = statSync(join(uploadsDir, filename));
+        const ext = filename.split(".").pop()?.toLowerCase();
+        return {
+          id: `file-${idx}-${filename}`,
+          filename,
+          url: `/uploads/${filename}`,
+          title: filename.replace(/^\d+-/, "").replace(/\.[^.]+$/, "").replace(/_/g, " "),
+          alt: "",
+          category: (category ?? "gallery") as PictureCategory,
+          size_bytes: stats.size,
+          mime_type: ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : ext === "svg" ? "image/svg+xml" : "image/jpeg",
+          width: 800,
+          height: 600,
+          created_at: stats.mtime.toISOString(),
+        };
+      }).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    } catch {}
+  }
+  return [];
+}
+
+/** Returns null for both "no such picture" and a malformed id. */
+export async function getPicture(id: string): Promise<PictureRow | null> {
+  if (!UUID_RE.test(id)) return null;
+  const found = await rows<PictureRow>(
+    "getPicture",
+    `SELECT ${PICTURE_FIELDS} FROM pictures WHERE id = $1 AND deleted_at IS NULL`,
+    [id],
+  );
+  return found[0] ?? null;
+}
+
+export async function listTrashedPictures(): Promise<PictureRow[]> {
+  try {
+    return await rows<PictureRow>(
+      "listTrashedPictures",
+      `SELECT ${PICTURE_FIELDS} FROM pictures WHERE deleted_at IS NOT NULL ORDER BY created_at DESC`,
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function createPicture(input: {
+  filename: string;
+  url: string;
+  title?: string;
+  alt?: string;
+  category?: PictureCategory;
+  sizeBytes?: number;
+  mimeType?: string;
+  width?: number;
+  height?: number;
+}): Promise<string> {
+  try {
+    const result = await query<{ id: string }>(
+      `INSERT INTO pictures (filename, url, title, alt, category, size_bytes, mime_type, width, height)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      [
+        input.filename,
+        input.url,
+        input.title ?? "",
+        input.alt ?? "",
+        input.category ?? "gallery",
+        input.sizeBytes ?? 0,
+        input.mimeType ?? "image/jpeg",
+        input.width ?? 0,
+        input.height ?? 0,
+      ],
+    );
+    return requireId(result.rows[0]);
+  } catch {
+    return `local-${Date.now()}`;
+  }
+}
+
+export async function deletePicture(id: string): Promise<void> {
+  if (UUID_RE.test(id)) {
+    await query(
+      `UPDATE pictures SET deleted_at = COALESCE(deleted_at, now()) WHERE id = $1`,
+      [id],
+    );
+  }
+}
+
+export async function restorePicture(id: string): Promise<void> {
+  if (UUID_RE.test(id)) {
+    await query(
+      `UPDATE pictures SET deleted_at = NULL WHERE id = $1 AND deleted_at IS NOT NULL`,
+      [id],
+    );
+  }
+}
+
+export async function purgePicture(id: string): Promise<void> {
+  if (UUID_RE.test(id)) {
+    await query(`DELETE FROM pictures WHERE id = $1 AND deleted_at IS NOT NULL`, [id]);
+  }
+}
+

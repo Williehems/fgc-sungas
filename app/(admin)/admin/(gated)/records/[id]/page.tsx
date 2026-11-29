@@ -1,0 +1,89 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
+import { notFound } from "next/navigation";
+import { Markdown } from "@/components/markdown";
+import { badge } from "@/lib/badge";
+import { pickLocale } from "@/lib/i18n-content";
+import { getRecord } from "@/lib/queries";
+import { AUTH_COOKIE, issueCsrfToken } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export const metadata = {
+  title: "Record — FGC Admin",
+  description: "Preview a sermon record.",
+};
+
+export default async function AdminRecordView({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const record = await getRecord(params.id);
+  if (!record) {
+    notFound();
+    return null;
+  }
+  const csrfToken = issueCsrfToken(cookies().get(AUTH_COOKIE)?.value ?? "");
+
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-8">
+      <header className="mb-6 flex items-center justify-between">
+        <Link
+          href="/admin/records"
+          className="text-sm text-ink/60 hover:text-accent"
+        >
+          ← Records
+        </Link>
+        <div className="flex items-center gap-3 text-sm">
+          <Link
+            href={`/admin/records/${record.id}/edit`}
+            className="text-ink hover:text-accent"
+          >
+            edit
+          </Link>
+          <span className="text-ink/30" aria-hidden>
+            ·
+          </span>
+          <AdminDeleteConfirm
+            action={`/admin/api/records/${record.id}/delete`}
+            label="record"
+            csrfToken={csrfToken}
+          />
+        </div>
+      </header>
+
+      {record.image_url && (
+        <div className="mb-6 overflow-hidden rounded-xl ring-1 ring-ink/10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={record.image_url}
+            alt=""
+            className="h-auto w-full object-cover"
+          />
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${badge[record.type]}`}
+        >
+          {record.type}
+        </span>
+        <time dateTime={record.date} className="font-accent italic text-ink/55">
+          {record.date}
+        </time>
+      </div>
+
+      <h1 className="mt-3 text-2xl font-display text-ink">
+        {pickLocale(record.title, "en")}
+      </h1>
+
+      <div className="mt-4 text-ink/90">
+        <Markdown>{pickLocale(record.body, "en")}</Markdown>
+      </div>
+    </main>
+  );
+}

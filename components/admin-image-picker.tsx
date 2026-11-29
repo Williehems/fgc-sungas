@@ -1,0 +1,340 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { PictureRow } from "@/lib/queries";
+import { useCsrfToken } from "@/components/admin-csrf";
+
+interface AdminImagePickerProps {
+  value: string;
+  onChange: (url: string) => void;
+  label?: string;
+  category?: "sermon" | "event" | "gallery" | "hero" | "general";
+  helperText?: string;
+}
+
+export function AdminImagePicker({
+  value,
+  onChange,
+  label = "Cover Picture / Banner",
+  category = "general",
+  helperText = "Upload a photo directly or select one from the church media library.",
+}: AdminImagePickerProps) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [libraryPictures, setLibraryPictures] = useState<PictureRow[]>([]);
+  const [loadingLibrary, setLoadingLibrary] = useState(false);
+  const [manualMode, setManualMode] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const csrfToken = useCsrfToken();
+
+  // Load pictures when library modal is opened
+  useEffect(() => {
+    if (!modalOpen) return;
+    setLoadingLibrary(true);
+    fetch("/admin/api/pictures")
+      .then((r) => r.json())
+      .then((data: { pictures: PictureRow[] }) => {
+        setLibraryPictures(data.pictures || []);
+        setLoadingLibrary(false);
+      })
+      .catch(() => {
+        setLoadingLibrary(false);
+      });
+  }, [modalOpen]);
+
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadFile(file);
+  }
+
+  async function uploadFile(file: File) {
+    setUploading(true);
+    setError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("category", category);
+      fd.append("title", file.name.replace(/\.[^.]+$/, ""));
+
+      const res = await fetch("/admin/api/upload", {
+        method: "POST",
+        body: fd,
+        headers: { "x-csrf-token": csrfToken },
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || `Upload failed with status ${res.status}`);
+      }
+
+      const data = await res.json();
+      onChange(data.url);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  }
+
+  function handleDrop(e: React.DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    const file = e.dataTransfer.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      uploadFile(file);
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="block text-sm font-medium text-ink">{label}</label>
+        <button
+          type="button"
+          onClick={() => setManualMode((v) => !v)}
+          className="text-xs text-ink/50 hover:text-accent underline"
+        >
+          {manualMode ? "Use file uploader" : "Paste custom URL"}
+        </button>
+      </div>
+
+      {manualMode ? (
+        <div className="space-y-1">
+          <input
+            type="url"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="https://example.com/photo.jpg or /uploads/..."
+            className="block w-full rounded-md bg-cloud px-3 py-2 text-sm text-ink ring-1 ring-ink/20 focus:ring-brand-red/60"
+          />
+          <p className="text-xs text-ink/50">Enter a direct image URL or relative path.</p>
+        </div>
+      ) : (
+        <div>
+          {value ? (
+            /* Selected Image Preview Card */
+            <div className="relative flex items-center gap-4 rounded-xl border border-ink/15 bg-white p-3 shadow-sm">
+              <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-ink/5 ring-1 ring-ink/10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={value}
+                  alt="Selected preview"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-ink truncate">{value}</p>
+                <div className="mt-2 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading}
+                    className="rounded bg-ink/5 px-2.5 py-1 text-xs font-medium text-ink hover:bg-ink/10 transition-colors"
+                  >
+                    Change photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(true)}
+                    className="rounded bg-ink/5 px-2.5 py-1 text-xs font-medium text-ink hover:bg-ink/10 transition-colors"
+                  >
+                    Choose from library
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChange("")}
+                    className="rounded px-2.5 py-1 text-xs font-medium text-brand-red hover:bg-brand-red/10 transition-colors"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Empty Upload Dropzone */
+            <div
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={handleDrop}
+              className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-ink/20 bg-ink/[0.01] p-6 text-center hover:border-brand-red/40 hover:bg-brand-red/[0.02] transition-colors"
+            >
+              <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-ink/5 text-ink/60">
+                <svg
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.75}
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+              </div>
+
+              <p className="text-xs font-medium text-ink">
+                {uploading ? (
+                  <span className="text-brand-red font-semibold animate-pulse">
+                    Uploading picture…
+                  </span>
+                ) : (
+                  <span>
+                    Drag &amp; drop an image here, or{" "}
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="text-brand-red font-semibold hover:underline"
+                    >
+                      browse files
+                    </button>
+                  </span>
+                )}
+              </p>
+
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                  className="rounded-lg bg-brand-red px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-red/90 transition-colors"
+                >
+                  Upload Picture
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(true)}
+                  disabled={uploading}
+                  className="rounded-lg border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink hover:bg-ink/5 transition-colors"
+                >
+                  Browse Gallery
+                </button>
+              </div>
+
+              <p className="mt-2 text-[11px] text-ink/45">
+                JPEG, PNG, WebP or GIF up to 12MB.
+              </p>
+            </div>
+          )}
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+
+          {error && (
+            <p className="mt-1.5 text-xs text-brand-red font-medium">{error}</p>
+          )}
+          {helperText && !error && (
+            <p className="mt-1 text-xs text-ink/50">{helperText}</p>
+          )}
+        </div>
+      )}
+
+      {/* Library Selection Modal */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-ink/10">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-ink/10 px-6 py-4">
+              <div>
+                <h3 className="text-base font-semibold text-ink">
+                  Select Picture from Library
+                </h3>
+                <p className="text-xs text-ink/50">
+                  Choose from existing church photos and uploaded media.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="rounded-lg p-1.5 text-ink/40 hover:bg-ink/5 hover:text-ink transition-colors"
+                aria-label="Close modal"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="flex-1 overflow-y-auto p-6">
+              {loadingLibrary ? (
+                <div className="py-12 text-center text-xs text-ink/50">
+                  Loading pictures…
+                </div>
+              ) : libraryPictures.length === 0 ? (
+                <div className="py-12 text-center">
+                  <p className="text-xs text-ink/60">
+                    No pictures in library yet.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModalOpen(false);
+                      fileInputRef.current?.click();
+                    }}
+                    className="mt-2 text-xs font-semibold text-brand-red hover:underline"
+                  >
+                    Upload a picture now
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                  {libraryPictures.map((pic) => (
+                    <button
+                      key={pic.id}
+                      type="button"
+                      onClick={() => {
+                        onChange(pic.url);
+                        setModalOpen(false);
+                      }}
+                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-ink/10 bg-ink/5 text-left focus:outline-none focus:ring-2 focus:ring-brand-red"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={pic.url}
+                        alt={pic.title || pic.filename}
+                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                        <span className="text-[11px] text-white truncate font-medium">
+                          {pic.title || pic.filename}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex items-center justify-between border-t border-ink/10 px-6 py-3.5 bg-ink/[0.02]">
+              <span className="text-xs text-ink/50">
+                {libraryPictures.length} pictures in library
+              </span>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="rounded-lg border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink hover:bg-ink/5 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

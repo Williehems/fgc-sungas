@@ -1,0 +1,38 @@
+import { cookies } from "next/headers";
+import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
+import { logAdminAction, purgeEvent } from "@/lib/queries";
+import { revalidateSiteContent } from "@/lib/cache";
+import { redirectAfterPost } from "@/lib/http";
+
+// Hard-delete a row that is already in the trash (deleted_at NOT NULL).
+export const runtime = "nodejs";
+
+export async function POST(req: Request, { params }: { params: { id: string } }) {
+  const token = cookies().get(AUTH_COOKIE)?.value;
+  if (!verifySession(token)) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "content-type": "application/json" },
+    });
+  }
+  const form = await req.formData().catch(() => null);
+  const csrf = form?.get("csrf")?.toString();
+  if (!verifyCsrfToken(token, csrf)) {
+    return new Response(JSON.stringify({ error: "Forbidden" }), {
+      status: 403,
+      headers: { "content-type": "application/json" },
+    });
+  }
+  try {
+    await purgeEvent(params.id);
+    await logAdminAction({ table: "events", action: "permanent_delete", rowId: params.id });
+  } catch (e) {
+    console.error("Purge failed:", e);
+    return new Response(
+      JSON.stringify({ error: "Purge failed" }),
+      { status: 500, headers: { "content-type": "application/json" } },
+    );
+  }
+  revalidateSiteContent();
+  return redirectAfterPost(req, "/admin/events?purged=true");
+}

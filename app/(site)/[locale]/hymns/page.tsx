@@ -1,0 +1,69 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
+import { Markdown } from "@/components/markdown";
+import { Reveal } from "@/components/reveal";
+import { pickLocale } from "@/lib/i18n-content";
+import { hymns } from "@/lib/hymns";
+import { images } from "@/lib/images";
+import { buildPageMetadata } from "@/lib/metadata";
+
+export async function generateMetadata({
+  params: { locale },
+}: {
+  params: { locale: string };
+}) {
+  const t = await getTranslations({ locale, namespace: "hymns" });
+  const title = t("heading");
+  const description = t("intro");
+  const path = "hymns";
+  return buildPageMetadata(locale, { title, description, path });
+}
+
+export default async function HymnsPage({
+  params: { locale },
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "hymns" });
+  const activeLocale = locale as Locale;
+
+  return (
+    <>
+      <PageHeader
+        title={t("heading")}
+        intro={t("intro")}
+        image={images.pageWorship}
+      />
+
+      <div className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:pb-24 sm:px-6 lg:px-8">
+        {hymns.length === 0 ? (
+          <EmptyState>{t("empty")}</EmptyState>
+        ) : (
+          <Reveal as="ul" className="space-y-4">
+            {hymns.map((hymn, i) => (
+              <li
+                key={hymn.number ?? `hymn-${i}`}
+                className="rounded-3xl bg-white p-5 shadow-lg shadow-ink/5 ring-1 ring-ink/10 sm:p-6"
+              >
+                <h2 className="flex items-baseline gap-2 text-balance display text-xl leading-snug text-ink">
+                  {hymn.number != null ? (
+                    <span className="tabular-nums text-ink/45">
+                      {hymn.number}.
+                    </span>
+                  ) : null}
+                  {pickLocale(hymn.title, activeLocale)}
+                </h2>
+                <div className="mt-2">
+                  <Markdown>{pickLocale(hymn.lyrics, activeLocale)}</Markdown>
+                </div>
+              </li>
+            ))}
+          </Reveal>
+        )}
+      </div>
+    </>
+  );
+}
