@@ -1,10 +1,10 @@
 # Foursquare Gospel Church, 8th Kadiri Street
 
-A trilingual (English · Yoruba · Pidgin) Next.js 14 website for the Foursquare
+A trilingual (English · Yorùbá · Pidgin) Next.js 16 website for the Foursquare
 Gospel Church congregation at 8th Kadiri Street, Bariga, Shomolu, Lagos.
 Built for speed, accessibility, and a tight deploy cycle on Vercel.
 
-[![Next.js](https://img.shields.io/badge/Next.js-14.2.35-000000?logo=nextdotjs)](https://nextjs.org)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?logo=nextdotjs)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org)
 [![TailwindCSS](https://img.shields.io/badge/Tailwind-3.4.1-06B6D4?logo=tailwindcss)](https://tailwindcss.com)
 
@@ -12,10 +12,10 @@ Built for speed, accessibility, and a tight deploy cycle on Vercel.
 
 | Concern | Tech |
 |---|---|
-| Framework | Next.js 14.2.35 (App Router) |
+| Framework | Next.js 16.4.6 (App Router) |
 | Types | TypeScript 5 (strict) |
 | Styles | TailwindCSS 3.4.1, hand-rolled (no component kit) |
-| i18n | next-intl 3 · locales `en`, `yo`, `pcm` · English fallback via deep-merge |
+| i18n | next-intl 4 · locales `en`, `yo`, `pcm` · English fallback via deep-merge |
 | DB | PostgreSQL (Neon) via `node-postgres`, parameterized queries |
 | Fonts | `@fontsource-variable` (Noto Sans/Serif, Playfair Display) + `@fontsource/poppins` |
 | Deploy | Vercel (serverless; run migrations manually) |
@@ -41,14 +41,14 @@ npm run dev
 | `ADMIN_PASSWORD` | Shared password for the `/admin` gate (Phase 4) |
 | `SESSION_SECRET` | Random string signing the admin session cookie |
 | `GROQ_API_KEY` | Powers AI translation (Llama 3.3) + Whisper transcription (Phase 4) |
-| `NEXT_PUBLIC_SITE_URL` | Production origin — set this on Vercel |
+| `NEXT_PUBLIC_SITE_URL` | Production origin, set this on Vercel |
 
 Local dev works without a database: every content query degrades to `[]`, and
 the site renders its intentional empty states.
 
 ## Database
 
-Schema lives in [`db/schema.sql`](db/schema.sql) (idempotent — safe to re-run).
+Schema lives in [`db/schema.sql`](db/schema.sql) (idempotent, safe to re-run).
 
 ```bash
 npm run migrate   # applies db/schema.sql to DATABASE_URL
@@ -77,26 +77,26 @@ the first deploy and after every schema change.
 
 ## Conventions
 
-- **Images** — all local in `/public`; no remote-image allowlist needed.
-- **Fonts** — `@fontsource` ships `font-display: swap`; a `<link rel=preconnect>`
+- **Images**, all local in `/public`; no remote-image allowlist needed.
+- **Fonts**, `@fontsource` ships `font-display: swap`; a `<link rel=preconnect>`
   to the jsdelivr CDN is emitted from the root layout.
-- **Revalidation** — public content revalidates every 60s.
-- **Reveal** — hand-rolled IntersectionObserver (`.reveal`), gated on
+- **Revalidation**, public content revalidates every 60s.
+- **Reveal**, hand-rolled IntersectionObserver (`.reveal`), gated on
   `prefers-reduced-motion`.
-- **Security** — baseline headers (`X-Frame-Options`, `nosniff`, HSTS,
+- **Security**, baseline headers (`X-Frame-Options`, `nosniff`, HSTS,
   `Referrer-Policy`) via `next.config.mjs`; external `target="_blank"` links use
   `rel="noopener noreferrer"`. A strict CSP is deferred to Phase 4 (the Google
   Maps embed needs a `frame-src` allowlist).
-- **Local dev domain** — `localhost:3100` (see `lib/site-url.ts`).
+- **Local dev domain**, `localhost:3100` (see `lib/site-url.ts`).
 
 ## Deploy
 
 1. Add the `NEXT_PUBLIC_SITE_URL` environment variable on Vercel (point at the
    real production domain; omit to fall back to `VERCEL_URL`).
 2. Run `npm run migrate` against the production database once.
-3. Deploy the `main` branch — Vercel builds and serves automatically.
+3. Deploy the `main` branch, Vercel builds and serves automatically.
 
 ## License
 
-Source-available for the FGC congregation. No license attached — feel free to
+Source-available for the FGC congregation. No license attached, feel free to
 fork the structure for another congregation's site.
