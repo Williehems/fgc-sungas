@@ -21,10 +21,11 @@ export const revalidate = 60;
 // emotional beat that also surfaces an inner page. No four-colour quadrant
 // band — the theme leads with photography and editorial type instead.
 export default async function HomePage({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const activeLocale = locale as Locale;

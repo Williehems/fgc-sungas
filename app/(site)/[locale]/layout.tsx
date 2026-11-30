@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Viewport } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
@@ -24,7 +24,7 @@ import "../../globals.css";
 
 // Root layout for the public, locale-prefixed site. It owns <html>/<body> so the
 // `lang` attribute can be the *requested* locale (previously a single root layout
-// hardcoded lang="en" for /yo and /pcm too â€” WCAG 3.1.1 and a search-language
+// hardcoded lang="en" for /yo and /pcm too — WCAG 3.1.1 and a search-language
 // signal). `/admin` has its own root layout; see app/(admin)/admin/layout.tsx.
 //
 // Display + accent faces: Poppins heads headings, Playfair Display drives
@@ -32,15 +32,12 @@ import "../../globals.css";
 // root layout so both trees get identical styling.
 
 const DESCRIPTION =
-  "Foursquare Gospel Church, Sungas, Bariga, Lagos. Records, welcome messages, Thursday Bible Study and service times in English, YorÃ¹bÃ¡ and Pidgin.";
+  "Foursquare Gospel Church, Sungas, Bariga, Lagos. Records, welcome messages, Thursday Bible Study and service times in English, Yorùbá and Pidgin.";
 
 // Per-locale so canonical, hreflang alternates and og:locale are correct for
 // each of the three language variants.
-export async function generateMetadata({
-  params: { locale },
-}: {
-  params: { locale: string };
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   const ogLocale =
     locale === "yo" ? "yo_NG" : locale === "pcm" ? "pcm_NG" : "en_NG";
 
@@ -86,11 +83,12 @@ export const viewport: Viewport = {
 
 export default async function LocaleLayout({
   children,
-  params: { locale },
+  params,
 }: {
   children: ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }

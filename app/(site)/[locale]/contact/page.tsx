@@ -1,4 +1,3 @@
-import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { MapEmbed } from "@/components/map-embed";
@@ -8,10 +7,11 @@ import { siteConfig } from "@/lib/site-config";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contact" });
   const title = t("heading");
   const description = t("intro");
@@ -47,13 +47,14 @@ function contactLinks() {
   return out;
 }
 
-export default function ContactPage({
-  params: { locale },
+export default async function ContactPage({
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   setRequestLocale(locale);
-  const t = useTranslations("contact");
+  const t = await getTranslations({ locale, namespace: "contact" });
   const links = contactLinks();
 
   return (

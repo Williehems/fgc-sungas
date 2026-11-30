@@ -10,10 +10,11 @@ import { tenets } from "@/lib/tenets";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "tenets" });
   const title = t("heading");
   const description = t("intro");
@@ -22,10 +23,11 @@ export async function generateMetadata({
 }
 
 export default async function TenetsPage({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "tenets" });
   const activeLocale = locale as Locale;
