@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 /**
  * Inline undo affordance shown on list pages after a soft-delete redirect
  * (`?trashed=<id>`). Renders a 5s auto-dismissable bar with an Undo button that
  * POSTs the CSRF-protected restore endpoint, then reloads so the live row
- * re-appears. No JS = the row simply stays trashed (the server already applied
- * the delete) — graceful degradation.
+ * re-appears. No JS means the row simply stays trashed (the server already
+ * applied the delete), a graceful degradation.
  */
 export function AdminUndoToast({
   kind,
@@ -22,6 +23,7 @@ export function AdminUndoToast({
 }) {
   const [remaining, setRemaining] = useState(seconds);
   const [undoing, setUndoing] = useState(false);
+  const router = useRouter();
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -51,7 +53,8 @@ export function AdminUndoToast({
       body: fd,
     });
     // Reload so the restored row re-enters the live list.
-    window.location.href = `/admin/${kind}`;
+    router.push(`/admin/${kind}`);
+    router.refresh();
   }
 
   return (
@@ -62,7 +65,7 @@ export function AdminUndoToast({
     >
       <span>
         Moved {verb} to trash
-        {remaining > 0 ? `. Undo in ${remaining}s` : " — undo no longer available"}
+        {remaining > 0 ? `. Undo in ${remaining}s` : ". Undo is no longer available"}
       </span>
       <div className="flex items-center gap-2">
         <button

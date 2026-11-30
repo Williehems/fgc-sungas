@@ -13,6 +13,8 @@ const config = [
       "node_modules/**",
       "node_modules_old/**",
       "next-env.d.ts",
+      "testUpload.mjs",
+      "scripts/fix-*.js",
     ],
   },
   ...nextCoreWebVitals,
