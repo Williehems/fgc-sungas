@@ -103,13 +103,15 @@ export function verifyCsrfToken(
 
 /**
  * Per-IP login rate limiter (in-memory, per-process). Good enough for a single-
- * node dev/production admin; not distributed. N attempts per rolling window.
+ * node dev/production admin; not distributed.
+ *
+ * Policy: at most 5 FAILED attempts per 15 minutes. A successful login clears
+ * the counter for that address. Only failures count, so an admin who signs in
+ * several times in one afternoon is never locked out by their own successes.
  */
-export const LOGIN_RATE_LIMIT = { max: 5, windowMs: 5 * 60 * 1000 };
-const loginBuckets = new Map<
-  string,
-  { count: number; reset: number; blocked: boolean }
->();
+export const LOGIN_RATE_LIMIT = { max: 5, windowMs: 15 * 60 * 1000 };
+type LoginBucket = { count: number; reset: number; blocked: boolean };
+const loginBuckets = new Map<string, LoginBucket>();
 // Bound the map: an attacker rotating source addresses must not be able to grow
 // this process-wide dictionary without limit.
 const MAX_BUCKETS = 5000;
@@ -121,23 +123,48 @@ function pruneExpired(now: number) {
   });
 }
 
-export function loginRateLimit(ip: string): { allowed: boolean; retryAt: number } {
+/** True when this address has used up its failed attempts in the window. */
+export function loginBlocked(ip: string): {
+  blocked: boolean;
+  retryAt: number;
+} {
+  const now = Date.now();
+  pruneExpired(now);
+  const existing = loginBuckets.get(ip);
+  if (!existing || existing.reset <= now) return { blocked: false, retryAt: 0 };
+  if (existing.blocked || existing.count >= LOGIN_RATE_LIMIT.max) {
+    return { blocked: true, retryAt: existing.reset };
+  }
+  return { blocked: false, retryAt: 0 };
+}
+
+/** Record one failed password attempt and report the resulting block state. */
+export function recordLoginFailure(ip: string): {
+  blocked: boolean;
+  retryAt: number;
+} {
   const now = Date.now();
   pruneExpired(now);
   const existing = loginBuckets.get(ip);
   if (!existing || existing.reset <= now) {
-    loginBuckets.set(ip, { count: 1, reset: now + LOGIN_RATE_LIMIT.windowMs, blocked: false });
-    return { allowed: true, retryAt: 0 };
-  }
-  if (existing.blocked) {
-    return { allowed: false, retryAt: existing.reset };
-  }
-  if (existing.count >= LOGIN_RATE_LIMIT.max) {
-    existing.blocked = true;
-    return { allowed: false, retryAt: existing.reset };
+    loginBuckets.set(ip, {
+      count: 1,
+      reset: now + LOGIN_RATE_LIMIT.windowMs,
+      blocked: false,
+    });
+    return { blocked: false, retryAt: 0 };
   }
   existing.count += 1;
-  return { allowed: true, retryAt: 0 };
+  if (existing.count >= LOGIN_RATE_LIMIT.max) {
+    existing.blocked = true;
+    return { blocked: true, retryAt: existing.reset };
+  }
+  return { blocked: false, retryAt: 0 };
+}
+
+/** Clear the failure counter after a successful login. */
+export function clearLoginFailures(ip: string): void {
+  loginBuckets.delete(ip);
 }
 
 /**
