@@ -79,7 +79,7 @@ export function clearCookieOptions() {
  * is itself an HMAC-signed cookie the attacker cannot read cross-origin under
  * SameSite=Strict). We issue it lazily on demand from the session cookie and
  * re-verify it on every state-changing POST. No secret is ever sent to the
- * client — only the derived token is rendered into a hidden <input>.
+ * client: only the derived token is rendered into a hidden <input>.
  */
 const CSRF_PREFIX = "csrf1|";
 export function issueCsrfToken(sessionValue: string): string {

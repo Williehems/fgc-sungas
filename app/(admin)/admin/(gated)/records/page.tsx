@@ -20,7 +20,7 @@ export default async function AdminRecordsPage({
   searchParams?: { trashed?: string };
 }) {
   const records = await listRecords();
-  const csrfToken = issueCsrfToken(cookies().get(AUTH_COOKIE)?.value ?? "");
+  const csrfToken = issueCsrfToken((await cookies()).get(AUTH_COOKIE)?.value ?? "");
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">

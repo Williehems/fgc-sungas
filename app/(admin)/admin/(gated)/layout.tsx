@@ -21,12 +21,12 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const revalidate = 0;
 
-export default function AdminGateLayout({
+export default async function AdminGateLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const token = cookies().get(AUTH_COOKIE)?.value;
+  const token = (await cookies()).get(AUTH_COOKIE)?.value;
   if (!verifySession(token)) {
     redirect("/admin/login");
   }

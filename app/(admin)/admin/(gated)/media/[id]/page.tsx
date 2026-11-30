@@ -29,7 +29,7 @@ export default async function AdminMediaView({
     notFound();
     return null;
   }
-  const csrfToken = issueCsrfToken(cookies().get(AUTH_COOKIE)?.value ?? "");
+  const csrfToken = issueCsrfToken((await cookies()).get(AUTH_COOKIE)?.value ?? "");
 
   const direct = media.media_url ? toDirectLink(media.media_url) : null;
 

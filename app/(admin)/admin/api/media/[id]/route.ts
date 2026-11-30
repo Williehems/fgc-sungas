@@ -29,10 +29,10 @@ function unauthorized() {
 
 export async function GET(
   _req: Request,
-  { params }: { params: { id: string } },
+  context: { params: Promise<{ id: string }> },
 ) {
-  if (!verifySession(cookies().get(AUTH_COOKIE)?.value)) return unauthorized();
-  const media = await getMedia(params.id);
+  if (!verifySession((await cookies()).get(AUTH_COOKIE)?.value)) return unauthorized();
+  const media = await getMedia((await context.params).id);
   if (!media) {
     return new Response(JSON.stringify({ error: "Not found" }), {
       status: 404,
@@ -44,9 +44,9 @@ export async function GET(
 
 export async function PUT(
   req: Request,
-  { params }: { params: { id: string } },
+  context: { params: Promise<{ id: string }> },
 ) {
-  const token = cookies().get(AUTH_COOKIE)?.value;
+  const token = (await cookies()).get(AUTH_COOKIE)?.value;
   if (!verifySession(token)) return unauthorized();
   if (!verifyCsrfToken(token, req.headers.get("x-csrf-token"))) {
     return new Response(JSON.stringify({ error: "Forbidden" }), {
@@ -64,7 +64,7 @@ export async function PUT(
   const { category, title, mediaUrl, description, date } = parsed.data;
   try {
     await updateMedia({
-      id: params.id,
+      id: (await context.params).id,
       category,
       title,
       mediaUrl,

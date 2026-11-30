@@ -6,8 +6,8 @@ import { redirectAfterPost } from "@/lib/http";
 
 export const runtime = "nodejs";
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
-  const token = cookies().get(AUTH_COOKIE)?.value;
+export async function POST(req: Request, context: { params: Promise<{ id: string }> }) {
+  const token = (await cookies()).get(AUTH_COOKIE)?.value;
   if (!verifySession(token)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
@@ -23,8 +23,8 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     });
   }
   try {
-    await restorePicture(params.id);
-    await logAdminAction({ table: "pictures", action: "restore", rowId: params.id });
+    await restorePicture((await context.params).id);
+    await logAdminAction({ table: "pictures", action: "restore", rowId: (await context.params).id });
   } catch (e) {
     console.error("Restore failed:", e);
     return new Response(
@@ -33,5 +33,5 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     );
   }
   revalidateSiteContent();
-  return redirectAfterPost(req, `/admin/pictures?restored=${params.id}`);
+  return redirectAfterPost(req, `/admin/pictures?restored=${(await context.params).id}`);
 }

@@ -32,7 +32,7 @@ export default async function AdminEventView({
     notFound();
     return null;
   }
-  const csrfToken = issueCsrfToken(cookies().get(AUTH_COOKIE)?.value ?? "");
+  const csrfToken = issueCsrfToken((await cookies()).get(AUTH_COOKIE)?.value ?? "");
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
