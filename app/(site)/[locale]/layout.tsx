@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/lib/site-config";
+import { getContactSettings } from "@/lib/site-settings";
 import { siteUrl } from "@/lib/site-url";
 import { churchJsonLd } from "@/lib/church-json-ld";
 import { SiteHeader } from "@/components/site-header";
@@ -24,7 +25,7 @@ import "../../globals.css";
 
 // Root layout for the public, locale-prefixed site. It owns <html>/<body> so the
 // `lang` attribute can be the *requested* locale (previously a single root layout
-// hardcoded lang="en" for /yo and /pcm too — WCAG 3.1.1 and a search-language
+// hardcoded lang="en" for /yo and /pcm too, a WCAG 3.1.1 and search-language
 // signal). `/admin` has its own root layout; see app/(admin)/admin/layout.tsx.
 //
 // Display + accent faces: Poppins heads headings, Playfair Display drives
@@ -75,6 +76,10 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+// Contact details are edited in /admin/settings. A short window keeps the
+// footer, WhatsApp button and contact page close to the saved values.
+export const revalidate = 60;
+
 // Mobile browser chrome + Android status bar colour, matching the slate chrome.
 export const viewport: Viewport = {
   themeColor: "#1C2B3A",
@@ -95,6 +100,7 @@ export default async function LocaleLayout({
   // Opt this layout into static rendering for the given locale.
   setRequestLocale(locale);
   const messages = await getMessages();
+  const contact = await getContactSettings();
 
   return (
     <html lang={locale}>
@@ -117,8 +123,8 @@ export default async function LocaleLayout({
           <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
             <PageFade>{children}</PageFade>
           </main>
-          <SiteFooter />
-          <WhatsAppButton locale={locale} />
+          <SiteFooter contact={contact} />
+          <WhatsAppButton locale={locale} contact={contact} />
           <BackToTop />
         </NextIntlClientProvider>
       </body>

@@ -1,0 +1,50 @@
+import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
+import { json } from "@/lib/admin-payload";
+import { getSiteSettings, setSiteSettings } from "@/lib/queries";
+
+export const runtime = "nodejs";
+
+const ALLOWED = ["phone", "whatsapp", "email", "facebook", "youtube"] as const;
+
+async function session() {
+  const token = (await cookies()).get(AUTH_COOKIE)?.value;
+  return { token, ok: verifySession(token) };
+}
+
+export async function GET() {
+  const { ok } = await session();
+  if (!ok) return json({ error: "Unauthorized" }, 401);
+  return json({ settings: await getSiteSettings() });
+}
+
+export async function PUT(req: Request) {
+  const { token, ok } = await session();
+  if (!ok) return json({ error: "Unauthorized" }, 401);
+  if (!verifyCsrfToken(token, req.headers.get("x-csrf-token"))) {
+    return json({ error: "Forbidden" }, 403);
+  }
+
+  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const entries: Record<string, string> = {};
+
+  for (const key of ALLOWED) {
+    const value = body[key];
+    if (value === undefined) continue;
+    if (typeof value !== "string") {
+      return json({ error: `${key} must be text.` }, 400);
+    }
+    const trimmed = value.trim();
+    if (trimmed.length > 300) {
+      return json({ error: `${key} is too long.` }, 400);
+    }
+    entries[key] = trimmed;
+  }
+
+  await setSiteSettings(entries);
+  // Settings appear in the footer and contact page, so refresh both trees.
+  revalidatePath("/", "layout");
+
+  return json({ ok: true, settings: await getSiteSettings() });
+}

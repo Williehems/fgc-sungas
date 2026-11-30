@@ -814,3 +814,29 @@ export async function purgeLeader(id: string): Promise<void> {
   await query(`DELETE FROM leaders WHERE id = $1 AND deleted_at IS NOT NULL`, [id]);
 }
 
+
+// Site settings -------------------------------------------------------------
+// A tiny key/value table for contact channels the church can edit in
+// /admin/settings. Reads degrade to an empty map like every other public read.
+
+export async function getSiteSettings(): Promise<Record<string, string>> {
+  const list = await rows<{ key: string; value: string }>(
+    "getSiteSettings",
+    `SELECT key, value FROM site_settings`,
+  );
+  return Object.fromEntries(list.map((row) => [row.key, row.value]));
+}
+
+/** Writes one row per key. Throws so the admin form can report a failed save. */
+export async function setSiteSettings(
+  entries: Record<string, string>,
+): Promise<void> {
+  for (const [key, value] of Object.entries(entries)) {
+    await query(
+      `INSERT INTO site_settings (key, value, updated_at)
+       VALUES ($1, $2, now())
+       ON CONFLICT (key) DO UPDATE SET value = $2, updated_at = now()`,
+      [key, value],
+    );
+  }
+}

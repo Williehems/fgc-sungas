@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, type Social } from "@/lib/site-config";
 import { weekdayName } from "@/lib/weekday";
 import {
   WhatsAppIcon,
@@ -11,8 +11,7 @@ import {
 // Social/contact rows for the footer's Connect column. Only entries with a
 // non-empty value in site-config render, so the column stays clean until real
 // handles are supplied. `icon` is optional (phone/email have none).
-function connectLinks() {
-  const s = siteConfig.social;
+function connectLinks(s: Social) {
   const out: {
     label: string;
     href: string;
@@ -34,13 +33,14 @@ function connectLinks() {
   return out;
 }
 
-export function SiteFooter() {
+export function SiteFooter({ contact }: { contact?: Social }) {
   const tf = useTranslations("footer");
   const ts = useTranslations("services");
   const th = useTranslations("hero");
   const tsite = useTranslations("site");
+  const tc = useTranslations("contact");
   const year = new Date().getFullYear();
-  const links = connectLinks();
+  const links = connectLinks(contact ?? siteConfig.social);
   const locale = useLocale();
 
   return (
@@ -100,7 +100,7 @@ export function SiteFooter() {
         <div>
           <h2 className="mb-2 font-serif text-base">{tf("connectHeading")}</h2>
           {links.length === 0 ? (
-            <p className="text-sm text-cloud/80">{siteConfig.name}</p>
+            <p className="text-sm text-cloud/80">{tc("empty")}</p>
           ) : (
             <ul className="space-y-2 text-sm text-cloud/80">
               {links.map((l) => {
