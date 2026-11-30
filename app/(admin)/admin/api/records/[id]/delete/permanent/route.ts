@@ -7,8 +7,8 @@ import { redirectAfterPost } from "@/lib/http";
 // Hard-delete a row that is already in the trash (deleted_at NOT NULL).
 export const runtime = "nodejs";
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
-  const token = cookies().get(AUTH_COOKIE)?.value;
+export async function POST(req: Request, context: { params: Promise<{ id: string }> }) {
+  const token = (await cookies()).get(AUTH_COOKIE)?.value;
   if (!verifySession(token)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
@@ -24,8 +24,8 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     });
   }
   try {
-    await purgeRecord(params.id);
-    await logAdminAction({ table: "records", action: "permanent_delete", rowId: params.id });
+    await purgeRecord((await context.params).id);
+    await logAdminAction({ table: "records", action: "permanent_delete", rowId: (await context.params).id });
   } catch (e) {
     console.error("Purge failed:", e);
     return new Response(

@@ -20,7 +20,7 @@ export const metadata = {
 
 export default async function AdminMediaTrashPage() {
   const trashed = await listTrashedMedia();
-  const csrfToken = issueCsrfToken(cookies().get(AUTH_COOKIE)?.value ?? "");
+  const csrfToken = issueCsrfToken((await cookies()).get(AUTH_COOKIE)?.value ?? "");
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">

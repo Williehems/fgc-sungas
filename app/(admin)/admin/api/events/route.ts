@@ -30,7 +30,7 @@ const NewEvent = z.object({
  */
 export async function POST(req: Request) {
   // Auth
-  const token = cookies().get(AUTH_COOKIE)?.value;
+  const token = (await cookies()).get(AUTH_COOKIE)?.value;
   if (!verifySession(token)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,

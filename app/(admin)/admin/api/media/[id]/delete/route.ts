@@ -10,8 +10,8 @@ import { redirectAfterPost } from "@/lib/http";
 // do not inherit layout-level guards.
 export const runtime = "nodejs";
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
-  const token = cookies().get(AUTH_COOKIE)?.value;
+export async function POST(req: Request, context: { params: Promise<{ id: string }> }) {
+  const token = (await cookies()).get(AUTH_COOKIE)?.value;
   if (!verifySession(token)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
@@ -27,8 +27,8 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     });
   }
   try {
-    await deleteMedia(params.id);
-    await logAdminAction({ table: "media", action: "delete", rowId: params.id });
+    await deleteMedia((await context.params).id);
+    await logAdminAction({ table: "media", action: "delete", rowId: (await context.params).id });
   } catch (e) {
     console.error("Delete failed:", e);
     return new Response(
@@ -37,5 +37,5 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     );
   }
   revalidateSiteContent();
-  return redirectAfterPost(req, `/admin/media?trashed=${params.id}`);
+  return redirectAfterPost(req, `/admin/media?trashed=${(await context.params).id}`);
 }

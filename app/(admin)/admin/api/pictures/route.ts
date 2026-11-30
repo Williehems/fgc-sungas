@@ -5,7 +5,7 @@ import { listPictures, type PictureCategory } from "@/lib/queries";
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
-  const token = cookies().get(AUTH_COOKIE)?.value;
+  const token = (await cookies()).get(AUTH_COOKIE)?.value;
   if (!verifySession(token)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,

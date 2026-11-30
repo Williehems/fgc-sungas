@@ -14,7 +14,7 @@ export type Social = {
 };
 
 // Defined as plain strings (not `""` literals) so the empty placeholders are
-// real `string` values — `if (s.whatsapp)` type-checks without casts. Typed
+// real `string` values, so `if (s.whatsapp)` type-checks without casts. Typed
 // separately from `siteConfig` so the parent `as const` can still narrow the
 // `services[]` entries to literal `serviceKey` values (needed by t()).
 const social: Social = {
@@ -28,7 +28,7 @@ const social: Social = {
 export const siteConfig = {
   name: "Foursquare Gospel Church, Sungas",
   shortName: "FGC Sungas",
-  // Motto — kept as a literal; rendered under the logo.
+  // Motto, kept as a literal; rendered under the logo.
   tagline: "Land of Fulfilled Destiny",
 
   address: {
@@ -67,7 +67,7 @@ export const siteConfig = {
 
   // Only entries with a non-empty value are rendered. `social` is declared
   // just above as a typed (`Social`) plain-string object, so the parent `as
-  // const` keeps services/name literal while social stays widened — no
+  // const` keeps services/name literal while social stays widened, so no
   // downstream `as string` casts required for the empty placeholders.
   social,
 } as const;

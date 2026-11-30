@@ -141,8 +141,12 @@ export default async function AdminHome() {
 
   const recentRecords = records.slice(0, 4);
   const recentMedia = media.slice(0, 4);
+  // This is a force-dynamic server component, re-rendered per request, so
+  // reading the clock here is intentional (not a client render-purity hazard).
+  // eslint-disable-next-line react-hooks/purity
+  const now = Date.now();
   const upcomingEvents = events
-    .filter((e) => new Date(e.event_date).getTime() >= Date.now())
+    .filter((e) => new Date(e.event_date).getTime() >= now)
     .slice(0, 4);
 
   return (
