@@ -5,9 +5,12 @@ import { PageHeader } from "@/components/page-header";
 import { Markdown } from "@/components/markdown";
 import { Reveal } from "@/components/reveal";
 import { pickLocale } from "@/lib/i18n-content";
-import { hymns } from "@/lib/hymns";
+import { listHymns } from "@/lib/queries";
 import { images } from "@/lib/images";
 import { buildPageMetadata } from "@/lib/metadata";
+
+// Hymns are edited in /admin, so the page must not freeze at build time.
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -31,6 +34,7 @@ export default async function HymnsPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "hymns" });
   const activeLocale = locale as Locale;
+  const hymns = await listHymns();
 
   return (
     <>

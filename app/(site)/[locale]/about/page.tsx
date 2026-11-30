@@ -2,10 +2,13 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
 import { pickLocale } from "@/lib/i18n-content";
-import { leadership } from "@/lib/leadership";
+import { listLeaders } from "@/lib/queries";
 import { images } from "@/lib/images";
 import type { Locale } from "@/i18n/routing";
 import { buildPageMetadata } from "@/lib/metadata";
+
+// Leaders are edited in /admin, so refresh periodically.
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -94,6 +97,7 @@ export default async function AboutPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "about" });
   const loc = locale as "en" | "yo" | "pcm";
+  const leadership = await listLeaders();
 
   return (
     <>
@@ -160,7 +164,7 @@ export default async function AboutPage({
             <ul className="mt-6 grid gap-5 sm:grid-cols-2">
               {leadership.map((leader) => (
                 <li
-                  key={leader.name}
+                  key={leader.id}
                   className="rounded-3xl bg-white p-5 shadow-lg shadow-ink/5 ring-1 ring-ink/10"
                 >
                   <p className="display text-lg text-ink">{leader.name}</p>
