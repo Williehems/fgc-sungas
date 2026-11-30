@@ -1,26 +1,20 @@
-// Canonical origin for absolute URLs (metadataBase, sitemap, robots, OG tags,
-// JSON-LD). Set NEXT_PUBLIC_SITE_URL to the real production origin at deploy
-// time (e.g. https://fgcsungas.org).
+// Single source of truth for the site's absolute origin.
 //
-// The localhost fallback exists for `next dev` only. A production build with no
-// configured origin used to ship `http://localhost:3100` in every canonical,
-// sitemap entry and robots directive — silently de-indexing the site — so it now
-// fails the build instead.
+// Reads NEXT_PUBLIC_SITE_URL when it is set. Otherwise it falls back to the
+// production address below. It never reads VERCEL_URL, VERCEL_BRANCH_URL or any
+// other Vercel deployment variable, because those point at preview deployments.
+// A preview host leaking into canonicals, Open Graph tags, the sitemap or the
+// JSON-LD would make search engines and WhatsApp previews use a temporary
+// address instead of the real one.
+const PRODUCTION_ORIGIN = "https://fgc-sungas.vercel.app";
+
 function resolveSiteUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  if (explicit) return explicit.replace(/\/$/, "");
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const origin =
+    configured && configured.length > 0 ? configured : PRODUCTION_ORIGIN;
 
-  // VERCEL_URL is the deployment host Vercel injects at build and runtime.
-  const vercel = process.env.NEXT_PUBLIC_VERCEL_URL ?? process.env.VERCEL_URL;
-  if (vercel) return `https://${vercel.replace(/\/$/, "")}`;
-
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "NEXT_PUBLIC_SITE_URL is not set. Absolute URLs (canonical, OG, sitemap, robots, JSON-LD) would point at localhost, so the production build is refused. Set it to the site origin, e.g. https://fgcsungas.org",
-    );
-  }
-
-  return `http://localhost:${process.env.PORT ?? "3000"}`;
+  // Strip any trailing slashes so callers can always append "/path" safely.
+  return origin.replace(/\/+$/, "");
 }
 
 export const siteUrl = resolveSiteUrl();

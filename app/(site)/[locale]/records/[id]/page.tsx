@@ -16,10 +16,11 @@ export const revalidate = 60;
 const loadRecord = cache(getRecord);
 
 export async function generateMetadata({
-  params: { locale, id },
+  params,
 }: {
-  params: { locale: string; id: string };
+  params: Promise<{ locale: string; id: string }>;
 }) {
+  const { locale, id } = await params;
   const record = await loadRecord(id);
   if (!record) {
     const t = await getTranslations({ locale, namespace: "records" });
@@ -43,10 +44,11 @@ export async function generateMetadata({
 }
 
 export default async function RecordPage({
-  params: { locale, id },
+  params,
 }: {
-  params: { locale: string; id: string };
+  params: Promise<{ locale: string; id: string }>;
 }) {
+  const { locale, id } = await params;
   setRequestLocale(locale);
   const record = await loadRecord(id);
   if (!record) notFound();

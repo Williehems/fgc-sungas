@@ -1,4 +1,3 @@
-import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
@@ -9,10 +8,11 @@ import type { Locale } from "@/i18n/routing";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
   const title = t("heading");
   const description = t("intro");
@@ -85,13 +85,14 @@ const pillars = [
   },
 ];
 
-export default function AboutPage({
-  params: { locale },
+export default async function AboutPage({
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   setRequestLocale(locale);
-  const t = useTranslations("about");
+  const t = await getTranslations({ locale, namespace: "about" });
   const loc = locale as "en" | "yo" | "pcm";
 
   return (

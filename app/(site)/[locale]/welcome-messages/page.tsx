@@ -11,10 +11,11 @@ import { buildPageMetadata } from "@/lib/metadata";
 export const revalidate = 60;
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "welcomeMessages" });
   const title = t("heading");
   const description = t("intro");
@@ -23,10 +24,11 @@ export async function generateMetadata({
 }
 
 export default async function WelcomeMessagesPage({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "welcomeMessages" });
   const messages = await listMedia("welcome_message");
