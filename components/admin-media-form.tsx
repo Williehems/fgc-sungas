@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/markdown";
+import { useCsrfToken } from "@/components/admin-csrf";
 import type { MediaCategory } from "@/lib/queries";
 import type { Translatable } from "@/lib/i18n-content";
 
@@ -48,6 +49,37 @@ export function AdminMediaForm({
   submitLabel?: string;
 }) {
   const [preview, setPreview] = useState(false);
+  const csrfToken = useCsrfToken();
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      // "file" tells the upload route not to create a gallery picture row.
+      fd.append("kind", "file");
+      const res = await fetch("/admin/api/upload", {
+        method: "POST",
+        body: fd,
+        headers: { "x-csrf-token": csrfToken },
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body.error || `Upload failed with status ${res.status}`);
+      }
+      onChange({ ...form, mediaUrl: body.url });
+    } catch (err: unknown) {
+      setUploadError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  }
 
   function setField(
     field: "title",
@@ -153,8 +185,30 @@ export function AdminMediaForm({
           placeholder="https://www.dropbox.com/s/..."
           className="block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
         />
+        <div className="flex flex-wrap items-center gap-3">
+          <label
+            className={cn(
+              "cursor-pointer rounded-md bg-ink/[0.04] px-3 py-1.5 text-xs font-medium text-ink ring-1 ring-ink/15",
+              "hover:bg-ink/[0.08] focus-within:ring-2 focus-within:ring-brand-magenta/50",
+              uploading && "pointer-events-none opacity-60",
+            )}
+          >
+            <input
+              type="file"
+              accept="audio/*,application/pdf"
+              className="sr-only"
+              onChange={handleFileUpload}
+              disabled={uploading}
+            />
+            {uploading ? "Uploading..." : "Upload audio or PDF"}
+          </label>
+          {uploadError && (
+            <span className="text-xs text-brand-red">{uploadError}</span>
+          )}
+        </div>
         <p className="text-xs text-ink/50">
-          Dropbox share link; direct links pass through unchanged.
+          Paste a Dropbox share link, or upload an audio file or PDF. Uploaded
+          files are stored securely and the link is filled in for you.
         </p>
       </div>
 

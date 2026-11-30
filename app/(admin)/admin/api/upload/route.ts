@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { randomBytes } from "node:crypto";
-import { join } from "node:path";
 import { cookies } from "next/headers";
 import sharp from "sharp";
 import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
@@ -12,14 +12,27 @@ export const runtime = "nodejs";
 // origin can carry <script>, and this app has no separate asset origin, so an
 // "upload a picture" feature would double as stored XSS against the admin
 // session. GIF stays for animated clips.
-const MIME_EXT: Record<string, string> = {
+const IMAGE_MIME_EXT: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
   "image/gif": "gif",
 };
 
-const MAX_SIZE_BYTES = 12 * 1024 * 1024;
+// Audio formats the church actually records on a phone (WhatsApp voice notes
+// arrive as m4a or ogg; older clips are mp3/wav) plus PDF for printed records.
+const AUDIO_MIME_EXT: Record<string, string> = {
+  "audio/mpeg": "mp3",
+  "audio/mp4": "m4a",
+  "audio/wav": "wav",
+  "audio/ogg": "ogg",
+  "audio/webm": "webm",
+  "audio/aac": "aac",
+};
+
+const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+const MAX_PDF_BYTES = 20 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
 // 40 MP is far beyond any phone camera we serve and keeps sharp honest.
 const MAX_PIXELS = 40_000_000;
 const MAX_EDGE = 8000;
@@ -57,7 +70,7 @@ function sniffImageMime(buf: Buffer): string | null {
   if (
     buf.length >= 6 &&
     buf.toString("ascii", 0, 3) === "GIF" &&
-    (buf.toString("ascii", 3, 4) === "8")
+    buf.toString("ascii", 3, 4) === "8"
   ) {
     return "image/gif";
   }
@@ -71,8 +84,92 @@ function sniffImageMime(buf: Buffer): string | null {
   return null;
 }
 
+/** Audio type from magic bytes. Returns null when the bytes are not audio. */
+function sniffAudioMime(buf: Buffer): string | null {
+  if (buf.length >= 3 && buf.toString("ascii", 0, 3) === "ID3") {
+    return "audio/mpeg";
+  }
+  if (buf.length >= 2 && buf[0] === 0xff && (buf[1]! & 0xe0) === 0xe0) {
+    // MPEG frame sync: MP3 or AAC (ADTS). Treat as MP3; the browser sniffs it.
+    return "audio/mpeg";
+  }
+  if (buf.length >= 12 && buf.toString("ascii", 4, 8) === "ftyp") {
+    return "audio/mp4";
+  }
+  if (
+    buf.length >= 12 &&
+    buf.toString("ascii", 0, 4) === "RIFF" &&
+    buf.toString("ascii", 8, 12) === "WAVE"
+  ) {
+    return "audio/wav";
+  }
+  if (buf.length >= 4 && buf.toString("ascii", 0, 4) === "OggS") {
+    return "audio/ogg";
+  }
+  if (
+    buf.length >= 4 &&
+    buf[0] === 0x1a &&
+    buf[1] === 0x45 &&
+    buf[2] === 0xdf &&
+    buf[3] === 0xa3
+  ) {
+    return "audio/webm";
+  }
+  return null;
+}
+
+/** PDFs always start with "%PDF-". */
+function isPdf(buf: Buffer): boolean {
+  return buf.length >= 5 && buf.toString("ascii", 0, 5) === "%PDF-";
+}
+
+function cleanBaseName(name: string, fallback: string): string {
+  return (
+    (name || fallback)
+      .replace(/\.[^/.]+$/, "")
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .slice(0, 30) || fallback
+  );
+}
+
+/**
+ * Store bytes and return a public URL.
+ *
+ * Vercel Blob is used whenever BLOB_READ_WRITE_TOKEN is present (production and
+ * any dev box that has the token). In local development without a token the
+ * bytes go to public/uploads, which Next serves directly and git ignores. A
+ * production build without the token fails loudly instead of trying to write to
+ * the read-only serverless filesystem.
+ */
+async function storeFile(
+  filename: string,
+  buffer: Buffer,
+  contentType: string,
+): Promise<string> {
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const { put } = await import("@vercel/blob");
+    const { url } = await put(filename, buffer, {
+      access: "public",
+      contentType,
+      addRandomSuffix: true,
+    });
+    return url;
+  }
+
+  if (process.env.NODE_ENV === "development") {
+    const uploadPath = join(process.cwd(), "public", "uploads", filename);
+    await mkdir(dirname(uploadPath), { recursive: true });
+    await writeFile(uploadPath, buffer);
+    return `/uploads/${filename}`;
+  }
+
+  throw new Error(
+    "File storage is not configured. Set BLOB_READ_WRITE_TOKEN in the environment.",
+  );
+}
+
 export async function POST(req: Request) {
-  const token = cookies().get(AUTH_COOKIE)?.value;
+  const token = (await cookies()).get(AUTH_COOKIE)?.value;
   if (!verifySession(token)) return json({ error: "Unauthorized" }, 401);
 
   try {
@@ -84,115 +181,138 @@ export async function POST(req: Request) {
 
     const file = formData.get("file");
     if (!(file instanceof File)) {
-      return json({ error: "No picture file provided" }, 400);
+      return json({ error: "No file provided" }, 400);
     }
 
-    const declaredCategory = String(formData.get("category") ?? "gallery");
-    if (!CATEGORIES.has(declaredCategory as PictureCategory)) {
-      return json({ error: "Unknown picture category" }, 400);
-    }
-    const category = declaredCategory as PictureCategory;
-    const title = String(formData.get("title") ?? "").slice(0, 200);
-    const alt = String(formData.get("alt") ?? "").slice(0, 300);
-
-    if (file.size > MAX_SIZE_BYTES) {
-      return json({ error: "File size exceeds the 12MB limit." }, 400);
-    }
-
+    const kind = String(formData.get("kind") ?? "auto");
     const buffer = Buffer.from(await file.arrayBuffer());
+    const base = cleanBaseName(file.name, "file");
 
-    // Trust the bytes, not the browser-supplied `file.type`.
-    const sniffed = sniffImageMime(buffer);
-    if (!sniffed || !MIME_EXT[sniffed]) {
+    // Pictures: validate as an image, record dimensions, create a gallery row.
+    const imageMime = sniffImageMime(buffer);
+    if (kind !== "file" && imageMime) {
+      if (file.size > MAX_IMAGE_BYTES) {
+        return json({ error: "File size exceeds the 12MB limit." }, 400);
+      }
+
+      const declaredCategory = String(formData.get("category") ?? "gallery");
+      if (!CATEGORIES.has(declaredCategory as PictureCategory)) {
+        return json({ error: "Unknown picture category" }, 400);
+      }
+      const category = declaredCategory as PictureCategory;
+      const title = String(formData.get("title") ?? "").slice(0, 200);
+      const alt = String(formData.get("alt") ?? "").slice(0, 300);
+
+      let width = 0;
+      let height = 0;
+      try {
+        const meta = await sharp(buffer).metadata();
+        width = meta.width ?? 0;
+        height = meta.height ?? 0;
+        if (!width || !height) throw new Error("no dimensions");
+        if (width * height > MAX_PIXELS || width > MAX_EDGE || height > MAX_EDGE) {
+          return json({ error: "Image dimensions are too large." }, 400);
+        }
+        if (
+          meta.format &&
+          !["jpeg", "png", "webp", "gif"].includes(meta.format)
+        ) {
+          return json({ error: "Unsupported image format." }, 400);
+        }
+      } catch {
+        return json({ error: "That file is not a valid image." }, 400);
+      }
+
+      const ext = IMAGE_MIME_EXT[imageMime]!;
+      const filename = `${Date.now()}-${randomBytes(4).toString("hex")}-${base}.${ext}`;
+      const publicUrl = await storeFile(filename, buffer, imageMime);
+      const resolvedTitle = title || base.replace(/_/g, " ");
+
+      const pictureId = await createPicture({
+        filename,
+        url: publicUrl,
+        title: resolvedTitle,
+        alt,
+        category,
+        sizeBytes: file.size,
+        mimeType: imageMime,
+        width,
+        height,
+      });
+
+      await logAdminAction({
+        table: "pictures",
+        action: "create",
+        rowId: pictureId,
+      });
+
       return json(
-        { error: "Unsupported file. Upload a JPEG, PNG, WebP or GIF image." },
-        400,
+        {
+          success: true,
+          id: pictureId,
+          url: publicUrl,
+          filename,
+          title: resolvedTitle,
+          category,
+          sizeBytes: file.size,
+          width,
+          height,
+        },
+        201,
       );
     }
 
-    // sharp both proves the file really decodes as an image and gives us the
-    // dimensions the gallery needs (they used to be stored as 0×0).
-    let width = 0;
-    let height = 0;
-    try {
-      const meta = await sharp(buffer).metadata();
-      width = meta.width ?? 0;
-      height = meta.height ?? 0;
-      if (!width || !height) throw new Error("no dimensions");
-      if (width * height > MAX_PIXELS || width > MAX_EDGE || height > MAX_EDGE) {
-        return json({ error: "Image dimensions are too large." }, 400);
+    // PDF: stored as-is, no gallery row. The returned URL is pasted into a
+    // record or media field by the admin.
+    if (kind !== "picture" && isPdf(buffer)) {
+      if (file.size > MAX_PDF_BYTES) {
+        return json({ error: "PDF size exceeds the 20MB limit." }, 400);
       }
-      if (meta.format && !["jpeg", "png", "webp", "gif"].includes(meta.format)) {
-        return json({ error: "Unsupported image format." }, 400);
-      }
-    } catch {
-      return json({ error: "That file is not a valid image." }, 400);
+      const filename = `${Date.now()}-${randomBytes(4).toString("hex")}-${base}.pdf`;
+      const publicUrl = await storeFile(filename, buffer, "application/pdf");
+      return json(
+        {
+          success: true,
+          url: publicUrl,
+          filename,
+          mimeType: "application/pdf",
+          sizeBytes: file.size,
+        },
+        201,
+      );
     }
 
-    const ext = MIME_EXT[sniffed];
-    const cleanBase = (file.name || "picture")
-      .replace(/\.[^/.]+$/, "")
-      .replace(/[^a-zA-Z0-9_-]/g, "_")
-      .slice(0, 30) || "picture";
-    const filename = `${Date.now()}-${randomBytes(4).toString("hex")}-${cleanBase}.${ext}`;
-
-    // Determine storage location: use object‑storage bucket if configured, otherwise fallback to local public folder.
-    let publicUrl: string;
-    if (process.env.UPLOAD_BUCKET) {
-      // Object storage stub – in production you would upload to S3 or similar.
-      // Here we simulate the upload with a placeholder async function.
-      const bucket = process.env.UPLOAD_BUCKET;
-      const objectKey = `uploads/${filename}`;
-      // Stub: replace with real SDK call (e.g., AWS S3 putObject) in a real deployment.
-      await fetch(`https://${bucket}.s3.amazonaws.com/${objectKey}`, {
-        method: "PUT",
-        headers: { "Content-Type": sniffed },
-        body: buffer,
-      });
-      publicUrl = `https://${bucket}.s3.amazonaws.com/${filename}`;
-    } else {
-      // Development fallback – store under the public/uploads directory.
-      const uploadsDir = join(process.cwd(), "public", "uploads");
-      await mkdir(uploadsDir, { recursive: true });
-      await writeFile(join(uploadsDir, filename), buffer);
-      publicUrl = `/uploads/${filename}`;
+    // Audio: stored as-is, no gallery row. Used for Bible Study recordings and
+    // welcome messages so the church is not forced through Dropbox.
+    const audioMime = sniffAudioMime(buffer);
+    if (kind !== "picture" && audioMime) {
+      if (file.size > MAX_AUDIO_BYTES) {
+        return json({ error: "Audio size exceeds the 25MB limit." }, 400);
+      }
+      const ext = AUDIO_MIME_EXT[audioMime]!;
+      const filename = `${Date.now()}-${randomBytes(4).toString("hex")}-${base}.${ext}`;
+      const publicUrl = await storeFile(filename, buffer, audioMime);
+      return json(
+        {
+          success: true,
+          url: publicUrl,
+          filename,
+          mimeType: audioMime,
+          sizeBytes: file.size,
+        },
+        201,
+      );
     }
-    const resolvedTitle = title || cleanBase.replace(/_/g, " ");
-
-    const pictureId = await createPicture({
-      filename,
-      url: publicUrl,
-      title: resolvedTitle,
-      alt,
-      category,
-      sizeBytes: file.size,
-      mimeType: sniffed,
-      width,
-      height,
-    });
-
-    await logAdminAction({
-      table: "pictures",
-      action: "create",
-      rowId: pictureId,
-    });
 
     return json(
       {
-        success: true,
-        id: pictureId,
-        url: publicUrl,
-        filename,
-        title: resolvedTitle,
-        category,
-        sizeBytes: file.size,
-        width,
-        height,
+        error:
+          "Unsupported file. Upload a JPEG, PNG, WebP or GIF image, a PDF, or an audio file (MP3, M4A, WAV, OGG, WebM, AAC).",
       },
-      201,
+      400,
     );
   } catch (err) {
-    // Log for us, generic message for the client — driver/stack details stay
+    // Log for us, generic message for the client. Driver and stack details stay
     // out of the response body.
     console.error("Upload failed:", err);
     return json({ error: "Upload failed. Please try again." }, 500);
