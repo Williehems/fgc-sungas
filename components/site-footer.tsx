@@ -1,6 +1,7 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { siteConfig } from "@/lib/site-config";
+import { weekdayName } from "@/lib/weekday";
 import {
   WhatsAppIcon,
   YouTubeIcon,
@@ -40,6 +41,7 @@ export function SiteFooter() {
   const tsite = useTranslations("site");
   const year = new Date().getFullYear();
   const links = connectLinks();
+  const locale = useLocale();
 
   return (
     <>
@@ -87,7 +89,9 @@ export function SiteFooter() {
                   {ts(s.serviceKey)}
                   {s.online ? ` (${ts("online")})` : ""}
                 </span>
-                <span className="tabular-nums text-cloud/60">{s.time}</span>
+                <span className="tabular-nums text-cloud/60">
+                  {weekdayName(locale, s.weekday)} {s.time}
+                </span>
               </li>
             ))}
           </ul>
