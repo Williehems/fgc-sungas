@@ -6,7 +6,7 @@ import type { Translatable } from "@/lib/i18n-content";
 
 // Every read and write the site performs, in one place. Public pages call the
 // list*/get* functions; the admin panel (Phases 2-3) calls create*/update*,
-// delete* — writes let errors surface so the form can report a failed save.
+// delete*: writes let errors surface so the form can report a failed save.
 
 export type RecordType = "minutes" | "report" | "other";
 export type MediaCategory = "welcome_message" | "whatsapp_recording";
@@ -201,7 +201,7 @@ export function listEvents(): Promise<EventRow[]> {
   );
 }
 
-/** Admin: all events (past + future), soonest first — editable archive. */
+/** Admin: all events (past + future), soonest first, editable archive. */
 export function listAllEvents(): Promise<EventRow[]> {
   return rows<EventRow>(
     "listAllEvents",
@@ -493,7 +493,7 @@ function requireId(row: { id: string } | undefined): string {
 
 /** Append a row to admin_audit. Best-effort: never throws to the caller. */
 export async function logAdminAction(params: {
-  table: "records" | "media" | "events" | "pictures";
+  table: "records" | "media" | "events" | "pictures" | "hymns" | "leaders";
   action: "create" | "delete" | "restore" | "permanent_delete";
   rowId: string;
   user?: string;
@@ -634,5 +634,183 @@ export async function purgePicture(id: string): Promise<void> {
   if (UUID_RE.test(id)) {
     await query(`DELETE FROM pictures WHERE id = $1 AND deleted_at IS NOT NULL`, [id]);
   }
+}
+
+// ── Hymns ───────────────────────────────────────────────────────────────────
+// Public /hymns reads listHymns; /admin/hymns writes through the functions below.
+// Rows with deleted_at set are in the trash and never reach the public page.
+
+export type HymnRow = {
+  id: string;
+  number: number | null;
+  title: Translatable;
+  lyrics: Translatable;
+};
+
+const HYMN_FIELDS = `id, number, title, lyrics`;
+
+export function listHymns(): Promise<HymnRow[]> {
+  return rows<HymnRow>(
+    "listHymns",
+    `SELECT ${HYMN_FIELDS} FROM hymns WHERE deleted_at IS NULL
+      ORDER BY number NULLS LAST, created_at ASC`,
+  );
+}
+
+export function listTrashedHymns(): Promise<HymnRow[]> {
+  return rows<HymnRow>(
+    "listTrashedHymns",
+    `SELECT ${HYMN_FIELDS} FROM hymns WHERE deleted_at IS NOT NULL
+      ORDER BY deleted_at DESC`,
+  );
+}
+
+export async function createHymn(input: {
+  number: number | null;
+  title: Translatable;
+  lyrics: Translatable;
+}): Promise<string> {
+  const result = await query<{ id: string }>(
+    `INSERT INTO hymns (number, title, lyrics) VALUES ($1, $2, $3) RETURNING id`,
+    [input.number, JSON.stringify(input.title), JSON.stringify(input.lyrics)],
+  );
+  return requireId(result.rows[0]);
+}
+
+export async function updateHymn(input: {
+  id: string;
+  number: number | null;
+  title: Translatable;
+  lyrics: Translatable;
+}): Promise<void> {
+  if (!UUID_RE.test(input.id)) throw new Error("updateHymn: malformed id");
+  await query(
+    `UPDATE hymns SET number = $2, title = $3, lyrics = $4, updated_at = now()
+      WHERE id = $1 AND deleted_at IS NULL`,
+    [
+      input.id,
+      input.number,
+      JSON.stringify(input.title),
+      JSON.stringify(input.lyrics),
+    ],
+  );
+}
+
+export async function deleteHymn(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) throw new Error("deleteHymn: malformed id");
+  await query(
+    `UPDATE hymns SET deleted_at = COALESCE(deleted_at, now()) WHERE id = $1`,
+    [id],
+  );
+}
+
+export async function restoreHymn(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) throw new Error("restoreHymn: malformed id");
+  await query(
+    `UPDATE hymns SET deleted_at = NULL, updated_at = now()
+      WHERE id = $1 AND deleted_at IS NOT NULL`,
+    [id],
+  );
+}
+
+export async function purgeHymn(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) throw new Error("purgeHymn: malformed id");
+  await query(`DELETE FROM hymns WHERE id = $1 AND deleted_at IS NOT NULL`, [id]);
+}
+
+// ── Leaders ─────────────────────────────────────────────────────────────────
+
+export type LeaderRow = {
+  id: string;
+  name: string;
+  role: Translatable;
+  bio: Translatable;
+  photo: string | null;
+  sort_order: number;
+};
+
+const LEADER_FIELDS = `id, name, role, bio, COALESCE(photo, NULL) AS photo, sort_order`;
+
+export function listLeaders(): Promise<LeaderRow[]> {
+  return rows<LeaderRow>(
+    "listLeaders",
+    `SELECT ${LEADER_FIELDS} FROM leaders WHERE deleted_at IS NULL
+      ORDER BY sort_order ASC, created_at ASC`,
+  );
+}
+
+export function listTrashedLeaders(): Promise<LeaderRow[]> {
+  return rows<LeaderRow>(
+    "listTrashedLeaders",
+    `SELECT ${LEADER_FIELDS} FROM leaders WHERE deleted_at IS NOT NULL
+      ORDER BY deleted_at DESC`,
+  );
+}
+
+export async function createLeader(input: {
+  name: string;
+  role: Translatable;
+  bio: Translatable;
+  photo: string | null;
+  sortOrder: number;
+}): Promise<string> {
+  const result = await query<{ id: string }>(
+    `INSERT INTO leaders (name, role, bio, photo, sort_order)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [
+      input.name,
+      JSON.stringify(input.role),
+      JSON.stringify(input.bio),
+      input.photo,
+      input.sortOrder,
+    ],
+  );
+  return requireId(result.rows[0]);
+}
+
+export async function updateLeader(input: {
+  id: string;
+  name: string;
+  role: Translatable;
+  bio: Translatable;
+  photo: string | null;
+  sortOrder: number;
+}): Promise<void> {
+  if (!UUID_RE.test(input.id)) throw new Error("updateLeader: malformed id");
+  await query(
+    `UPDATE leaders
+        SET name = $2, role = $3, bio = $4, photo = $5, sort_order = $6, updated_at = now()
+      WHERE id = $1 AND deleted_at IS NULL`,
+    [
+      input.id,
+      input.name,
+      JSON.stringify(input.role),
+      JSON.stringify(input.bio),
+      input.photo,
+      input.sortOrder,
+    ],
+  );
+}
+
+export async function deleteLeader(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) throw new Error("deleteLeader: malformed id");
+  await query(
+    `UPDATE leaders SET deleted_at = COALESCE(deleted_at, now()) WHERE id = $1`,
+    [id],
+  );
+}
+
+export async function restoreLeader(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) throw new Error("restoreLeader: malformed id");
+  await query(
+    `UPDATE leaders SET deleted_at = NULL, updated_at = now()
+      WHERE id = $1 AND deleted_at IS NOT NULL`,
+    [id],
+  );
+}
+
+export async function purgeLeader(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) throw new Error("purgeLeader: malformed id");
+  await query(`DELETE FROM leaders WHERE id = $1 AND deleted_at IS NOT NULL`, [id]);
 }
 

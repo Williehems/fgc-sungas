@@ -92,3 +92,37 @@ CREATE INDEX IF NOT EXISTS pictures_created_idx ON pictures (created_at DESC);
 CREATE INDEX IF NOT EXISTS pictures_category_idx ON pictures (category);
 CREATE INDEX IF NOT EXISTS pictures_trashed_idx ON pictures (deleted_at) WHERE deleted_at IS NOT NULL;
 
+
+-- Admin-editable hymns and leader profiles. These were static TypeScript files
+-- (lib/hymns.ts, lib/leadership.ts) until Williams asked for them in /admin.
+CREATE TABLE IF NOT EXISTS hymns (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  number     integer,
+  title      jsonb NOT NULL,
+  lyrics     jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz,
+  deleted_at timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS leaders (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name       text NOT NULL,
+  role       jsonb NOT NULL,
+  bio        jsonb NOT NULL,
+  photo      text,
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz,
+  deleted_at timestamptz
+);
+
+CREATE INDEX IF NOT EXISTS hymns_number_idx  ON hymns (number);
+CREATE INDEX IF NOT EXISTS hymns_trashed_idx ON hymns (deleted_at) WHERE deleted_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS leaders_order_idx ON leaders (sort_order);
+CREATE INDEX IF NOT EXISTS leaders_trashed_idx ON leaders (deleted_at) WHERE deleted_at IS NOT NULL;
+
+-- The audit trail's table CHECK must accept the two new tables.
+ALTER TABLE admin_audit DROP CONSTRAINT IF EXISTS admin_audit_table_check;
+ALTER TABLE admin_audit ADD CONSTRAINT admin_audit_table_check
+  CHECK ("table" IN ('records','media','events','pictures','hymns','leaders'));
