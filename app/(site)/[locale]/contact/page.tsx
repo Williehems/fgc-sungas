@@ -3,7 +3,8 @@ import { PageHeader } from "@/components/page-header";
 import { MapEmbed } from "@/components/map-embed";
 import { Reveal } from "@/components/reveal";
 import { images } from "@/lib/images";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, type Social } from "@/lib/site-config";
+import { getContactSettings } from "@/lib/site-settings";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
@@ -23,8 +24,7 @@ export async function generateMetadata({
 // All are empty at launch (see site-config); the page shows contact.empty then.
 // `siteConfig.social` is typed as plain strings (see lib/site-config.ts), so no
 // cast is required for the truthiness guards below.
-function contactLinks() {
-  const s = siteConfig.social;
+function contactLinks(s: Social) {
   const out: { label: string; value: string; href: string }[] = [];
   if (s.phone)
     out.push({
@@ -55,7 +55,7 @@ export default async function ContactPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "contact" });
-  const links = contactLinks();
+  const links = contactLinks(await getContactSettings());
 
   return (
     <>

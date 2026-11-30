@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { name: "Events", href: "/admin/events", exact: false },
   { name: "Hymns", href: "/admin/hymns", exact: false },
   { name: "Leaders", href: "/admin/leaders", exact: false },
+  { name: "Settings", href: "/admin/settings", exact: false },
 ];
 
 export function AdminHeader({ csrfToken }: AdminHeaderProps) {

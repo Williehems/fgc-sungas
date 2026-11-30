@@ -126,3 +126,11 @@ CREATE INDEX IF NOT EXISTS leaders_trashed_idx ON leaders (deleted_at) WHERE del
 ALTER TABLE admin_audit DROP CONSTRAINT IF EXISTS admin_audit_table_check;
 ALTER TABLE admin_audit ADD CONSTRAINT admin_audit_table_check
   CHECK ("table" IN ('records','media','events','pictures','hymns','leaders'));
+
+-- Contact channels Williams can edit in /admin/settings. Empty values stay
+-- hidden on the public site, so nothing is invented when a field is blank.
+CREATE TABLE IF NOT EXISTS site_settings (
+  key        text PRIMARY KEY,
+  value      text NOT NULL DEFAULT '',
+  updated_at timestamptz NOT NULL DEFAULT now()
+);

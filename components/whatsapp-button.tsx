@@ -1,14 +1,19 @@
 import { getTranslations } from "next-intl/server";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, type Social } from "@/lib/site-config";
 import { WhatsAppIcon } from "@/components/social-icons";
 
 // Floating tap-to-chat button, fixed bottom-right. Renders only when a WhatsApp
-// number is configured (site-config.social.whatsapp), so it stays hidden until
-// the church supplies one. The number is stripped to digits for the wa.me link.
-export async function WhatsAppButton({ locale }: { locale: string }) {
-  // `siteConfig.social.whatsapp` is typed as a plain string (see
-  // lib/site-config.ts), so no cast is needed for the guard below.
-  const number = siteConfig.social.whatsapp;
+// number is configured (site settings, falling back to site-config), so it stays
+// hidden until the church supplies one. The number is stripped to digits for
+// the wa.me link.
+export async function WhatsAppButton({
+  locale,
+  contact,
+}: {
+  locale: string;
+  contact?: Social;
+}) {
+  const number = contact?.whatsapp || siteConfig.social.whatsapp;
   if (!number) return null;
 
   const t = await getTranslations({ locale, namespace: "nav" });
