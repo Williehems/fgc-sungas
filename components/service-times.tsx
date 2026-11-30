@@ -1,6 +1,7 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { siteConfig } from "@/lib/site-config";
+import { weekdayName } from "@/lib/weekday";
 
 function ServiceIcon({ serviceKey }: { serviceKey: string }) {
   if (serviceKey === "sunday") {
@@ -36,6 +37,7 @@ export function ServiceTimes({
 }) {
   const t = useTranslations("services");
   const th = useTranslations("hero");
+  const locale = useLocale();
 
   // siteConfig.services is static config, not admin-published content, but
   // guard it the same way as the home page's "latest records" strip so a
@@ -87,12 +89,30 @@ export function ServiceTimes({
                   </div>
 
                   <span className="self-start rounded-full bg-cloud px-4 py-1.5 text-sm font-bold tabular-nums text-ink shadow-sm ring-1 ring-ink/10 sm:self-auto">
-                    {s.time}
+                    {weekdayName(locale, s.weekday)} · {s.time}
                   </span>
                 </li>
               );
             })}
           </ul>
+
+          {siteConfig.otherServices.length > 0 && (
+            <ul className="divide-y divide-ink/[0.07] border-t border-ink/[0.07]">
+              {siteConfig.otherServices.map((s) => (
+                <li
+                  key={s.name}
+                  className="flex items-center justify-between gap-3 p-5 sm:px-6 sm:py-5"
+                >
+                  <span className="text-base font-bold text-ink/90">
+                    {s.name}
+                  </span>
+                  <span className="rounded-full bg-cloud px-4 py-1.5 text-sm font-bold tabular-nums text-ink shadow-sm ring-1 ring-ink/10">
+                    {weekdayName(locale, s.weekday)} · {s.time}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <div className="flex flex-col items-center justify-between gap-3 border-t border-ink/[0.07] bg-cloud/50 px-6 py-4 sm:flex-row">
             <span className="text-xs text-ink/70">

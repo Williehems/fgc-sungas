@@ -57,6 +57,11 @@ if (process.env.NODE_ENV === "production") {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // app/global-not-found.tsx returns a real HTTP 404 for unmatched URLs even
+    // though this app has two root layouts. See app/global-not-found.tsx.
+    globalNotFound: true,
+  },
   async headers() {
     return [
       {

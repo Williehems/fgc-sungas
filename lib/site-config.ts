@@ -48,11 +48,22 @@ export const siteConfig = {
   },
 
   // Rendered day-by-day. `serviceKey` resolves to a translated name.
+  // `weekday` is 0 = Sunday ... 6 = Saturday and is formatted with the visitor's
+  // locale, so "Midweek Service" now says Tuesday instead of showing only a time.
   services: [
-    { serviceKey: "sunday", time: "8:00 AM", online: false },
-    { serviceKey: "midweek", time: "6:00 PM", online: false },
-    { serviceKey: "bibleStudy", time: "7:00 PM", online: true },
+    { serviceKey: "sunday", weekday: 0, time: "8:00 AM", online: false },
+    { serviceKey: "midweek", weekday: 2, time: "6:00 PM", online: false },
+    { serviceKey: "bibleStudy", weekday: 4, time: "7:00 PM", online: true },
   ],
+
+  // Friday and any other services the church runs are not listed yet because
+  // Williams has not supplied their names and times. Add them here when known;
+  // empty entries are never rendered.
+  otherServices: [] as Array<{
+    name: string;
+    weekday: number;
+    time: string;
+  }>,
 
   // Only entries with a non-empty value are rendered. `social` is declared
   // just above as a typed (`Social`) plain-string object, so the parent `as
