@@ -1,7 +1,10 @@
 const fs = require('fs');
 const { Client } = require('pg');
 
-const conn = process.env.DATABASE_URL || 'postgresql://neondb_owner:REDACTED_NEON_PASSWORD@ep-steep-butterfly-b5bxnm36-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
+const conn = process.env.DATABASE_URL;
+if (!conn) {
+  throw new Error("DATABASE_URL is not set. Add it to your environment before running this script.");
+}
 const client = new Client({ connectionString: conn, ssl: { rejectUnauthorized: false } });
 
 (async () => {
