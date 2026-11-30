@@ -29,7 +29,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self' data:",
-  "media-src 'self' https://dl.dropboxusercontent.com https://www.dropbox.com data:",
+  "media-src 'self' https://dl.dropboxusercontent.com https://www.dropbox.com https://*.public.blob.vercel-storage.com data:",
   "frame-src https://maps.google.com https://www.google.com",
   "connect-src 'self' https://dl.dropboxusercontent.com",
   "object-src 'none'",
@@ -75,6 +75,15 @@ const nextConfig = {
     // banners) instead of Next's full default ladder.
     deviceSizes: [640, 768, 1024, 1280, 1536, 1920, 2560],
     imageSizes: [40, 64, 96, 128, 256, 384],
+    // Admin uploads are stored in Vercel Blob in production, so next/image
+    // needs to know that host is allowed. Without this, a Blob-hosted record or
+    // event image throws "hostname is not configured".
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com",
+      },
+    ],
   },
 };
 

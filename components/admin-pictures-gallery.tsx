@@ -241,7 +241,7 @@ export function AdminPicturesGallery({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) handleUpload(file);

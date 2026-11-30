@@ -28,10 +28,11 @@ export function AdminImagePicker({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const csrfToken = useCsrfToken();
 
-  // Load pictures when library modal is opened
+  // Load pictures when library modal is opened. `loadingLibrary` is set by
+  // openLibrary() (the click handler), not synchronously in the effect body —
+  // setting state directly in an effect triggers a cascading render.
   useEffect(() => {
     if (!modalOpen) return;
-    setLoadingLibrary(true);
     fetch("/admin/api/pictures")
       .then((r) => r.json())
       .then((data: { pictures: PictureRow[] }) => {
@@ -42,6 +43,11 @@ export function AdminImagePicker({
         setLoadingLibrary(false);
       });
   }, [modalOpen]);
+
+  function openLibrary() {
+    setLoadingLibrary(true);
+    setModalOpen(true);
+  }
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -140,7 +146,7 @@ export function AdminImagePicker({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setModalOpen(true)}
+                    onClick={openLibrary}
                     className="rounded bg-ink/5 px-2.5 py-1 text-xs font-medium text-ink hover:bg-ink/10 transition-colors"
                   >
                     Choose from library
@@ -209,7 +215,7 @@ export function AdminImagePicker({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setModalOpen(true)}
+                  onClick={openLibrary}
                   disabled={uploading}
                   className="rounded-lg border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink hover:bg-ink/5 transition-colors"
                 >
@@ -226,7 +232,7 @@ export function AdminImagePicker({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             onChange={handleFileSelect}
             className="hidden"
           />
