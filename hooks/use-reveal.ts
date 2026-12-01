@@ -31,7 +31,12 @@ function getSharedObserver(): IntersectionObserver | null {
           }
         });
       },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.1 },
+      // threshold 0 on purpose. A single .reveal wrapper can be far taller than
+      // the screen (the hymns list is roughly 96,000px), and a 0.1 ratio would
+      // require 10 percent of that element to be visible at once, which never
+      // happens, leaving the content stuck at opacity 0. The rootMargin still
+      // delays the reveal until the element is 10 percent into the viewport.
+      { rootMargin: "0px 0px -10% 0px", threshold: 0 },
     );
   }
   return sharedObserver;
