@@ -96,6 +96,18 @@ the first deploy and after every schema change.
 2. Run `npm run migrate` against the production database once.
 3. Deploy the `main` branch, Vercel builds and serves automatically.
 
+### Uploads (Vercel Blob)
+
+Uploads from `/admin` (pictures, PDFs, audio) are stored in Vercel Blob.
+
+1. Vercel dashboard, Storage, Create, Blob. Choose **Public** access. The public
+   pages serve these files by URL, and Vercel does not allow changing a store's
+   access mode after it is created, so a private store cannot be used here.
+2. Connect the store to the project. Keep one Blob store connected at a time so
+   `BLOB_STORE_ID` is unambiguous.
+3. Redeploy so the new environment reaches the Functions, then upload once from
+   `/admin/pictures` to confirm.
+
 ## License
 
 Source-available for the FGC congregation. No license attached, feel free to
