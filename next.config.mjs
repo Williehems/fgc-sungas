@@ -59,6 +59,11 @@ if (process.env.NODE_ENV === "production") {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // A stray package-lock.json above this repo (C:\Users\willi) makes Next guess
+  // the wrong workspace root and warn on every build. Pinning the root here
+  // keeps module resolution and file tracing inside the project.
+  turbopack: { root: import.meta.dirname },
+  outputFileTracingRoot: import.meta.dirname,
   experimental: {
     // app/global-not-found.tsx returns a real HTTP 404 for unmatched URLs even
     // though this app has two root layouts. See app/global-not-found.tsx.
@@ -101,7 +106,6 @@ const nextConfig = {
 };
 
 const config = withNextIntl(nextConfig);
-
 // Opt-in bundle analysis: ANALYZE=true npm run build. Lazily required so a
 // box that hasn't run `npm install` for the new devDependency yet doesn't
 // fail an ordinary build.
