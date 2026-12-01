@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
 import { createEvent } from "@/lib/queries";
-import { extractImageInfo } from "@/lib/ai/extractImageInfo";
 import { revalidateSiteContent } from "@/lib/cache";
 
 export const runtime = "nodejs";
@@ -24,9 +23,8 @@ const NewEvent = z.object({
 });
 
 /**
- * POST /api/events
- * Handles creation of an event. Supports JSON body or multipart/form-data
- * with an image that is processed by AI to autofill missing fields.
+ * POST /admin/api/events
+ * Creates an event from the admin JSON payload (the client form posts JSON).
  */
 export async function POST(req: Request) {
   // Auth
@@ -44,64 +42,8 @@ export async function POST(req: Request) {
     });
   }
 
-  // Parse request
-  const contentType = req.headers.get("content-type") ?? "";
-  let aiResult: { title: string; alt: string; date: string | null } = { title: "", alt: "", date: null };
-  let payload: Partial<z.infer<typeof NewEvent>> = {};
-
-  if (contentType.includes("multipart/form-data")) {
-    const formData = await req.formData();
-    const imageFile = formData.get("image") as File | null;
-
-    // Guard: only run AI extraction if imageFile is a true browser File with arrayBuffer
-    const isRealFile =
-      imageFile &&
-      typeof (imageFile as unknown as { arrayBuffer?: unknown }).arrayBuffer === "function" &&
-      Object.prototype.toString.call(imageFile) === "[object File]";
-
-    if (isRealFile) {
-      try {
-        const buf = Buffer.from(await (imageFile as File).arrayBuffer());
-        aiResult = await extractImageInfo(buf);
-      } catch (e) {
-        console.error("[events] AI extraction failed:", e);
-      }
-    } else {
-      console.log("[events] Skipping AI extraction – no valid File");
-    }
-
-    // Build locale-shaped title / description.
-    // Admin form posts title_en / title_yo / title_pcm (falls back to "title" for English-only).
-    const titleEn = (formData.get("title_en") ?? formData.get("title") ?? "") as string;
-    const titleYo = (formData.get("title_yo") ?? "") as string;
-    const titlePcm = (formData.get("title_pcm") ?? "") as string;
-    const descEn = (formData.get("description_en") ?? formData.get("description") ?? "") as string;
-    const descYo = (formData.get("description_yo") ?? "") as string;
-    const descPcm = (formData.get("description_pcm") ?? "") as string;
-
-    payload = {
-      title: {
-        en: titleEn,
-        ...(titleYo ? { yo: titleYo } : {}),
-        ...(titlePcm ? { pcm: titlePcm } : {}),
-      },
-      description: descEn
-        ? {
-            en: descEn,
-            ...(descYo ? { yo: descYo } : {}),
-            ...(descPcm ? { pcm: descPcm } : {}),
-          }
-        : undefined,
-      eventDate: (formData.get("eventDate") ?? "") as string,
-      location: (formData.get("location") ?? "") as string,
-      imageUrl: (formData.get("imageUrl") ?? "") as string,
-    };
-  } else {
-    payload = await req.json().catch(() => null);
-  }
-
   // Validate
-  const parsed = NewEvent.safeParse(payload);
+  const parsed = NewEvent.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return new Response(
       JSON.stringify({ error: "Validation failed", issues: parsed.error.flatten() }),
@@ -109,28 +51,13 @@ export async function POST(req: Request) {
     );
   }
 
-  // Merge AI results
-  const { title, description, eventDate, location, imageUrl } = parsed.data;
-  const finalTitle = title.en && title.en.trim()
-    ? title
-    : { en: aiResult.title || "Untitled Event" };
-  const finalDescription = description && description.en
-    ? description
-    : aiResult.alt
-      ? { en: aiResult.alt }
-      : undefined;
-  const finalEventDate = eventDate && eventDate.trim()
-    ? eventDate
-    : aiResult.date
-      ? new Date(aiResult.date).toISOString()
-      : eventDate;
-
   // Create event
+  const { title, description, eventDate, location, imageUrl } = parsed.data;
   try {
     const id = await createEvent({
-      title: finalTitle,
-      description: finalDescription ?? null,
-      eventDate: finalEventDate,
+      title,
+      description: description ?? null,
+      eventDate,
       location: location ?? null,
       imageUrl: imageUrl ?? null,
     });
