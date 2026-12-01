@@ -8,13 +8,33 @@
 // address instead of the real one.
 const PRODUCTION_ORIGIN = "https://fgc-sungas.vercel.app";
 
-function resolveSiteUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  const origin =
-    configured && configured.length > 0 ? configured : PRODUCTION_ORIGIN;
+/**
+ * Turn a configured address into a bare origin such as "https://example.org".
+ *
+ * Values typed into a hosting dashboard often arrive without the scheme
+ * ("example.org"). `new URL()` throws on those, and callers such as the admin
+ * layout run `new URL(siteUrl)` during the build, so one missing "https://"
+ * would fail the whole deployment. A scheme is added when it is absent, a path
+ * or trailing slash is dropped, and anything still unparseable falls back to
+ * the production origin instead of breaking the build.
+ */
+function normalizeOrigin(value: string): string {
+  const trimmed = value.trim().replace(/\/+$/, "");
+  if (trimmed.length === 0) return PRODUCTION_ORIGIN;
 
-  // Strip any trailing slashes so callers can always append "/path" safely.
-  return origin.replace(/\/+$/, "");
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed);
+  const candidate = hasScheme ? trimmed : `https://${trimmed}`;
+
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return PRODUCTION_ORIGIN;
+    }
+    // origin drops any path, query and trailing slash.
+    return url.origin;
+  } catch {
+    return PRODUCTION_ORIGIN;
+  }
 }
 
-export const siteUrl = resolveSiteUrl();
+export const siteUrl = normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL ?? "");
