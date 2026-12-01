@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import sharp from "sharp";
 import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
 import { createPicture, logAdminAction, type PictureCategory } from "@/lib/queries";
@@ -133,32 +133,70 @@ function cleanBaseName(name: string, fallback: string): string {
 }
 
 /**
+ * Resolve the Blob credential to use for this request, or null when Vercel Blob
+ * is not connected to the project.
+ *
+ * There are two shapes:
+ *  - BLOB_READ_WRITE_TOKEN: the long-lived token set when a store is connected
+ *    the classic way.
+ *  - OIDC: the store id (BLOB_STORE_ID) plus a short-lived token. On Vercel the
+ *    short-lived token is delivered per request in the `x-vercel-oidc-token`
+ *    header and is NOT present in process.env inside a Function, so it has to
+ *    be read from the incoming request. VERCEL_OIDC_TOKEN is only a fallback
+ *    for local builds and `vercel env pull`.
+ *
+ * Checking process.env alone used to make a connected store look unconfigured,
+ * because only BLOB_STORE_ID is visible there.
+ */
+type BlobCredential =
+  | { kind: "read-write"; token: string }
+  | { kind: "oidc"; storeId: string; oidcToken: string };
+
+async function resolveBlobCredential(): Promise<BlobCredential | null> {
+  const readWriteToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+  if (readWriteToken) return { kind: "read-write", token: readWriteToken };
+
+  const storeId = process.env.BLOB_STORE_ID?.trim();
+  if (!storeId) return null;
+
+  const oidcToken =
+    (await headers()).get("x-vercel-oidc-token")?.trim() ||
+    process.env.VERCEL_OIDC_TOKEN?.trim();
+  if (!oidcToken) return null;
+
+  return { kind: "oidc", storeId, oidcToken };
+}
+
+/**
  * Store bytes and return a public URL.
  *
- * Vercel Blob is used when either credential is present: the classic
- * BLOB_READ_WRITE_TOKEN, or the newer OIDC pair that Vercel injects when the
- * store is connected to the project (BLOB_STORE_ID plus VERCEL_OIDC_TOKEN).
- * In local development without either credential the bytes go to
- * public/uploads, which Next serves directly and git ignores. A production
- * build without credentials fails loudly instead of trying to write to the
- * read-only serverless filesystem.
+ * Vercel Blob is used when a credential can be resolved (see above). In local
+ * development without one the bytes go to public/uploads, which Next serves
+ * directly and git ignores. A production build without a credential fails
+ * loudly instead of trying to write to the read-only serverless filesystem.
  */
 async function storeFile(
   filename: string,
   buffer: Buffer,
   contentType: string,
 ): Promise<string> {
-  const hasBlobCredentials =
-    Boolean(process.env.BLOB_READ_WRITE_TOKEN) ||
-    Boolean(process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN);
+  const credential = await resolveBlobCredential();
 
-  if (hasBlobCredentials) {
+  if (credential) {
     const { put } = await import("@vercel/blob");
-    const { url } = await put(filename, buffer, {
-      access: "public",
+    const shared = {
+      access: "public" as const,
       contentType,
       addRandomSuffix: true,
-    });
+    };
+    const { url } =
+      credential.kind === "read-write"
+        ? await put(filename, buffer, { ...shared, token: credential.token })
+        : await put(filename, buffer, {
+            ...shared,
+            storeId: credential.storeId,
+            oidcToken: credential.oidcToken,
+          });
     return url;
   }
 
@@ -170,7 +208,7 @@ async function storeFile(
   }
 
   throw new Error(
-    "File storage is not configured. Connect a Vercel Blob store to the project, or set BLOB_READ_WRITE_TOKEN.",
+    "File storage is not configured. Connect a Vercel Blob store to this project in the Vercel dashboard (Storage), then redeploy so BLOB_STORE_ID reaches the Function. Locally, set BLOB_READ_WRITE_TOKEN, or pull the OIDC values with `vercel env pull`.",
   );
 }
 
