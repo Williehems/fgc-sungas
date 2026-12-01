@@ -14,7 +14,9 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 // host is required too because maps.google.com 302-redirects the frame to
 // www.google.com/maps and CSP re-checks frame-src on that redirect. media-src
 // covers Dropbox-hosted recordings (lib/dropbox.ts converts share links to
-// dl.dropboxusercontent.com). img-src stays broad (https:) because
+// dl.dropboxusercontent.com) and Internet Archive, whose /download/ URLs 302 to
+// a dnXXXXXX.<region>.archive.org host, so the wildcard is required and CSP
+// re-checks media-src on that redirect. img-src stays broad (https:) because
 // admin-entered image_url fields can point anywhere, not just /public.
 //
 // 'unsafe-eval' is development-only: `next dev` runs the webpack dev runtime,
@@ -29,7 +31,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self' data:",
-  "media-src 'self' https://dl.dropboxusercontent.com https://www.dropbox.com https://*.public.blob.vercel-storage.com data:",
+  "media-src 'self' https://dl.dropboxusercontent.com https://www.dropbox.com https://*.public.blob.vercel-storage.com https://archive.org https://*.archive.org data:",
   "frame-src https://maps.google.com https://www.google.com",
   "connect-src 'self' https://dl.dropboxusercontent.com",
   "object-src 'none'",
@@ -88,6 +90,12 @@ const nextConfig = {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com",
       },
+      // Internet Archive serves item files from archive.org and 302-redirects to
+      // a dnXXXXXX.<region>.archive.org host. The optimizer fetches the source
+      // URL, so archive.org is the entry that matters; the wildcard also lets an
+      // admin paste a direct dnXXXXXX URL.
+      { protocol: "https", hostname: "archive.org" },
+      { protocol: "https", hostname: "*.archive.org" },
     ],
   },
 };

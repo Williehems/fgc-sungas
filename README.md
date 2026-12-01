@@ -108,6 +108,13 @@ Uploads from `/admin` (pictures, PDFs, audio) are stored in Vercel Blob.
 3. Redeploy so the new environment reaches the Functions, then upload once from
    `/admin/pictures` to confirm.
 
+### Third-party file hosting
+
+Uploading is optional. `/admin/media` has a free-text media URL, and the image
+picker on records and events has a "Paste custom URL" mode, so large files can
+live on Internet Archive or Dropbox and the site only stores the link. The CSP
+allows `archive.org`, `*.archive.org` and Dropbox for audio playback.
+
 ## License
 
 Source-available for the FGC congregation. No license attached, feel free to
