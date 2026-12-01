@@ -2,11 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { AdminMediaForm, type MediaForm } from "@/components/admin-media-form";
 import { useCsrfToken } from "@/components/admin-csrf";
 
-export default function AdminMediaEdit({ params }: { params: { id: string } }) {
+export default function AdminMediaEdit({
+  params,
+}: {
+  // Next.js 16 hands page params over as a Promise; React's use() unwraps it
+  // in a client component. Reading params.id directly returned undefined and
+  // the page rendered the not-found screen.
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
   const router = useRouter();
   const csrfToken = useCsrfToken();
   const [form, setForm] = useState<MediaForm | null>(null);
@@ -16,7 +24,7 @@ export default function AdminMediaEdit({ params }: { params: { id: string } }) {
   const [apiError, setApiError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`/admin/api/media/${params.id}`)
+    fetch(`/admin/api/media/${id}`)
       .then(async (r) => {
         if (!r.ok) throw new Error(`Media not found (${r.status})`);
         return r.json();
@@ -50,13 +58,13 @@ export default function AdminMediaEdit({ params }: { params: { id: string } }) {
         setError(e instanceof Error ? e.message : String(e));
         setLoading(false);
       });
-  }, [params.id]);
+  }, [id]);
 
   async function onSave(patched: MediaForm) {
     setSaving(true);
     setApiError(null);
     try {
-      const res = await fetch(`/admin/api/media/${params.id}`, {
+      const res = await fetch(`/admin/api/media/${id}`, {
         method: "PUT",
         headers: {
           "content-type": "application/json",
@@ -68,7 +76,7 @@ export default function AdminMediaEdit({ params }: { params: { id: string } }) {
         const body = await res.text();
         setApiError(`Update failed: ${body}`);
       } else {
-        router.replace(`/admin/media/${params.id}`);
+        router.replace(`/admin/media/${id}`);
       }
     } catch (e) {
       setApiError(String(e));
@@ -83,7 +91,7 @@ export default function AdminMediaEdit({ params }: { params: { id: string } }) {
         <h1 className="text-2xl font-display text-ink">Edit media</h1>
         <div className="flex gap-3 text-sm">
           <Link
-            href={`/admin/media/${params.id}`}
+            href={`/admin/media/${id}`}
             className="text-ink/60 hover:text-accent"
           >
             ← View

@@ -22,9 +22,10 @@ const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i;
 export default async function AdminMediaView({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const media = await getMedia(params.id);
+  const { id } = await params;
+  const media = await getMedia(id);
   if (!media) {
     notFound();
     return null;

@@ -2,11 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { AdminRecordForm, type RecordForm } from "@/components/admin-record-form";
 import { useCsrfToken } from "@/components/admin-csrf";
 
-export default function AdminRecordEdit({ params }: { params: { id: string } }) {
+export default function AdminRecordEdit({
+  params,
+}: {
+  // Next.js 16 hands page params over as a Promise; React's use() unwraps it
+  // in a client component. Reading params.id directly returned undefined and
+  // the page rendered the not-found screen.
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
   const router = useRouter();
   const csrfToken = useCsrfToken();
   const [form, setForm] = useState<RecordForm | null>(null);
@@ -16,15 +24,16 @@ export default function AdminRecordEdit({ params }: { params: { id: string } }) 
   const [apiError, setApiError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`/admin/api/records/${params.id}`)
+    fetch(`/admin/api/records/${id}`)
       .then(async (r) => {
         if (!r.ok) throw new Error(`Record not found (${r.status})`);
         return r.json();
       })
-      .then((data: RecordForm & { image_url?: string | null }) => {
+      .then((data: RecordForm & { image_url?: string | null; video_url?: string | null }) => {
         // Normalize missing optional locales to empty strings for the editor.
-        // `image_url` must be carried into the form state: the PUT replaces the
-        // whole row, so omitting it erased the cover image on every save.
+        // `image_url` and `video_url` must be carried into the form state: the
+        // PUT replaces the whole row, so omitting them erases the cover image
+        // or the video on every save.
         const safe: RecordForm = {
           type: data.type,
           title: {
@@ -39,6 +48,7 @@ export default function AdminRecordEdit({ params }: { params: { id: string } }) 
           },
           date: data.date,
           imageUrl: data.imageUrl ?? data.image_url ?? "",
+          videoUrl: data.videoUrl ?? data.video_url ?? "",
         };
         setForm(safe);
         setLoading(false);
@@ -47,13 +57,13 @@ export default function AdminRecordEdit({ params }: { params: { id: string } }) 
         setError(e instanceof Error ? e.message : String(e));
         setLoading(false);
       });
-  }, [params.id]);
+  }, [id]);
 
   async function onSave(patched: RecordForm) {
     setSaving(true);
     setApiError(null);
     try {
-      const res = await fetch(`/admin/api/records/${params.id}`, {
+      const res = await fetch(`/admin/api/records/${id}`, {
         method: "PUT",
         headers: {
           "content-type": "application/json",
@@ -65,7 +75,7 @@ export default function AdminRecordEdit({ params }: { params: { id: string } }) 
         const body = await res.text();
         setApiError(`Update failed: ${body}`);
       } else {
-        router.replace(`/admin/records/${params.id}`);
+        router.replace(`/admin/records/${id}`);
       }
     } catch (e) {
       setApiError(String(e));
@@ -80,7 +90,7 @@ export default function AdminRecordEdit({ params }: { params: { id: string } }) 
         <h1 className="text-2xl font-display text-ink">Edit record</h1>
         <div className="flex gap-3 text-sm">
           <Link
-            href={`/admin/records/${params.id}`}
+            href={`/admin/records/${id}`}
             className="text-ink/60 hover:text-accent"
           >
             ← View

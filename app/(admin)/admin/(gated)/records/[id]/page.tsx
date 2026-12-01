@@ -19,9 +19,10 @@ export const metadata = {
 export default async function AdminRecordView({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const record = await getRecord(params.id);
+  const { id } = await params;
+  const record = await getRecord(id);
   if (!record) {
     notFound();
     return null;
@@ -80,6 +81,18 @@ export default async function AdminRecordView({
       <h1 className="mt-3 text-2xl font-display text-ink">
         {pickLocale(record.title, "en")}
       </h1>
+
+      {record.video_url && (
+        <div className="mt-4 overflow-hidden rounded-xl bg-ink ring-1 ring-ink/10">
+          <video
+            src={record.video_url}
+            controls
+            preload="metadata"
+            playsInline
+            className="h-auto w-full"
+          />
+        </div>
+      )}
 
       <div className="mt-4 text-ink/90">
         <Markdown>{pickLocale(record.body, "en")}</Markdown>

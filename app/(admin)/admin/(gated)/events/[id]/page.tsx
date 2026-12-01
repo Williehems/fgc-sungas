@@ -25,9 +25,10 @@ function fmtDate(iso: string): string {
 export default async function AdminEventView({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const event = await getEvent(params.id);
+  const { id } = await params;
+  const event = await getEvent(id);
   if (!event) {
     notFound();
     return null;
