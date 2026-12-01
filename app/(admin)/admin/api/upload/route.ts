@@ -135,18 +135,24 @@ function cleanBaseName(name: string, fallback: string): string {
 /**
  * Store bytes and return a public URL.
  *
- * Vercel Blob is used whenever BLOB_READ_WRITE_TOKEN is present (production and
- * any dev box that has the token). In local development without a token the
- * bytes go to public/uploads, which Next serves directly and git ignores. A
- * production build without the token fails loudly instead of trying to write to
- * the read-only serverless filesystem.
+ * Vercel Blob is used when either credential is present: the classic
+ * BLOB_READ_WRITE_TOKEN, or the newer OIDC pair that Vercel injects when the
+ * store is connected to the project (BLOB_STORE_ID plus VERCEL_OIDC_TOKEN).
+ * In local development without either credential the bytes go to
+ * public/uploads, which Next serves directly and git ignores. A production
+ * build without credentials fails loudly instead of trying to write to the
+ * read-only serverless filesystem.
  */
 async function storeFile(
   filename: string,
   buffer: Buffer,
   contentType: string,
 ): Promise<string> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  const hasBlobCredentials =
+    Boolean(process.env.BLOB_READ_WRITE_TOKEN) ||
+    Boolean(process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN);
+
+  if (hasBlobCredentials) {
     const { put } = await import("@vercel/blob");
     const { url } = await put(filename, buffer, {
       access: "public",
@@ -164,7 +170,7 @@ async function storeFile(
   }
 
   throw new Error(
-    "File storage is not configured. Set BLOB_READ_WRITE_TOKEN in the environment.",
+    "File storage is not configured. Connect a Vercel Blob store to the project, or set BLOB_READ_WRITE_TOKEN.",
   );
 }
 
