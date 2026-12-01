@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/markdown";
 import { AdminImagePicker } from "@/components/admin-image-picker";
+import { AiTranslateButton } from "@/components/ai-translate-button";
 import type { RecordType } from "@/lib/queries";
 import type { Translatable } from "@/lib/i18n-content";
 
@@ -15,6 +16,7 @@ export type RecordForm = {
   /** "YYYY-MM-DD". */
   date: string;
   imageUrl?: string;
+  videoUrl?: string;
 };
 
 const LOCALES: Array<"en" | "yo" | "pcm"> = ["en", "yo", "pcm"];
@@ -113,7 +115,7 @@ export function AdminRecordForm({
               </button>
             ) : null}
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
             {LOCALES.map((locale) => (
               <div key={locale} className="flex-1">
                 <label
@@ -138,6 +140,14 @@ export function AdminRecordForm({
                     className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
                   />
                 )}
+                {locale !== "en" ? (
+                  <AiTranslateButton
+                    text={form[field].en ?? ""}
+                    target={locale}
+                    currentValue={form[field][locale] ?? ""}
+                    onTranslated={(value) => setField(field, locale, value)}
+                  />
+                ) : null}
               </div>
             ))}
           </div>
@@ -159,6 +169,24 @@ export function AdminRecordForm({
         category="sermon"
         helperText="Upload a sermon cover graphic or speaker portrait for this record."
       />
+
+      <div className="space-y-1">
+        <label htmlFor="videoUrl" className="block text-sm font-medium text-ink">
+          Sermon Video URL (optional)
+        </label>
+        <input
+          id="videoUrl"
+          type="url"
+          value={form.videoUrl ?? ""}
+          onChange={(e) => onChange({ ...form, videoUrl: e.target.value })}
+          placeholder="https://archive.org/download/item/file.mp4"
+          className="block w-full rounded-md bg-cloud px-3 py-2 text-sm text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+        />
+        <p className="text-xs text-ink/50">
+          Direct MP4 link, for example an Internet Archive item file. Leave it
+          empty when this record has no video.
+        </p>
+      </div>
 
       <div className="grid grid-cols-2 gap-4 sm:max-w-xs">
         <div className="space-y-1">

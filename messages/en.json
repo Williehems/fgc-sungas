@@ -131,7 +131,8 @@
       "minutes": "Minutes",
       "report": "Report",
       "other": "Record"
-    }
+    },
+    "video": "Video"
   },
   "welcomeMessages": {
     "heading": "Welcome Messages",

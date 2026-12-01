@@ -21,6 +21,8 @@ export type RecordRow = {
   /** Calendar date as "YYYY-MM-DD". See the note on date handling below. */
   date: string;
   image_url?: string | null;
+  /** Direct MP4 URL (Internet Archive or Blob). NULL when there is no video. */
+  video_url?: string | null;
 };
 
 export type MediaRow = {
@@ -62,7 +64,7 @@ export type PictureRow = {
 // silently shifts the day whenever the server is not on UTC. Timestamps are
 // normalised to an ISO instant the same way, so nothing downstream has to know
 // which timezone the server happens to run in.
-const RECORD_FIELDS = `id, type, title, body, to_char(date, 'YYYY-MM-DD') AS date, COALESCE(image_url, NULL) AS image_url`;
+const RECORD_FIELDS = `id, type, title, body, to_char(date, 'YYYY-MM-DD') AS date, COALESCE(image_url, NULL) AS image_url, COALESCE(video_url, NULL) AS video_url`;
 
 const MEDIA_FIELDS = `id, category, title, media_url, description,
        to_char(date, 'YYYY-MM-DD') AS date`;
@@ -241,16 +243,18 @@ export async function createRecord(input: {
   /** "YYYY-MM-DD". */
   date: string;
   imageUrl?: string | null;
+  videoUrl?: string | null;
 }): Promise<string> {
   const result = await query<{ id: string }>(
-    `INSERT INTO records (type, title, body, date, image_url)
-     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    `INSERT INTO records (type, title, body, date, image_url, video_url)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
     [
       input.type,
       JSON.stringify(input.title),
       JSON.stringify(input.body),
       input.date,
       input.imageUrl || null,
+      input.videoUrl || null,
     ],
   );
   return requireId(result.rows[0]);
@@ -269,13 +273,14 @@ export async function updateRecord(input: {
   /** "YYYY-MM-DD". */
   date: string;
   imageUrl?: string | null;
+  videoUrl?: string | null;
 }): Promise<void> {
   if (!UUID_RE.test(input.id)) {
     throw new Error("updateRecord: malformed id");
   }
   await query(
     `UPDATE records
-       SET type = $2, title = $3, body = $4, date = $5, image_url = $6, updated_at = now()
+       SET type = $2, title = $3, body = $4, date = $5, image_url = $6, video_url = $7, updated_at = now()
      WHERE id = $1 AND deleted_at IS NULL`,
     [
       input.id,
@@ -284,6 +289,7 @@ export async function updateRecord(input: {
       JSON.stringify(input.body),
       input.date,
       input.imageUrl || null,
+      input.videoUrl || null,
     ],
   );
 }
