@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/markdown";
 import { useCsrfToken } from "@/components/admin-csrf";
+import { AiTranslateButton } from "@/components/ai-translate-button";
 import type { MediaCategory } from "@/lib/queries";
 import type { Translatable } from "@/lib/i18n-content";
 
@@ -154,7 +155,7 @@ export function AdminMediaForm({
         <label className="block text-sm font-medium text-ink">
           Title
         </label>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
           {LOCALES.map((locale) => (
             <div key={locale} className="flex-1">
               <label
@@ -169,6 +170,14 @@ export function AdminMediaForm({
                 onChange={(e) => setField("title", locale, e.target.value)}
                 className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
               />
+              {locale !== "en" && (
+                <AiTranslateButton
+                  text={form.title.en}
+                  target={locale}
+                  currentValue={form.title[locale] ?? ""}
+                  onTranslated={(value) => setField("title", locale, value)}
+                />
+              )}
             </div>
           ))}
         </div>
@@ -265,6 +274,16 @@ export function AdminMediaForm({
                     rows={3}
                     className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-blue/60"
                   />
+                  {locale !== "en" && (
+                    <AiTranslateButton
+                      text={form.description?.en ?? ""}
+                      target={locale}
+                      currentValue={form.description?.[locale] ?? ""}
+                      onTranslated={(value) =>
+                        setDescriptionField(locale, value)
+                      }
+                    />
+                  )}
                 </div>
               ))}
             </div>
