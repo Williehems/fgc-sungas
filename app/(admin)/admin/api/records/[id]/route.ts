@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
 import { getRecord, updateRecord } from "@/lib/queries";
+import { OptionalHttpUrl } from "@/lib/admin-payload";
 import { revalidateSiteContent } from "@/lib/cache";
 
 export const runtime = "nodejs";
@@ -18,6 +19,7 @@ const PatchRecord = z.object({
   body: Jsonb,
   date: z.string().min(1, "Date is required"),
   imageUrl: z.string().optional().nullable(),
+  videoUrl: OptionalHttpUrl,
 });
 
 function unauthorized() {

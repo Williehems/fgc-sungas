@@ -72,6 +72,10 @@ ALTER TABLE admin_audit ADD CONSTRAINT admin_audit_action_check
 ALTER TABLE records ADD COLUMN IF NOT EXISTS image_url text;
 ALTER TABLE events  ADD COLUMN IF NOT EXISTS image_url text;
 
+-- Sermon video: a direct MP4 URL, e.g. an Internet Archive item file. NULL when
+-- the record has no video. Public records render a native player for it.
+ALTER TABLE records ADD COLUMN IF NOT EXISTS video_url text;
+
 -- Pictures / Church Photography / Gallery assets
 CREATE TABLE IF NOT EXISTS pictures (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),

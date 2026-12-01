@@ -58,7 +58,7 @@ export default async function RecordPage({
   const activeLocale = locale as Locale;
 
   return (
-    <article className="mx-auto max-w-3xl px-4 pb-16 pt-10 sm:pb-24 sm:pt-14">
+    <article className="mx-auto max-w-3xl px-4 pb-16 pt-24 sm:pb-24 sm:pt-28">
       <Link
         href="/records"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/60 transition hover:text-ink"
@@ -96,6 +96,18 @@ export default async function RecordPage({
           aria-hidden
         />
       </header>
+
+      {record.video_url && (
+        <div className="fade-in mt-8 overflow-hidden rounded-2xl bg-ink ring-1 ring-ink/10">
+          <video
+            src={record.video_url}
+            controls
+            preload="metadata"
+            playsInline
+            className="h-auto w-full"
+          />
+        </div>
+      )}
 
       <div className="mt-6">
         <Markdown>{pickLocale(record.body, activeLocale)}</Markdown>

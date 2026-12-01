@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { Translatable } from "@/lib/i18n-content";
 
 /** JSON response helper shared by the content admin routes. */
@@ -28,8 +29,7 @@ export function sanitizeTranslatable(value: unknown): Translatable | null {
   return out;
 }
 
-/** Optional whole number from a form field, or null. */
-export function optionalInteger(value: unknown): number | null {
+/** Optional whole number from a form field, or null. */export function optionalInteger(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) {
     return Math.trunc(value);
   }
@@ -39,3 +39,24 @@ export function optionalInteger(value: unknown): number | null {
   }
   return null;
 }
+
+/**
+ * Optional http(s) link from an admin form. An empty string means "not set",
+ * so clearing the field removes the stored value. Anything that is not an
+ * absolute http or https URL is rejected, which keeps other schemes out of the
+ * src attribute that the public video player renders.
+ */
+export const OptionalHttpUrl = z
+  .string()
+  .trim()
+  .refine((value) => {
+    if (value === "") return true;
+    try {
+      const url = new URL(value);
+      return url.protocol === "http:" || url.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Enter a full http or https link")
+  .optional()
+  .nullable();

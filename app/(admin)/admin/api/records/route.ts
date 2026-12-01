@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
 import { createRecord } from "@/lib/queries";
+import { OptionalHttpUrl } from "@/lib/admin-payload";
 import { revalidateSiteContent } from "@/lib/cache";
 
 // Route handlers bypass layouts, so auth is enforced here explicitly.
@@ -20,6 +21,7 @@ const NewRecord = z.object({
   body: Jsonb,
   date: z.string().min(1, "Date is required"),
   imageUrl: z.string().optional().nullable(),
+  videoUrl: OptionalHttpUrl,
 });
 
 export async function POST(req: Request) {

@@ -72,6 +72,20 @@ export default async function RecordsPage({
                     >
                       {formatDay(record.date, activeLocale)}
                     </time>
+                    {record.video_url ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-2.5 py-0.5 text-xs font-medium text-ink/70">
+                        <svg
+                          width="10"
+                          height="10"
+                          viewBox="0 0 12 12"
+                          fill="currentColor"
+                          aria-hidden
+                        >
+                          <path d="M2.5 1.5 10 6l-7.5 4.5z" />
+                        </svg>
+                        {t("video")}
+                      </span>
+                    ) : null}
                   </div>
 
                   <h2 className="mt-3 text-balance display text-xl leading-snug text-ink">
