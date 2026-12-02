@@ -115,6 +115,13 @@ picker on records and events has a "Paste custom URL" mode, so large files can
 live on Internet Archive or Dropbox and the site only stores the link. The CSP
 allows `archive.org`, `*.archive.org` and Dropbox for audio playback.
 
+Sermon videos use the same idea. A record has an optional **Sermon Video URL**
+field (`/admin/records`, new or edit). Paste the direct file link, for example
+`https://archive.org/download/<identifier>/<file>.mp4`, and the public record
+page renders a native player. Only http and https links are accepted, and an
+empty field means the record has no video. Vercel's 4.5 MB request limit is not
+a problem here because the file stays on Internet Archive.
+
 ## License
 
 Source-available for the FGC congregation. No license attached, feel free to
