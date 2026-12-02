@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { Markdown } from "@/components/markdown";
 import { Reveal } from "@/components/reveal";
+import { HymnFinder } from "@/components/hymn-finder";
 import { pickLocale } from "@/lib/i18n-content";
 import { listHymns } from "@/lib/queries";
 import { images } from "@/lib/images";
@@ -48,26 +49,39 @@ export default async function HymnsPage({
         {hymns.length === 0 ? (
           <EmptyState>{t("empty")}</EmptyState>
         ) : (
-          <Reveal as="ul" className="space-y-4">
-            {hymns.map((hymn, i) => (
-              <li
-                key={hymn.number ?? `hymn-${i}`}
-                className="rounded-3xl bg-white p-5 shadow-lg shadow-ink/5 ring-1 ring-ink/10 sm:p-6"
-              >
-                <h2 className="flex items-baseline gap-2 text-balance display text-xl leading-snug text-ink">
-                  {hymn.number != null ? (
-                    <span className="tabular-nums text-ink/45">
-                      {hymn.number}.
-                    </span>
-                  ) : null}
-                  {pickLocale(hymn.title, activeLocale)}
-                </h2>
-                <div className="mt-2">
-                  <Markdown>{pickLocale(hymn.lyrics, activeLocale)}</Markdown>
-                </div>
-              </li>
-            ))}
-          </Reveal>
+          <>
+            <HymnFinder
+              total={hymns.length}
+              hymns={hymns.map((hymn) => ({
+                number: hymn.number != null ? String(hymn.number) : "",
+                title: pickLocale(hymn.title, activeLocale),
+              }))}
+            />
+            <Reveal as="ul" className="space-y-4">
+              {hymns.map((hymn, i) => (
+                <li
+                  key={hymn.number ?? `hymn-${i}`}
+                  id={hymn.number != null ? `hymn-${hymn.number}` : undefined}
+                  data-hymn
+                  data-hymn-number={hymn.number ?? ""}
+                  data-hymn-title={pickLocale(hymn.title, activeLocale)}
+                  className="scroll-mt-44 rounded-3xl bg-white p-5 shadow-lg shadow-ink/5 ring-1 ring-ink/10 sm:p-6"
+                >
+                  <h2 className="flex items-baseline gap-2 text-balance display text-xl leading-snug text-ink">
+                    {hymn.number != null ? (
+                      <span className="tabular-nums text-ink/70">
+                        {hymn.number}.
+                      </span>
+                    ) : null}
+                    {pickLocale(hymn.title, activeLocale)}
+                  </h2>
+                  <div className="mt-2">
+                    <Markdown>{pickLocale(hymn.lyrics, activeLocale)}</Markdown>
+                  </div>
+                </li>
+              ))}
+            </Reveal>
+          </>
         )}
       </div>
     </>

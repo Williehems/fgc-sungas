@@ -110,7 +110,7 @@ export function SiteNav({
 
   return (
     <nav aria-label="Primary Navigation">
-      <ul className="flex items-center gap-1 whitespace-nowrap">
+      <ul className="flex items-center gap-0.5 whitespace-nowrap">
         {desktopItems.map((item) => {
           const isActive = isItemActive(item.href);
           return (
@@ -118,7 +118,7 @@ export function SiteNav({
               <Link
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative inline-flex items-center rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+                className={`relative inline-flex items-center rounded-full px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-all duration-200 ${
                   isActive
                     ? "bg-white/20 text-white shadow-sm ring-1 ring-white/30 after:absolute after:-bottom-1 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-brand-red after:content-['']"
                     : "text-white/75 hover:bg-white/10 hover:text-white"
@@ -136,7 +136,7 @@ export function SiteNav({
             onClick={() => setMoreOpen((open) => !open)}
             aria-expanded={moreOpen}
             aria-haspopup="true"
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-all duration-200 ${
               moreOpen || moreActive
                 ? "bg-white/20 text-white shadow-sm ring-1 ring-white/30"
                 : "text-white/75 hover:bg-white/10 hover:text-white"

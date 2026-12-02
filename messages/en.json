@@ -116,7 +116,8 @@
     "intro": "Have a question, a prayer request, or would you like to plan a visit? Reach out and we will be glad to hear from you.",
     "addressHeading": "Visit or Write",
     "connectHeading": "Reach Us",
-    "empty": "More contact details are coming soon."
+    "empty": "More contact details are coming soon.",
+    "directions": "Get directions"
   },
   "events": {
     "heading": "Events",
@@ -152,7 +153,13 @@
   "hymns": {
     "heading": "Hymns",
     "intro": "Hymns we sing together, gathered here so you can follow along and carry them with you through the week.",
-    "empty": "No hymns have been added yet. Please check back soon."
+    "empty": "No hymns have been added yet. Please check back soon.",
+    "search": "Search hymns",
+    "searchPlaceholder": "Search by number or title",
+    "clear": "Clear search",
+    "countAll": "{total} hymns",
+    "showing": "Showing {shown} of {total} hymns",
+    "noResults": "No hymn matches that search."
   },
   "notFound": {
     "title": "This page wandered off",

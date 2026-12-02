@@ -68,7 +68,7 @@ export default async function RecordsPage({
                     </span>
                     <time
                       dateTime={record.date}
-                      className="font-accent italic text-ink/55"
+                      className="font-accent italic text-ink/70"
                     >
                       {formatDay(record.date, activeLocale)}
                     </time>

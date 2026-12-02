@@ -18,6 +18,9 @@ const config: Config = {
           gold: "#F2A646", // dove / Baptizer
           goldDark: "#B45309", // WCAG AA accessible gold for text on light backgrounds
           magenta: "#CD4695", // crown / King
+          // Same idea as goldDark: the logo magenta only reaches 4.28:1 with
+          // white text, so filled badges use this darker shade (5.6:1).
+          magentaDark: "#B03A80",
         },
         // Primary accent drives CTAs, eyebrows, and active states. Deliberately
         // a shade darker than the logo red (#EE3B41): white text on the logo red

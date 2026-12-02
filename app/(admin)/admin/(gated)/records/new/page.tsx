@@ -52,7 +52,7 @@ export default function AdminRecordNew() {
         <h1 className="text-2xl font-display text-ink">New record</h1>
         <Link
           href="/admin/records"
-          className="text-sm text-ink/60 hover:text-accent"
+          className="text-sm text-ink/70 hover:text-accent"
         >
           ← Records
         </Link>

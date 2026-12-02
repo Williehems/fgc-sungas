@@ -35,7 +35,7 @@ export default async function AdminPicturesPage({
               Pictures &amp; Media Gallery
             </h1>
           </div>
-          <p className="mt-1 text-xs text-ink/60">
+          <p className="mt-1 text-xs text-ink/70">
             Upload and organize church photography, Sunday service albums, event flyers, and sermon graphics.
           </p>
         </div>

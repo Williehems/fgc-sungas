@@ -83,7 +83,7 @@ export function AdminSettingsForm({
 
   return (
     <div className="rounded-xl bg-white p-5 ring-1 ring-ink/10">
-      <p className="text-sm text-ink/60">
+      <p className="text-sm text-ink/70">
         These details appear on the Contact page and in the footer. Anything left
         empty stays hidden, so the site never shows a guessed phone number or
         handle.

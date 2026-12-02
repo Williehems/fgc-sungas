@@ -111,7 +111,7 @@ export function AdminLeadersManager({
         <h2 className="text-lg font-semibold text-ink">
           {draft.id ? "Edit leader" : "Add a leader"}
         </h2>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-ink/70">
           English is required. Yoruba and Pidgin are optional and fall back to
           English when empty.
         </p>
@@ -211,7 +211,7 @@ export function AdminLeadersManager({
           Leaders ({leaders.length})
         </h2>
         {leaders.length === 0 ? (
-          <p className="rounded-xl bg-white p-6 text-center text-sm text-ink/60 ring-1 ring-ink/10">
+          <p className="rounded-xl bg-white p-6 text-center text-sm text-ink/70 ring-1 ring-ink/10">
             No leaders yet. Add one above.
           </p>
         ) : (
@@ -221,14 +221,14 @@ export function AdminLeadersManager({
                 key={leader.id}
                 className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 ring-1 ring-ink/10"
               >
-                <span className="min-w-8 text-sm tabular-nums text-ink/45">
+                <span className="min-w-8 text-sm tabular-nums text-ink/70">
                   {leader.sort_order}
                 </span>
                 <span className="flex-1">
                   <span className="block font-medium text-ink">
                     {leader.name}
                   </span>
-                  <span className="block text-sm text-ink/60">
+                  <span className="block text-sm text-ink/70">
                     {pickLocale(leader.role, "en")}
                   </span>
                 </span>

@@ -52,7 +52,7 @@ export default async function TenetsPage({
               >
                 <div className="flex items-baseline gap-3">
                   <span
-                    className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-brand-gold/15 text-sm font-semibold tabular-nums text-brand-gold ring-1 ring-brand-gold/25"
+                    className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-brand-gold/15 text-sm font-semibold tabular-nums text-ink/80 ring-1 ring-brand-gold/40"
                     aria-hidden
                   >
                     {tenet.number}

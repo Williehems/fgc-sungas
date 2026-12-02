@@ -27,7 +27,7 @@ export default async function AdminEventsPage({
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-display text-ink">Events</h1>
-          <p className="text-xs text-ink/60 mt-0.5">
+          <p className="text-xs text-ink/70 mt-0.5">
             Schedule and manage upcoming church services, vigils, and programs.
           </p>
         </div>

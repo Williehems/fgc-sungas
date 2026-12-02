@@ -75,7 +75,7 @@ export function ServiceTimes({
                           {t(s.serviceKey)}
                         </span>
                         {isSunday ? (
-                          <span className="rounded-full bg-brand-red/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-accent">
+                          <span className="rounded-full bg-brand-red/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-accent-dark">
                             {t("featured")}
                           </span>
                         ) : null}
@@ -120,7 +120,7 @@ export function ServiceTimes({
             </span>
             <Link
               href="/visit"
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent transition hover:text-accent-dark hover:underline"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent transition hover:text-accent-dark hover:underline"
             >
               {th("ctaPrimary")} &rarr;
             </Link>

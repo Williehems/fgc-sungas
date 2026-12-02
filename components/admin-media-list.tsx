@@ -138,7 +138,7 @@ export function AdminMediaList({
       </div>
 
       {/* Results Count feedback */}
-      <div className="flex items-center justify-between text-xs text-ink/55 px-1">
+      <div className="flex items-center justify-between text-xs text-ink/70 px-1">
         <span>
           Showing {filteredMedia.length} of {initialMedia.length} media items
         </span>
@@ -159,7 +159,7 @@ export function AdminMediaList({
       {/* Media List */}
       {filteredMedia.length === 0 ? (
         <div className="rounded-xl bg-white p-8 text-center ring-1 ring-ink/10">
-          <p className="text-sm text-ink/60">No media match your search criteria.</p>
+          <p className="text-sm text-ink/70">No media match your search criteria.</p>
           <button
             type="button"
             onClick={() => {
@@ -188,7 +188,7 @@ export function AdminMediaList({
                   </span>
                   <time
                     dateTime={item.date}
-                    className="font-accent italic text-ink/55 text-xs"
+                    className="font-accent italic text-ink/70 text-xs"
                   >
                     {item.date}
                   </time>

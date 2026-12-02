@@ -57,10 +57,10 @@ export function SiteHeader() {
         }`}
       />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4 py-3 lg:gap-6">
+        <div className="flex items-center justify-between gap-3 py-3 lg:gap-4">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5 transition hover:opacity-90"
+            className="flex min-h-[44px] shrink-0 items-center gap-2.5 transition hover:opacity-90"
             aria-label={siteConfig.name}
             onClick={() => setMenuOpen(false)}
           >

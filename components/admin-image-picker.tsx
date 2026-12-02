@@ -168,7 +168,7 @@ export function AdminImagePicker({
               onDrop={handleDrop}
               className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-ink/20 bg-ink/[0.01] p-6 text-center hover:border-brand-red/40 hover:bg-brand-red/[0.02] transition-colors"
             >
-              <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-ink/5 text-ink/60">
+              <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-ink/5 text-ink/70">
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -223,7 +223,7 @@ export function AdminImagePicker({
                 </button>
               </div>
 
-              <p className="mt-2 text-[11px] text-ink/45">
+              <p className="mt-2 text-[11px] text-ink/70">
                 JPEG, PNG, WebP or GIF up to 12MB.
               </p>
             </div>
@@ -282,7 +282,7 @@ export function AdminImagePicker({
                 </div>
               ) : libraryPictures.length === 0 ? (
                 <div className="py-12 text-center">
-                  <p className="text-xs text-ink/60">
+                  <p className="text-xs text-ink/70">
                     No pictures in library yet.
                   </p>
                   <button

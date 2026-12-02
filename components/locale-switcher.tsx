@@ -35,7 +35,7 @@ export function LocaleSwitcher() {
             href={pathname}
             locale={l}
             aria-current={isActive ? "true" : undefined}
-            className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full px-2.5 py-1 text-xs font-semibold tracking-wider transition ${
+            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 py-1 text-xs font-semibold tracking-wider transition xl:min-h-[36px] xl:min-w-[36px] ${
               isActive
                 ? "bg-white/20 text-white shadow-sm ring-1 ring-white/30"
                 : "text-white/70 hover:bg-white/10 hover:text-white"

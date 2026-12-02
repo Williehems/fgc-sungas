@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import en from "@/messages/en.json";
 import yo from "@/messages/yo.json";
 import pcm from "@/messages/pcm.json";
@@ -14,54 +15,74 @@ import "./globals.css";
 // which fixes the old "soft 404" where unknown URLs returned HTTP 200.
 //
 // The wording is read from the existing translation files instead of being
-// retyped, so no new Yoruba or Pidgin text is invented here.
+// retyped, so no new Yoruba or Pidgin text is invented here. One language is
+// the heading; the other two are offered as links, which keeps a single h1 and
+// a readable page instead of three stacked copies of the same message.
 
 export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false, follow: false },
 };
 
-const LANGS = [
-  { locale: "en", label: "English", copy: en.notFound },
-  { locale: "yo", label: "Yorùbá", copy: yo.notFound },
-  { locale: "pcm", label: "Pidgin", copy: pcm.notFound },
+const OTHERS = [
+  { locale: "yo", label: "Yorùbá", cta: yo.notFound.cta },
+  { locale: "pcm", label: "Pidgin", cta: pcm.notFound.cta },
 ];
 
 export default function GlobalNotFound() {
   return (
     <html lang="en">
       <body className="min-h-screen bg-[#1f2a37] font-sans text-white">
-        <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center px-6 py-20 text-center">
-          <span
-            className="block h-1 w-14 rounded-full bg-brand-gold"
-            aria-hidden
-          />
-
-          <p
-            className="display mt-6 text-6xl text-white/20 sm:text-7xl"
-            aria-hidden
+        <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-6 py-16 text-center">
+          <Link
+            href="/en"
+            className="display text-sm uppercase tracking-[0.2em] text-white/70 transition hover:text-white"
           >
+            FGC Sungas
+          </Link>
+          <div className="mt-4 flex h-[3px] w-24 overflow-hidden rounded-full" aria-hidden>
+            <span className="w-1/4 bg-brand-red" />
+            <span className="w-1/4 bg-brand-blue" />
+            <span className="w-1/4 bg-brand-gold" />
+            <span className="w-1/4 bg-brand-magenta" />
+          </div>
+
+          <p className="display mt-10 text-5xl leading-none text-white/25" aria-hidden>
             404
           </p>
 
-          <div className="mt-4 space-y-6">
-            {LANGS.map(({ locale, label, copy }) => (
-              <section key={locale} lang={locale}>
-                <h1 className="display text-balance text-2xl leading-tight text-white sm:text-3xl">
-                  {copy.title}
-                </h1>
-                <p className="mx-auto mt-2 max-w-md text-balance text-base text-white/70">
-                  {copy.body}
-                </p>
-                <a
-                  href={`/${locale}`}
-                  className="mt-3 inline-block text-sm font-medium text-brand-gold underline underline-offset-4"
-                >
-                  {label}: {copy.cta}
-                </a>
-              </section>
-            ))}
-          </div>
+          <h1 className="display mt-4 text-balance text-3xl leading-tight text-white sm:text-4xl">
+            {en.notFound.title}
+          </h1>
+          <p className="mt-4 max-w-md text-balance text-base leading-relaxed text-white/75">
+            {en.notFound.body}
+          </p>
+
+          <Link
+            href="/en"
+            className="mt-8 inline-flex min-h-[48px] items-center justify-center rounded-full bg-accent px-7 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-black/20 transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold"
+          >
+            {en.notFound.cta}
+          </Link>
+
+          <nav
+            aria-label="Other languages"
+            className="mt-10 w-full border-t border-white/10 pt-6"
+          >
+            <ul className="flex flex-wrap items-center justify-center gap-2">
+              {OTHERS.map(({ locale, label, cta }) => (
+                <li key={locale}>
+                  <a
+                    href={`/${locale}`}
+                    lang={locale}
+                    className="inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-medium text-brand-gold underline decoration-brand-gold/40 underline-offset-4 transition hover:bg-white/5"
+                  >
+                    {label}: {cta}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </main>
       </body>
     </html>

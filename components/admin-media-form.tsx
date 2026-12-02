@@ -232,14 +232,14 @@ export function AdminMediaForm({
                 <button
                   type="button"
                   onClick={() => setPreview((v) => !v)}
-                  className="text-xs font-medium text-ink/60 hover:text-accent"
+                  className="text-xs font-medium text-ink/70 hover:text-accent"
                 >
                   {preview ? "Hide preview" : "Preview"}
                 </button>
                 <button
                   type="button"
                   onClick={clearDescription}
-                  className="text-xs text-ink/60 hover:text-brand-red underline"
+                  className="text-xs text-ink/70 hover:text-brand-red underline"
                 >
                   remove
                 </button>
@@ -248,7 +248,7 @@ export function AdminMediaForm({
               <button
                 type="button"
                 onClick={enableDescription}
-                className="text-xs text-ink/60 hover:text-accent underline"
+                className="text-xs text-ink/70 hover:text-accent underline"
               >
                 + add
               </button>

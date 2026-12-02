@@ -38,7 +38,7 @@ const pillars = [
     symbol: { en: "The Cross", yo: "Àgbélébùú", pcm: "The Cross" },
     scripture: "Acts 4:12",
     color: "border-brand-red/30 hover:border-brand-red",
-    badge: "bg-brand-red text-white",
+    badge: "bg-accent text-white",
     iconColor: "text-brand-red bg-brand-red/10",
     icon: (
       <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -78,7 +78,7 @@ const pillars = [
     symbol: { en: "The Crown", yo: "Adé", pcm: "The Crown" },
     scripture: "1 Thess. 4:16-17",
     color: "border-brand-magenta/30 hover:border-brand-magenta",
-    badge: "bg-brand-magenta text-white",
+    badge: "bg-brand-magentaDark text-white",
     iconColor: "text-brand-magenta bg-brand-magenta/10",
     icon: (
       <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -131,7 +131,7 @@ export default async function AboutPage({
                     <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${p.iconColor}`}>
                       {p.icon}
                     </span>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-ink/60">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-ink/70">
                       {p.symbol[loc] ?? p.symbol.en}
                     </span>
                   </div>
@@ -157,7 +157,7 @@ export default async function AboutPage({
         <Reveal as="section">
           <h2 className="display text-2xl text-ink">{t("leadershipHeading")}</h2>
           {leadership.length === 0 ? (
-            <p className="mt-4 rounded-lg border border-dashed border-ink/15 bg-white/60 px-5 py-6 text-center text-ink/60">
+            <p className="mt-4 rounded-lg border border-dashed border-ink/15 bg-white/60 px-5 py-6 text-center text-ink/70">
               {t("leadershipEmpty")}
             </p>
           ) : (

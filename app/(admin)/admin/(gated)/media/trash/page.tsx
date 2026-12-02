@@ -28,7 +28,7 @@ export default async function AdminMediaTrashPage() {
         <h1 className="text-2xl font-display text-ink">Media — Trash</h1>
         <Link
           href="/admin/media"
-          className="text-sm text-ink/60 hover:text-accent"
+          className="text-sm text-ink/70 hover:text-accent"
         >
           ← Back to Media
         </Link>
@@ -53,7 +53,7 @@ export default async function AdminMediaTrashPage() {
                   </span>
                   <time
                     dateTime={item.date}
-                    className="font-accent italic text-ink/55"
+                    className="font-accent italic text-ink/70"
                   >
                     {item.date}
                   </time>

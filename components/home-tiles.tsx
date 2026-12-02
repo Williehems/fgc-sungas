@@ -51,7 +51,8 @@ const tiles = [
     href: "/bible-study",
     panel: "bg-brand-red",
     fg: "text-white",
-    sub: "text-white/90",
+    sub: "text-white",
+    scrim: "bg-black/15",
     glyphBg: "bg-white/20",
     pill: "pill-ghost-invert",
     Glyph: BookGlyph,
@@ -61,7 +62,8 @@ const tiles = [
     href: "/records",
     panel: "bg-brand-blue",
     fg: "text-white",
-    sub: "text-white/90",
+    sub: "text-white",
+    scrim: "bg-black/10",
     glyphBg: "bg-white/20",
     pill: "pill-ghost-invert",
     Glyph: DocGlyph,
@@ -72,6 +74,7 @@ const tiles = [
     panel: "bg-brand-gold",
     fg: "text-ink",
     sub: "text-ink/80",
+    scrim: "bg-transparent",
     glyphBg: "bg-ink/10",
     pill: "border-ink/25 text-ink hover:bg-ink/10",
     Glyph: ChatGlyph,
@@ -81,7 +84,8 @@ const tiles = [
     href: "/visit",
     panel: "bg-brand-magenta",
     fg: "text-white",
-    sub: "text-white/90",
+    sub: "text-white",
+    scrim: "bg-black/15",
     glyphBg: "bg-white/20",
     pill: "pill-ghost-invert",
     Glyph: PinGlyph,
@@ -102,6 +106,13 @@ export function HomeTiles() {
               href={tile.href}
               className={`group relative flex min-h-[12rem] flex-col p-6 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:min-h-[16rem] sm:p-9 ${tile.panel} ${tile.fg} focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
             >
+              {/* Contrast scrim: keeps white copy at AA on the bright brand
+                  panels without changing the logo colours. */}
+              <div
+                className={`pointer-events-none absolute inset-0 ${tile.scrim}`}
+                aria-hidden
+              />
+
               {/* Soft sheen on hover */}
               <div
                 className="pointer-events-none absolute inset-0 bg-white/0 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:bg-white/10"
@@ -122,7 +133,7 @@ export function HomeTiles() {
               </p>
 
               <span
-                className={`relative mt-auto inline-flex w-fit translate-y-1 items-center gap-2 pt-6 text-xs font-semibold tracking-wider uppercase opacity-90 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 motion-safe:group-hover:translate-y-0 ${tile.pill}`}
+                className={`relative mt-auto inline-flex w-fit translate-y-1 items-center gap-2 pt-6 text-xs font-semibold tracking-wider uppercase opacity-100 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 motion-safe:group-hover:translate-y-0 ${tile.pill}`}
               >
                 {t("common.readMore")}
                 <span

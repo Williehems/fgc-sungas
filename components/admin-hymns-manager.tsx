@@ -103,7 +103,7 @@ export function AdminHymnsManager({
         <h2 className="text-lg font-semibold text-ink">
           {draft.id ? "Edit hymn" : "Add a hymn"}
         </h2>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-ink/70">
           English is required. Yoruba and Pidgin are optional and fall back to
           English when empty. Use blank lines between verses.
         </p>
@@ -185,7 +185,7 @@ export function AdminHymnsManager({
           Hymns ({hymns.length})
         </h2>
         {hymns.length === 0 ? (
-          <p className="rounded-xl bg-white p-6 text-center text-sm text-ink/60 ring-1 ring-ink/10">
+          <p className="rounded-xl bg-white p-6 text-center text-sm text-ink/70 ring-1 ring-ink/10">
             No hymns yet. Add one above.
           </p>
         ) : (
@@ -195,7 +195,7 @@ export function AdminHymnsManager({
                 key={hymn.id}
                 className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 ring-1 ring-ink/10"
               >
-                <span className="min-w-8 text-sm tabular-nums text-ink/45">
+                <span className="min-w-8 text-sm tabular-nums text-ink/70">
                   {hymn.number ?? "-"}
                 </span>
                 <span className="flex-1 font-medium text-ink">

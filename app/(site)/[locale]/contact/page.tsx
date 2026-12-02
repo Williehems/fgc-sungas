@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/page-header";
 import { MapEmbed } from "@/components/map-embed";
 import { Reveal } from "@/components/reveal";
@@ -55,7 +56,12 @@ export default async function ContactPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "contact" });
+  const th = await getTranslations({ locale, namespace: "hero" });
   const links = contactLinks(await getContactSettings());
+  const addressQuery = encodeURIComponent(
+    `${siteConfig.address.line}, ${siteConfig.address.city}, ${siteConfig.address.country}`,
+  );
+  const directionsHref = `https://www.google.com/maps/search/?api=1&query=${addressQuery}`;
 
   return (
     <>
@@ -80,12 +86,20 @@ export default async function ContactPage({
           <section className="rounded-3xl bg-white p-6 shadow-lg shadow-ink/5 ring-1 ring-ink/10">
             <h2 className="display text-xl text-ink">{t("connectHeading")}</h2>
             {links.length === 0 ? (
-              <p className="mt-3 text-ink/60">{t("empty")}</p>
+              <div className="mt-3 space-y-4">
+                <p className="text-ink/70">{t("empty")}</p>
+                <Link
+                  href="/visit"
+                  className="inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-accent-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  {th("ctaPrimary")}
+                </Link>
+              </div>
             ) : (
               <ul className="mt-3 space-y-2">
                 {links.map((l) => (
                   <li key={l.label} className="text-sm">
-                    <span className="text-ink/60">{l.label}: </span>
+                    <span className="text-ink/70">{l.label}: </span>
                     <a
                       href={l.href}
                       target={l.href.startsWith("http") ? "_blank" : undefined}
@@ -108,6 +122,17 @@ export default async function ContactPage({
 
       <div className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:pb-24 sm:px-6 lg:px-8">
         <MapEmbed title={siteConfig.name} />
+        <div className="mt-4 flex justify-center">
+          <a
+            href={directionsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand-blue underline decoration-brand-blue/30 underline-offset-4 transition hover:decoration-brand-blue"
+          >
+            {t("directions")}
+            <span aria-hidden>&rarr;</span>
+          </a>
+        </div>
       </div>
     </>
   );

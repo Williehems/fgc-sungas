@@ -37,14 +37,14 @@ export function MediaList({
             <div className="p-5 sm:p-6">
               {/* Media-type icons, mirroring the reference cards' small glyph
                   row above the title. */}
-              <div className="flex items-center gap-3 text-ink/45">
+              <div className="flex items-center gap-3 text-ink/70">
                 {item.media_url ? (
                   <AudioGlyph className="h-4 w-4" />
                 ) : null}
                 {description ? <DocGlyph className="h-4 w-4" /> : null}
                 <time
                   dateTime={item.date}
-                  className="font-accent text-sm italic text-ink/55"
+                  className="font-accent text-sm italic text-ink/70"
                 >
                   {formatDay(item.date, locale)}
                 </time>

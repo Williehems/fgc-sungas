@@ -31,7 +31,7 @@ export default async function AdminEventsTrashPage() {
         <h1 className="text-2xl font-display text-ink">Events — Trash</h1>
         <Link
           href="/admin/events"
-          className="text-sm text-ink/60 hover:text-accent"
+          className="text-sm text-ink/70 hover:text-accent"
         >
           ← Back to Events
         </Link>
@@ -49,7 +49,7 @@ export default async function AdminEventsTrashPage() {
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <time
                   dateTime={event.event_date}
-                  className="font-accent italic text-ink/55"
+                  className="font-accent italic text-ink/70"
                 >
                   {fmtDate(event.event_date)}
                 </time>

@@ -127,7 +127,7 @@ export function AdminDeleteConfirm({
                 ? `Delete this ${label} forever?`
                 : `Move this ${label} to trash?`}
             </h2>
-            <p id={descId} className="mt-2 text-sm text-ink/60">
+            <p id={descId} className="mt-2 text-sm text-ink/70">
               {verb.toLowerCase().startsWith("delete")
                 ? "This cannot be undone."
                 : "Hidden from live views. You can restore it from the Trash view."}
