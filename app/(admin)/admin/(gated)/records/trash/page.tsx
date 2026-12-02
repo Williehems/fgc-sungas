@@ -25,7 +25,7 @@ export default async function AdminRecordsTrashPage() {
         <h1 className="text-2xl font-display text-ink">Records — Trash</h1>
         <Link
           href="/admin/records"
-          className="text-sm text-ink/60 hover:text-accent"
+          className="text-sm text-ink/70 hover:text-accent"
         >
           ← Back to Records
         </Link>
@@ -48,7 +48,7 @@ export default async function AdminRecordsTrashPage() {
                 </span>
                 <time
                   dateTime={record.date}
-                  className="font-accent italic text-ink/55"
+                  className="font-accent italic text-ink/70"
                 >
                   {record.date}
                 </time>

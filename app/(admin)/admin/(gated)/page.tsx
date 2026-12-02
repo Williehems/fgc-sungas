@@ -207,7 +207,7 @@ export default async function AdminHome() {
                   {s.count} item{s.count === 1 ? "" : "s"}
                 </span>
               </div>
-              <p className="text-xs text-ink/60 mb-4">{s.description}</p>
+              <p className="text-xs text-ink/70 mb-4">{s.description}</p>
             </div>
 
             <div className="pt-3 border-t border-ink/5 flex items-center justify-between text-xs">

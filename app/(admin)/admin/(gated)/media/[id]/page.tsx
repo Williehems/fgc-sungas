@@ -39,7 +39,7 @@ export default async function AdminMediaView({
       <header className="mb-6 flex items-center justify-between">
         <Link
           href="/admin/media"
-          className="text-sm text-ink/60 hover:text-accent"
+          className="text-sm text-ink/70 hover:text-accent"
         >
           ← Media
         </Link>
@@ -67,7 +67,7 @@ export default async function AdminMediaView({
         >
           {media.category}
         </span>
-        <time dateTime={media.date} className="font-accent italic text-ink/55">
+        <time dateTime={media.date} className="font-accent italic text-ink/70">
           {media.date}
         </time>
       </div>

@@ -154,7 +154,7 @@ export function AdminPicturesGallery({
           <span>📸</span>
           <span>Add New Pictures</span>
         </h2>
-        <p className="text-xs text-ink/60 mb-4">
+        <p className="text-xs text-ink/70 mb-4">
           Upload high-resolution church service photos, event banners, choir pictures, or sermon illustrations.
         </p>
 
@@ -225,7 +225,7 @@ export function AdminPicturesGallery({
               <span>Drag &amp; drop your image here, or choose a file</span>
             )}
           </p>
-          <p className="text-xs text-ink/45 mb-4">
+          <p className="text-xs text-ink/70 mb-4">
             Supports JPEG, PNG, WebP, GIF, SVG up to 12MB.
           </p>
 
@@ -303,7 +303,7 @@ export function AdminPicturesGallery({
       </div>
 
       {/* Pictures Grid Count */}
-      <div className="flex items-center justify-between text-xs text-ink/55 px-1">
+      <div className="flex items-center justify-between text-xs text-ink/70 px-1">
         <span>
           Showing {filteredPictures.length} of {pictures.length} photos
         </span>
@@ -387,7 +387,7 @@ export function AdminPicturesGallery({
                   >
                     {pic.title || pic.filename}
                   </h3>
-                  <p className="mt-1 text-[11px] font-accent text-ink/45">
+                  <p className="mt-1 text-[11px] font-accent text-ink/70">
                     {formatDate(pic.created_at)} · {formatBytes(pic.size_bytes)}
                   </p>
                 </div>
@@ -450,7 +450,7 @@ export function AdminPicturesGallery({
 
             {/* Modal Footer Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 bg-cloud px-5 py-3 text-xs">
-              <span className="text-ink/60">
+              <span className="text-ink/70">
                 {formatBytes(activePreview.size_bytes)} · {activePreview.mime_type}
               </span>
               <div className="flex items-center gap-2">

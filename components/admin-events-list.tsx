@@ -163,7 +163,7 @@ export function AdminEventsList({
       </div>
 
       {/* Results Count feedback */}
-      <div className="flex items-center justify-between text-xs text-ink/55 px-1">
+      <div className="flex items-center justify-between text-xs text-ink/70 px-1">
         <span>
           Showing {filteredEvents.length} of {initialEvents.length} events
         </span>
@@ -184,7 +184,7 @@ export function AdminEventsList({
       {/* Events List */}
       {filteredEvents.length === 0 ? (
         <div className="rounded-xl bg-white p-8 text-center ring-1 ring-ink/10">
-          <p className="text-sm text-ink/60">No events match your search criteria.</p>
+          <p className="text-sm text-ink/70">No events match your search criteria.</p>
           <button
             type="button"
             onClick={() => {
@@ -210,7 +210,7 @@ export function AdminEventsList({
                     className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${
                       isUpcoming
                         ? "bg-brand-goldDark/10 text-brand-goldDark ring-brand-goldDark/30"
-                        : "bg-ink/[0.06] text-ink/60 ring-ink/15"
+                        : "bg-ink/[0.06] text-ink/70 ring-ink/15"
                     }`}
                   >
                     {isUpcoming ? "Upcoming" : "Past"}
@@ -222,7 +222,7 @@ export function AdminEventsList({
                     {fmtDate(event.event_date)}
                   </time>
                   {event.location && (
-                    <span className="text-xs text-ink/55 flex items-center gap-1">
+                    <span className="text-xs text-ink/70 flex items-center gap-1">
                       <span>📍</span>
                       <span>{event.location}</span>
                     </span>

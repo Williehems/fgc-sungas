@@ -34,7 +34,7 @@ export default async function AdminRecordView({
       <header className="mb-6 flex items-center justify-between">
         <Link
           href="/admin/records"
-          className="text-sm text-ink/60 hover:text-accent"
+          className="text-sm text-ink/70 hover:text-accent"
         >
           ← Records
         </Link>
@@ -73,7 +73,7 @@ export default async function AdminRecordView({
         >
           {record.type}
         </span>
-        <time dateTime={record.date} className="font-accent italic text-ink/55">
+        <time dateTime={record.date} className="font-accent italic text-ink/70">
           {record.date}
         </time>
       </div>

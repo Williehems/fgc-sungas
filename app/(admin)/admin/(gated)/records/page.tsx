@@ -27,7 +27,7 @@ export default async function AdminRecordsPage({
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-display text-ink">Records</h1>
-          <p className="text-xs text-ink/60 mt-0.5">
+          <p className="text-xs text-ink/70 mt-0.5">
             Manage sermon notes, meeting minutes, and annual reports.
           </p>
         </div>

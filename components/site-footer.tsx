@@ -50,7 +50,7 @@ export function SiteFooter({ contact }: { contact?: Social }) {
           working "plan a visit" call, so it stays functional without a backend. */}
       <section className="bg-accent text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-4 py-12 text-center sm:px-6 sm:py-14 lg:px-8">
-          <p className="eyebrow text-lg text-white/85">{tsite("tagline")}</p>
+          <p className="eyebrow text-lg text-white">{tsite("tagline")}</p>
           {/* Not a heading: this is the same invitation line as the hero H1, and
               repeating it as an <h2> on every page duplicated the site's primary
               heading and skewed the document outline. */}

@@ -40,7 +40,7 @@ export default async function AdminEventView({
       <header className="mb-6 flex items-center justify-between">
         <Link
           href="/admin/events"
-          className="text-sm text-ink/60 hover:text-accent"
+          className="text-sm text-ink/70 hover:text-accent"
         >
           ← Events
         </Link>
@@ -74,7 +74,7 @@ export default async function AdminEventView({
       )}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <time dateTime={event.event_date} className="font-accent italic text-ink/55">
+        <time dateTime={event.event_date} className="font-accent italic text-ink/70">
           {fmtDate(event.event_date)}
         </time>
         {event.location && (

@@ -61,7 +61,7 @@ export default async function RecordPage({
     <article className="mx-auto max-w-3xl px-4 pb-16 pt-24 sm:pb-24 sm:pt-28">
       <Link
         href="/records"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/60 transition hover:text-ink"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/70 transition hover:text-ink"
       >
         <span aria-hidden>&larr;</span>
         {tc("back")}
@@ -83,7 +83,7 @@ export default async function RecordPage({
           <span className="rounded-full bg-brand-blue/10 px-2.5 py-0.5 text-xs font-medium text-brand-blue ring-1 ring-brand-blue/20">
             {t(`types.${record.type}`)}
           </span>
-          <time dateTime={record.date} className="text-ink/55">
+          <time dateTime={record.date} className="text-ink/70">
             {formatDay(record.date, activeLocale)}
           </time>
         </div>

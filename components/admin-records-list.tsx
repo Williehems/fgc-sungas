@@ -136,7 +136,7 @@ export function AdminRecordsList({
       </div>
 
       {/* Results Count feedback */}
-      <div className="flex items-center justify-between text-xs text-ink/55 px-1">
+      <div className="flex items-center justify-between text-xs text-ink/70 px-1">
         <span>
           Showing {filteredRecords.length} of {initialRecords.length} records
         </span>
@@ -157,7 +157,7 @@ export function AdminRecordsList({
       {/* Record List */}
       {filteredRecords.length === 0 ? (
         <div className="rounded-xl bg-white p-8 text-center ring-1 ring-ink/10">
-          <p className="text-sm text-ink/60">No records match your search criteria.</p>
+          <p className="text-sm text-ink/70">No records match your search criteria.</p>
           <button
             type="button"
             onClick={() => {
@@ -184,7 +184,7 @@ export function AdminRecordsList({
                 </span>
                 <time
                   dateTime={record.date}
-                  className="font-accent italic text-ink/55 text-xs"
+                  className="font-accent italic text-ink/70 text-xs"
                 >
                   {record.date}
                 </time>

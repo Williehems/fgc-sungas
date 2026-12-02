@@ -91,13 +91,13 @@ export default function AdminRecordEdit({
         <div className="flex gap-3 text-sm">
           <Link
             href={`/admin/records/${id}`}
-            className="text-ink/60 hover:text-accent"
+            className="text-ink/70 hover:text-accent"
           >
             ← View
           </Link>
           <Link
             href="/admin/records"
-            className="text-ink/60 hover:text-accent"
+            className="text-ink/70 hover:text-accent"
           >
             Records
           </Link>
@@ -115,7 +115,7 @@ export default function AdminRecordEdit({
           submitLabel="Save changes"
         />
       ) : (
-        <p className="text-sm text-ink/60">
+        <p className="text-sm text-ink/70">
           {loading ? "Loading…" : error || "Could not load record."}
         </p>
       )}

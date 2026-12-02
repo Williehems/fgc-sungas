@@ -63,7 +63,13 @@ h4 {
   html,
   body {
     max-width: 100%;
+    /* `clip` instead of `hidden`: hidden turns the element into a scroll
+       container, which silently disables `position: sticky` for every child
+       (the hymns search bar and the admin table headers). `clip` still stops
+       sideways scrolling but leaves the page's own scroll container intact.
+       The hidden line stays as a fallback for older browsers. */
     overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 

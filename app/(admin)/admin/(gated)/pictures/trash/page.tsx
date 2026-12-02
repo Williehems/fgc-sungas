@@ -23,7 +23,7 @@ export default async function AdminPicturesTrashPage() {
         <h1 className="text-2xl font-display text-ink">Pictures — Trash</h1>
         <Link
           href="/admin/pictures"
-          className="text-sm text-ink/60 hover:text-accent"
+          className="text-sm text-ink/70 hover:text-accent"
         >
           ← Back to Pictures Gallery
         </Link>
@@ -52,7 +52,7 @@ export default async function AdminPicturesTrashPage() {
                   <h3 className="text-xs font-semibold text-ink truncate">
                     {pic.title || pic.filename}
                   </h3>
-                  <span className="text-[11px] text-ink/45 capitalize">
+                  <span className="text-[11px] text-ink/70 capitalize">
                     {pic.category}
                   </span>
                 </div>
