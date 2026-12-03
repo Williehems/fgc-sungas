@@ -67,6 +67,8 @@ All of these were run for real. Output is shortened here, not invented.
 | Blob file size check | `Content-Length: 294843`, local file `294843` (same photo) |
 | Empty pages, 8 checks (`/en`, `/yo`, `/pcm` on events and records, plus bible-study and welcome-messages) | one `h1`, message plus CTA in the page language, CTA `44`px tall, overflow 0, no page errors |
 | Empty page button click on `/yo/events` | landed on `http://localhost:3115/yo/visit` |
+| `git push origin fix/audit-fixes:main` after the two fixes | `2746cd6..f7896a1  fix/audit-fixes -> main`, deployment live 15s later |
+| Production audit, 14 paths desktop and phone | `paths checked: 14 failures: 0`, every page 200, one `h1`, overflow 0, broken images 0, console clean |
 
 ## Done, newest first
 
@@ -98,19 +100,18 @@ All of these were run for real. Output is shortened here, not invented.
 
 ## In progress
 
-Pushing two commits: `1968ce3` (image fallback) and `adf29bd` (empty page next
-step). Both passed lint and build locally. After the push, confirm the Vercel
-deployment and re-run the live check.
+Nothing in flight. The image fix (`1968ce3`), the empty page next step
+(`adf29bd`) and this log update (`f7896a1`) are pushed, deployed and verified in
+production: 14 paths checked, 0 failures.
 
 ## Next
 
-1. Push `1968ce3` and confirm the Vercel deployment succeeds.
-2. Re-run the live check on the deployed site: zero failed requests, zero broken
-   images, hymn search still works, 404 page still returns 404.
-3. Audit the admin screens for contrast and tap targets, the same way the public
-   pages were audited.
-4. Confirm Vercel environment variables are set (see Needs Williams).
-5. Fill `/admin/settings` and `/admin/leaders` with real content.
+1. Audit the admin screens for contrast, tap targets, keyboard focus and empty
+   states, the same way the public pages were audited, then fix what fails.
+2. Check the remaining public pages the first audit did not open: `/yo/...` and
+   `/pcm/...` sub pages, not just the home pages.
+3. Confirm Vercel environment variables are set (see Needs Williams).
+4. Fill `/admin/settings` and `/admin/leaders` with real content.
 
 ## Needs Williams
 
@@ -120,8 +121,12 @@ deployment and re-run the live check.
 - Confirmation of the Sunday service times and the church address.
 - Proofread the English hymns. Source typos seen: `discourages` (#1), `sva`
   (#28), `BW` (#29), `truimph` (#20), `strenght` (#21).
-- Re-upload the carol service flyer in `/admin/events`, or delete that event if
-  it was only a test.
+- The only live event, `THE KING IS BORN (carol service)` dated 2026-12-02, is
+  now in the past, so the public events page shows the empty state. Add the next
+  service dates, or delete that event if it was only a test. Its photo was
+  repaired in the image fix job: the event now points at the working Blob copy.
+- The picture gallery holds a single photo. Add real church photos through
+  `/admin/pictures`; uploads go to Vercel Blob and work.
 - Rotate the Neon database password that is still in git history.
 - Confirm these Vercel variables: `NEXT_PUBLIC_SITE_URL`,
   `DATABASE_URL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `GROQ_API_KEY`, and no
