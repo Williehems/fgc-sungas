@@ -49,10 +49,10 @@ export default function AdminRecordNew() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-display text-ink">New record</h1>
+        <h1 className="text-2xl font-display text-white">New record</h1>
         <Link
           href="/admin/records"
-          className="text-sm text-white/70 hover:text-accent"
+          className="inline-flex min-h-[24px] items-center text-sm text-white/70 hover:text-brand-red"
         >
           ← Records
         </Link>

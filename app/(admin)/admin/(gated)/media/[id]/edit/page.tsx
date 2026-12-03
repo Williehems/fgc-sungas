@@ -88,15 +88,15 @@ export default function AdminMediaEdit({
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-display text-ink">Edit media</h1>
+        <h1 className="text-2xl font-display text-white">Edit media</h1>
         <div className="flex gap-3 text-sm">
           <Link
             href={`/admin/media/${id}`}
-            className="text-white/70 hover:text-accent"
+            className="text-white/70 hover:text-brand-red"
           >
             ← View
           </Link>
-          <Link href="/admin/media" className="text-white/70 hover:text-accent">
+          <Link href="/admin/media" className="text-white/70 hover:text-brand-red">
             Media
           </Link>
         </div>

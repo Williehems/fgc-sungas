@@ -12,8 +12,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-xl rounded-3xl bg-white px-6 py-12 text-center shadow-lg shadow-ink/5 ring-1 ring-ink/10">
-      <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-white shadow-md shadow-ink/10">
+    <div className="mx-auto max-w-xl rounded-3xl bg-white px-6 py-12 text-center shadow-lg shadow-ink/5 ring-1 ring-ink/10 dark:bg-white/[0.03] dark:shadow-none dark:ring-white/10">
+      <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-white shadow-md shadow-ink/10 dark:shadow-none">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden className="h-7 w-7">
           <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" />
           <path
@@ -24,7 +24,7 @@ export function EmptyState({
           />
         </svg>
       </span>
-      <p className="text-ink/65">{children}</p>
+      <p className="text-ink/65 dark:text-white/70">{children}</p>
       {action ? (
         <div className="mt-6 flex flex-wrap justify-center gap-3">{action}</div>
       ) : null}

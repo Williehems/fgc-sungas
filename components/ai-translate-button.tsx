@@ -84,11 +84,11 @@ export function AiTranslateButton({
         onClick={handleClick}
         disabled={loading || !source}
         aria-busy={loading}
-        className="text-xs text-white/70 underline hover:text-white/80 disabled:opacity-50 disabled:hover:text-white/70"
+        className="inline-flex min-h-[24px] items-center text-xs text-white/70 underline hover:text-white/80 disabled:opacity-50 disabled:hover:text-white/70"
       >
         {loading ? "Drafting..." : `AI draft (${label})`}
       </button>
-      {error && <p className="mt-0.5 text-xs text-accent">{error}</p>}
+      {error && <p className="mt-0.5 text-xs text-brand-red">{error}</p>}
       <p className="mt-0.5 text-xs text-white/70">
         Machine draft. Review before saving.
       </p>

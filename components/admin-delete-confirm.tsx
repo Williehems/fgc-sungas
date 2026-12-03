@@ -43,18 +43,25 @@ export function AdminDeleteConfirm({
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descId = useId();
+  const wasOpen = useRef(false);
 
   // On open: move focus into the dialog, preferring the least-destructive
   // action (Cancel) per the WAI-ARIA Dialog pattern.
   useEffect(() => {
     if (!open) return;
+    wasOpen.current = true;
     const t = window.setTimeout(() => cancelRef.current?.focus(), 0);
     return () => window.clearTimeout(t);
   }, [open]);
 
-  // On close: return focus to the element that invoked the dialog.
+  // On close: return focus to the element that invoked the dialog. Guard with
+  // `wasOpen` so mounting the list does not steal focus (or scroll the page).
   useEffect(() => {
-    if (!open) triggerRef.current?.focus();
+    if (open || !wasOpen.current) return;
+    wasOpen.current = false;
+    // The trigger is already on screen (the user just clicked it); focusing
+    // without scrolling stops the page from jumping after the dialog closes.
+    triggerRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -95,7 +102,7 @@ export function AdminDeleteConfirm({
             e.preventDefault();
             setOpen(true);
           }}
-          className="text-xs font-medium text-accent hover:text-accent/85 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-[24px] items-center text-xs font-medium text-brand-red hover:text-brand-red/85 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
         >
           {verb.toLowerCase()}
         </button>
@@ -105,7 +112,7 @@ export function AdminDeleteConfirm({
         <div
           // Overlay: visually obscures the inert background; aria-modal="true"
           // tells assistive tech the rest of the page is not interactive.
-          className="fixed inset-0 z-40 flex items-end justify-center bg-ink/40 p-4 sm:items-center sm:p-0"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-4 sm:items-center sm:p-0"
           onMouseDown={(e) =>
             // Clicking the backdrop dismisses the dialog.
             e.target === e.currentTarget && setOpen(false)
@@ -122,7 +129,7 @@ export function AdminDeleteConfirm({
             // ring/shadow tokens); nothing invented.
             className="w-full max-w-md rounded-xl bg-white/[0.03] p-6 shadow-lg shadow-black/20 ring-1 ring-white/[0.06] focus:outline-none"
           >
-            <h2 id={titleId} className="text-lg font-semibold text-ink">
+            <h2 id={titleId} className="text-lg font-semibold text-white">
               {verb.toLowerCase().startsWith("delete")
                 ? `Delete this ${label} forever?`
                 : `Move this ${label} to trash?`}
@@ -139,7 +146,7 @@ export function AdminDeleteConfirm({
                 ref={cancelRef}
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-md px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="rounded-md px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
               >
                 Cancel
               </button>
@@ -149,7 +156,7 @@ export function AdminDeleteConfirm({
                 <input type="hidden" name="csrf" value={csrfToken ?? ""} />
                 <button
                   type="submit"
-                  className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-cloud hover:bg-brand-red/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-cloud hover:bg-brand-red/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
                 >
                   {verb}
                 </button>

@@ -35,18 +35,18 @@ export default async function AdminRecordView({
       <header className="mb-6 flex items-center justify-between">
         <Link
           href="/admin/records"
-          className="text-sm text-white/70 hover:text-accent"
+          className="inline-flex min-h-[24px] items-center text-sm text-white/70 hover:text-brand-red"
         >
           ← Records
         </Link>
         <div className="flex items-center gap-3 text-sm">
           <Link
             href={`/admin/records/${record.id}/edit`}
-            className="text-ink hover:text-accent"
+            className="text-white hover:text-brand-red"
           >
             edit
           </Link>
-          <span className="text-ink/30" aria-hidden>
+          <span className="text-white/50" aria-hidden>
             ·
           </span>
           <AdminDeleteConfirm
@@ -78,7 +78,7 @@ export default async function AdminRecordView({
         </time>
       </div>
 
-      <h1 className="mt-3 text-2xl font-display text-ink">
+      <h1 className="mt-3 text-2xl font-display text-white">
         {pickLocale(record.title, "en")}
       </h1>
 
@@ -94,7 +94,7 @@ export default async function AdminRecordView({
         </div>
       )}
 
-      <div className="mt-4 text-ink/90">
+      <div className="mt-4 text-white/80">
         <Markdown>{pickLocale(record.body, "en")}</Markdown>
       </div>
     </main>

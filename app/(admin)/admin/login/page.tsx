@@ -34,15 +34,20 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-ink text-cloud">
+    <main className="flex min-h-screen items-center justify-center bg-neutral-950 text-white">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm space-y-5 rounded-xl bg-band-slate p-8 ring-1 ring-cloud/10"
+        className="w-full max-w-sm space-y-5 rounded-2xl bg-white/[0.03] p-8 ring-1 ring-white/10"
       >
-        <h1 className="text-2xl font-display text-cloud">FGC Admin</h1>
-        {error && <p className="text-sm text-accent">{error}</p>}
+        <h1 className="text-2xl font-display text-white">FGC Admin</h1>
+        <p className="text-sm text-white/70">Sign in to manage the church website.</p>
+        {error && (
+          <p className="rounded-md bg-brand-red/20 px-3 py-2 text-sm text-white ring-1 ring-brand-red/40">
+            {error}
+          </p>
+        )}
         <div className="space-y-1">
-          <label htmlFor="password" className="text-sm text-cloud/60">
+          <label htmlFor="password" className="text-sm text-white/70">
             Password
           </label>
           <input
@@ -51,7 +56,7 @@ export default function AdminLoginPage() {
             type="password"
             required
             autoComplete="current-password"
-            className="w-full rounded-md bg-ink/60 px-3 py-2.5 text-cloud outline-none ring-1 ring-cloud/20 placeholder:text-cloud/40 focus:ring-brand-red/60"
+            className="w-full rounded-md bg-white/[0.06] px-3 py-2.5 text-white outline-none ring-1 ring-white/10 placeholder:text-white/40 focus:ring-brand-red/60"
           />
         </div>
         <button

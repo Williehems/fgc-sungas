@@ -61,7 +61,7 @@ export function AdminUndoToast({
     <div
       role="status"
       aria-live="polite"
-      className="mb-4 flex items-center justify-between rounded-md bg-ink/5 px-4 py-2.5 text-sm text-ink"
+      className="mb-4 flex items-center justify-between rounded-md bg-white/[0.05] px-4 py-2.5 text-sm text-white"
     >
       <span>
         Moved {verb} to trash
@@ -72,17 +72,19 @@ export function AdminUndoToast({
           type="button"
           disabled={undoing}
           onClick={undo}
-          className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-cloud hover:bg-brand-red/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+          className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-cloud hover:bg-brand-red/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red disabled:opacity-60"
         >
           {undoing ? "Restoring…" : "Undo"}
         </button>
         <button
           type="button"
           onClick={() => setDone(true)}
-          className="rounded px-1.5 py-0.5 text-xs text-white/70 hover:bg-ink/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex h-7 w-7 items-center justify-center rounded text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
           aria-label="Dismiss toast"
         >
-          ✕
+          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+            <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+          </svg>
         </button>
       </div>
     </div>

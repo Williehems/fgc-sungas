@@ -59,7 +59,7 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
                     "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-all duration-150",
                     active
                       ? "bg-white/[0.08] text-white"
-                      : "text-white/45 hover:bg-white/[0.05] hover:text-white/80",
+                      : "text-white/55 hover:bg-white/[0.05] hover:text-white/80",
                   )}
                 >
                   {item.name}
@@ -75,7 +75,7 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[13px] text-white/45 hover:text-white hover:bg-white/[0.05] transition-colors"
+            className="hidden sm:inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[13px] text-white/55 hover:text-white hover:bg-white/[0.05] transition-colors"
           >
             View site
             <svg className="h-3 w-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
@@ -85,7 +85,7 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
             <input type="hidden" name="csrf" value={csrfToken} />
             <button
               type="submit"
-              className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-[13px] font-medium text-white/45 hover:border-accent/40 hover:text-accent hover:bg-accent/[0.08] transition-all duration-150"
+              className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-[13px] font-medium text-white/55 hover:border-accent/40 hover:text-brand-red hover:bg-accent/[0.08] transition-all duration-150"
             >
               Sign out
             </button>
@@ -107,7 +107,7 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
                   "whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-all",
                   active
                     ? "bg-white/[0.08] text-white shadow-sm"
-                    : "text-white/45 hover:text-white",
+                    : "text-white/55 hover:text-white",
                 )}
               >
                 {item.name}

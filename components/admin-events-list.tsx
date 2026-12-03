@@ -10,6 +10,7 @@ import type { EventRow } from "@/lib/queries";
 interface AdminEventsListProps {
   initialEvents: EventRow[];
   csrfToken: string;
+  now: number;
 }
 
 function fmtDate(iso: string): string {
@@ -17,6 +18,7 @@ function fmtDate(iso: string): string {
     return new Date(iso).toLocaleString("en-US", {
       dateStyle: "medium",
       timeStyle: "short",
+      timeZone: "Africa/Lagos",
     });
   } catch {
     return iso;
@@ -26,12 +28,11 @@ function fmtDate(iso: string): string {
 export function AdminEventsList({
   initialEvents,
   csrfToken,
+  now,
 }: AdminEventsListProps) {
   const [query, setQuery] = useState("");
   const [timingFilter, setTimingFilter] = useState<"all" | "upcoming" | "past">("all");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-
-  const now = useMemo(() => new Date().getTime(), []);
 
   const filteredEvents = useMemo(() => {
     let result = initialEvents;
@@ -120,7 +121,7 @@ export function AdminEventsList({
             className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
               timingFilter === "all"
                 ? "bg-brand-goldDark text-white shadow-sm"
-                : "bg-white/[0.05] text-white/70 hover:bg-ink/[0.08] hover:text-white"
+                : "bg-white/[0.05] text-white/70 hover:bg-white/10 hover:text-white"
             }`}
           >
             All ({countsByTiming.all})
@@ -132,7 +133,7 @@ export function AdminEventsList({
             className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
               timingFilter === "upcoming"
                 ? "bg-brand-goldDark text-white shadow-sm"
-                : "bg-white/[0.05] text-white/70 hover:bg-ink/[0.08] hover:text-white"
+                : "bg-white/[0.05] text-white/70 hover:bg-white/10 hover:text-white"
             }`}
           >
             Upcoming ({countsByTiming.upcoming})
@@ -144,7 +145,7 @@ export function AdminEventsList({
             className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
               timingFilter === "past"
                 ? "bg-brand-goldDark text-white shadow-sm"
-                : "bg-white/[0.05] text-white/70 hover:bg-ink/[0.08] hover:text-white"
+                : "bg-white/[0.05] text-white/70 hover:bg-white/10 hover:text-white"
             }`}
           >
             Past ({countsByTiming.past})
@@ -155,7 +156,7 @@ export function AdminEventsList({
             onClick={() => setSortOrder((o) => (o === "asc" ? "desc" : "asc"))}
             title={sortOrder === "asc" ? "Sort: Soonest first" : "Sort: Furthest first"}
             aria-label={sortOrder === "asc" ? "Sort: Soonest first" : "Sort: Furthest first"}
-            className="ml-auto sm:ml-1 rounded-lg px-2 py-1 text-xs font-medium bg-white/[0.05] text-white/65 hover:bg-ink/[0.08] transition-colors"
+            className="ml-auto sm:ml-1 rounded-lg px-2 py-1 text-xs font-medium bg-white/[0.05] text-white/65 hover:bg-white/10 transition-colors"
           >
             {sortOrder === "asc" ? "↑ Earliest" : "↓ Latest"}
           </button>
@@ -174,7 +175,7 @@ export function AdminEventsList({
               setQuery("");
               setTimingFilter("all");
             }}
-            className="text-brand-goldDark hover:underline font-medium"
+            className="inline-flex min-h-[24px] items-center text-brand-red hover:underline font-medium"
           >
             Clear filters
           </button>
@@ -191,7 +192,7 @@ export function AdminEventsList({
               setQuery("");
               setTimingFilter("all");
             }}
-            className="mt-2 text-xs font-medium text-brand-goldDark hover:underline"
+            className="mt-2 text-xs font-medium text-brand-red hover:underline"
           >
             Reset search &amp; filters
           </button>
@@ -209,8 +210,8 @@ export function AdminEventsList({
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${
                       isUpcoming
-                        ? "bg-brand-goldDark/10 text-brand-goldDark ring-brand-goldDark/30"
-                        : "bg-ink/[0.06] text-white/70 ring-white/[0.08]"
+                        ? "bg-brand-goldDark/25 text-white ring-white/10"
+                        : "bg-white/[0.06] text-white/70 ring-white/[0.08]"
                     }`}
                   >
                     {isUpcoming ? "Upcoming" : "Past"}
@@ -223,7 +224,10 @@ export function AdminEventsList({
                   </time>
                   {event.location && (
                     <span className="text-xs text-white/70 flex items-center gap-1">
-                      <span>📍</span>
+                      <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s7-6.5 7-11a7 7 0 10-14 0c0 4.5 7 11 7 11z" />
+                        <circle cx="12" cy="10" r="2.5" />
+                      </svg>
                       <span>{event.location}</span>
                     </span>
                   )}
@@ -239,7 +243,7 @@ export function AdminEventsList({
                     </span>
                     <Link
                       href={`/admin/events/${event.id}/edit`}
-                      className="inline-flex min-h-[24px] items-center text-accent hover:underline text-xs font-medium"
+                      className="inline-flex min-h-[24px] min-w-[24px] items-center justify-center text-brand-red hover:underline text-xs font-medium"
                     >
                       edit
                     </Link>
@@ -255,10 +259,10 @@ export function AdminEventsList({
                     </span>
                   </span>
                 </div>
-                <h2 className="mt-2 text-base font-medium text-ink">
+                <h2 className="mt-2 text-base font-medium text-white">
                   <Link
                     href={`/admin/events/${event.id}`}
-                    className="hover:text-accent transition-colors"
+                    className="inline-block min-h-[24px] hover:text-brand-red transition-colors"
                   >
                     {pickLocale(event.title, "en")}
                   </Link>

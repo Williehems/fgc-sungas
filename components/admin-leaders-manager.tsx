@@ -108,7 +108,7 @@ export function AdminLeadersManager({
   return (
     <div className="space-y-8">
       <section className="rounded-xl bg-white/[0.03] p-5 ring-1 ring-white/[0.06]">
-        <h2 className="text-lg font-semibold text-ink">
+        <h2 className="text-lg font-semibold text-white">
           {draft.id ? "Edit leader" : "Add a leader"}
         </h2>
         <p className="mt-1 text-sm text-white/70">
@@ -117,7 +117,7 @@ export function AdminLeadersManager({
         </p>
 
         <div className="mt-4 grid gap-4">
-          <label className="block text-sm font-medium text-ink">
+          <label className="block text-sm font-medium text-white">
             Name
             <input
               value={draft.name}
@@ -127,7 +127,7 @@ export function AdminLeadersManager({
           </label>
 
           {(["en", "yo", "pcm"] as const).map((locale) => (
-            <label key={locale} className="block text-sm font-medium text-ink">
+            <label key={locale} className="block text-sm font-medium text-white">
               Role ({locale})
               <input
                 value={draft.role[locale]}
@@ -143,7 +143,7 @@ export function AdminLeadersManager({
           ))}
 
           {(["en", "yo", "pcm"] as const).map((locale) => (
-            <label key={locale} className="block text-sm font-medium text-ink">
+            <label key={locale} className="block text-sm font-medium text-white">
               Bio ({locale})
               <textarea
                 rows={4}
@@ -159,7 +159,7 @@ export function AdminLeadersManager({
             </label>
           ))}
 
-          <label className="block text-sm font-medium text-ink">
+          <label className="block text-sm font-medium text-white">
             Photo URL (optional)
             <input
               value={draft.photo}
@@ -168,7 +168,7 @@ export function AdminLeadersManager({
             />
           </label>
 
-          <label className="block text-sm font-medium text-ink">
+          <label className="block text-sm font-medium text-white">
             Sort order (lower shows first)
             <input
               type="number"
@@ -180,7 +180,7 @@ export function AdminLeadersManager({
         </div>
 
         {error && (
-          <p className="mt-3 rounded-lg bg-brand-red/10 px-3 py-2 text-sm text-accent">
+          <p className="mt-3 rounded-lg bg-brand-red/20 px-3 py-2 text-sm text-white ring-1 ring-brand-red/30">
             {error}
           </p>
         )}
@@ -207,7 +207,7 @@ export function AdminLeadersManager({
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold text-ink">
+        <h2 className="mb-3 text-lg font-semibold text-white">
           Leaders ({leaders.length})
         </h2>
         {leaders.length === 0 ? (
@@ -225,7 +225,7 @@ export function AdminLeadersManager({
                   {leader.sort_order}
                 </span>
                 <span className="flex-1">
-                  <span className="block font-medium text-ink">
+                  <span className="block font-medium text-white">
                     {leader.name}
                   </span>
                   <span className="block text-sm text-white/70">
@@ -235,14 +235,14 @@ export function AdminLeadersManager({
                 <button
                   type="button"
                   onClick={() => edit(leader)}
-                  className="text-xs font-medium text-accent hover:underline"
+                  className="text-xs font-medium text-brand-red hover:underline"
                 >
                   edit
                 </button>
                 <button
                   type="button"
                   onClick={() => remove(leader.id)}
-                  className="text-xs font-medium text-accent hover:underline"
+                  className="text-xs font-medium text-brand-red hover:underline"
                 >
                   delete
                 </button>

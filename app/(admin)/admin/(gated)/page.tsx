@@ -73,6 +73,7 @@ function fmtEventDate(iso: string): string {
       day: "numeric",
       hour: "numeric",
       minute: "2-digit",
+      timeZone: "Africa/Lagos",
     });
   } catch {
     return iso;
@@ -109,7 +110,7 @@ export default async function AdminHome() {
       trashedCount: trashedRecords.length,
       accentColor: "border-l-brand-red",
       gradientClass: "admin-card-accent-red",
-      badgeColor: "bg-brand-red/15 text-accent",
+      badgeColor: "bg-brand-red/25 text-white",
     },
     {
       name: "Media",
@@ -119,7 +120,7 @@ export default async function AdminHome() {
       trashedCount: trashedMedia.length,
       accentColor: "border-l-brand-blue",
       gradientClass: "admin-card-accent-blue",
-      badgeColor: "bg-brand-blue/10 text-brand-blue",
+      badgeColor: "bg-brand-blue/25 text-white",
     },
     {
       name: "Events",
@@ -129,7 +130,7 @@ export default async function AdminHome() {
       trashedCount: trashedEvents.length,
       accentColor: "border-l-brand-goldDark",
       gradientClass: "admin-card-accent-gold",
-      badgeColor: "bg-brand-goldDark/15 text-brand-goldDark",
+      badgeColor: "bg-brand-goldDark/25 text-white",
     },
     {
       name: "Pictures",
@@ -139,7 +140,7 @@ export default async function AdminHome() {
       trashedCount: trashedPictures.length,
       accentColor: "border-l-brand-magenta",
       gradientClass: "admin-card-accent-magenta",
-      badgeColor: "bg-brand-magenta/10 text-brand-magentaDark",
+      badgeColor: "bg-brand-magentaDark/25 text-white",
     },
   ];
 
@@ -157,13 +158,13 @@ export default async function AdminHome() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Hero */}
       <div className="mb-10">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/30 mb-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/50 mb-2">
           Foursquare Gospel Church
         </p>
         <h1 className="text-[28px] font-bold tracking-tight text-white">
           8th Kadiri, Bariga
         </h1>
-        <p className="mt-1.5 text-[15px] text-white/45 leading-relaxed max-w-xl">
+        <p className="mt-1.5 text-[15px] text-white/55 leading-relaxed max-w-xl">
           Manage records, media, events and the picture gallery for your church community.
         </p>
       </div>
@@ -199,7 +200,7 @@ export default async function AdminHome() {
             <div className="p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[13px] font-medium text-white/45">{s.name}</p>
+                  <p className="text-[13px] font-medium text-white/55">{s.name}</p>
                   <p className="mt-1 text-3xl font-bold tracking-tight text-white tabular-nums">
                     {s.count}
                   </p>
@@ -209,7 +210,7 @@ export default async function AdminHome() {
                 </span>
               </div>
               {s.trashedCount > 0 && (
-                <div className="mt-3 flex items-center gap-1.5 text-[12px] text-white/30">
+                <div className="mt-3 flex items-center gap-1.5 text-[12px] text-white/50">
                   <TrashIcon className="h-3 w-3" />
                   {s.trashedCount} in trash
                 </div>
@@ -225,11 +226,11 @@ export default async function AdminHome() {
         <section className="admin-feed-section rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.06] overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
             <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-              <RecordsIcon className="h-4 w-4 text-accent" />
+              <RecordsIcon className="h-4 w-4 text-brand-red" />
               Recent Records
             </h3>
             {recentRecords.length > 0 && (
-              <Link href="/admin/records" className="text-[13px] font-medium text-accent hover:underline">
+              <Link href="/admin/records" className="text-[13px] font-medium text-brand-red hover:underline">
                 View all
               </Link>
             )}
@@ -239,7 +240,7 @@ export default async function AdminHome() {
               <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04]">
                 <RecordsIcon className="h-5 w-5 text-white/15" />
               </div>
-              <p className="text-[13px] text-white/30">No records yet</p>
+              <p className="text-[13px] text-white/50">No records yet</p>
             </div>
           ) : (
             <ul className="divide-y divide-white/[0.04]">
@@ -255,7 +256,7 @@ export default async function AdminHome() {
                     <span className="flex-1 text-[13px] font-medium text-white/80 truncate">
                       {pickLocale(r.title, "en")}
                     </span>
-                    <time className="shrink-0 text-[12px] text-white/30 tabular-nums">
+                    <time className="shrink-0 text-[12px] text-white/50 tabular-nums">
                       {r.date}
                     </time>
                   </Link>
@@ -269,11 +270,11 @@ export default async function AdminHome() {
         <section className="admin-feed-section rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.06] overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
             <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-              <MediaIcon className="h-4 w-4 text-brand-blue" />
+              <MediaIcon className="h-4 w-4 text-brand-red" />
               Recent Media
             </h3>
             {recentMedia.length > 0 && (
-              <Link href="/admin/media" className="text-[13px] font-medium text-accent hover:underline">
+              <Link href="/admin/media" className="text-[13px] font-medium text-brand-red hover:underline">
                 View all
               </Link>
             )}
@@ -283,7 +284,7 @@ export default async function AdminHome() {
               <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04]">
                 <MediaIcon className="h-5 w-5 text-white/15" />
               </div>
-              <p className="text-[13px] text-white/30">No media yet</p>
+              <p className="text-[13px] text-white/50">No media yet</p>
             </div>
           ) : (
             <ul className="divide-y divide-white/[0.04]">
@@ -299,7 +300,7 @@ export default async function AdminHome() {
                     <span className="flex-1 text-[13px] font-medium text-white/80 truncate">
                       {pickLocale(m.title, "en")}
                     </span>
-                    <time className="shrink-0 text-[12px] text-white/30 tabular-nums">
+                    <time className="shrink-0 text-[12px] text-white/50 tabular-nums">
                       {m.date}
                     </time>
                   </Link>
@@ -313,11 +314,11 @@ export default async function AdminHome() {
         <section className="admin-feed-section rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.06] overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
             <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-              <EventsIcon className="h-4 w-4 text-brand-goldDark" />
+              <EventsIcon className="h-4 w-4 text-brand-red" />
               Upcoming
             </h3>
             {upcomingEvents.length > 0 && (
-              <Link href="/admin/events" className="text-[13px] font-medium text-accent hover:underline">
+              <Link href="/admin/events" className="text-[13px] font-medium text-brand-red hover:underline">
                 View all
               </Link>
             )}
@@ -327,7 +328,7 @@ export default async function AdminHome() {
               <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04]">
                 <EventsIcon className="h-5 w-5 text-white/15" />
               </div>
-              <p className="text-[13px] text-white/30">No upcoming events</p>
+              <p className="text-[13px] text-white/50">No upcoming events</p>
             </div>
           ) : (
             <ul className="divide-y divide-white/[0.04]">
@@ -337,14 +338,14 @@ export default async function AdminHome() {
                     href={`/admin/events/${e.id}`}
                     className="flex items-center gap-3 px-5 py-3 hover:bg-white/[0.03] transition-colors"
                   >
-                    <time className="shrink-0 text-[12px] font-semibold text-brand-goldDark tabular-nums">
+                    <time className="shrink-0 text-[12px] font-semibold text-brand-red tabular-nums">
                       {fmtEventDate(e.event_date)}
                     </time>
                     <span className="flex-1 text-[13px] font-medium text-white/80 truncate">
                       {pickLocale(e.title, "en")}
                     </span>
                     {e.location && (
-                      <span className="shrink-0 text-[12px] text-white/30 flex items-center gap-1">
+                      <span className="shrink-0 text-[12px] text-white/50 flex items-center gap-1">
                         <PinIcon className="h-3 w-3" />
                         {e.location}
                       </span>

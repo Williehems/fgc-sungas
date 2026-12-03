@@ -118,7 +118,7 @@ export function AdminMediaList({
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
                     ? "bg-brand-blue text-white shadow-sm"
-                    : "bg-white/[0.05] text-white/70 hover:bg-ink/[0.08] hover:text-white"
+                    : "bg-white/[0.05] text-white/70 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {f.label} ({count})
@@ -131,7 +131,7 @@ export function AdminMediaList({
             onClick={() => setSortOrder((o) => (o === "desc" ? "asc" : "desc"))}
             title={sortOrder === "desc" ? "Sort: Newest first" : "Sort: Oldest first"}
             aria-label={sortOrder === "desc" ? "Sort: Newest first" : "Sort: Oldest first"}
-            className="ml-auto sm:ml-1 rounded-lg px-2 py-1 text-xs font-medium bg-white/[0.05] text-white/65 hover:bg-ink/[0.08] transition-colors"
+            className="ml-auto sm:ml-1 rounded-lg px-2 py-1 text-xs font-medium bg-white/[0.05] text-white/65 hover:bg-white/10 transition-colors"
           >
             {sortOrder === "desc" ? "↓ Newest" : "↑ Oldest"}
           </button>
@@ -150,7 +150,7 @@ export function AdminMediaList({
               setQuery("");
               setSelectedCategory("all");
             }}
-            className="text-brand-blue hover:underline font-medium"
+            className="inline-flex min-h-[24px] items-center text-brand-red hover:underline font-medium"
           >
             Clear filters
           </button>
@@ -167,7 +167,7 @@ export function AdminMediaList({
               setQuery("");
               setSelectedCategory("all");
             }}
-            className="mt-2 text-xs font-medium text-brand-blue hover:underline"
+            className="mt-2 text-xs font-medium text-brand-red hover:underline"
           >
             Reset search &amp; filters
           </button>
@@ -201,7 +201,7 @@ export function AdminMediaList({
                         imgClassName="h-full w-full object-cover"
                       />
                     ) : direct ? (
-                      <span className="text-xs text-white/70 bg-ink/5 px-2 py-0.5 rounded">
+                      <span className="text-xs text-white/70 bg-white/[0.05] px-2 py-0.5 rounded">
                         audio available
                       </span>
                     ) : null}
@@ -217,7 +217,7 @@ export function AdminMediaList({
                     </span>
                     <Link
                       href={`/admin/media/${item.id}/edit`}
-                      className="text-accent hover:underline text-xs font-medium"
+                      className="inline-flex min-h-[24px] min-w-[24px] items-center justify-center text-brand-red hover:underline text-xs font-medium"
                     >
                       edit
                     </Link>
@@ -233,10 +233,10 @@ export function AdminMediaList({
                     </span>
                   </div>
                 </div>
-                <h2 className="mt-2 text-base font-medium text-ink">
+                <h2 className="mt-2 text-base font-medium text-white">
                   <Link
                     href={`/admin/media/${item.id}`}
-                    className="hover:text-accent transition-colors"
+                    className="inline-block min-h-[24px] hover:text-brand-red transition-colors"
                   >
                     {pickLocale(item.title, "en")}
                   </Link>
