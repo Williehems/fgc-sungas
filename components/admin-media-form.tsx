@@ -122,11 +122,11 @@ export function AdminMediaForm({
       className="space-y-6"
     >
       {apiError && (
-        <p className="rounded-md bg-brand-red/10 px-3 py-2 text-sm text-brand-red">
+        <p className="rounded-md bg-brand-red/10 px-3 py-2 text-sm text-accent">
           {apiError}
         </p>
       )}
-      {error && <p className="text-sm text-brand-red">{error}</p>}
+      {error && <p className="text-sm text-accent">{error}</p>}
 
       <div className="space-y-1">
         <label
@@ -141,7 +141,7 @@ export function AdminMediaForm({
           onChange={(e) =>
             onChange({ ...form, category: e.target.value as MediaCategory })
           }
-          className="block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 focus:ring-brand-red/60"
+          className="block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
         >
           {CATEGORY_OPTIONS.map((c) => (
             <option key={c} value={c}>
@@ -160,7 +160,7 @@ export function AdminMediaForm({
             <div key={locale} className="flex-1">
               <label
                 htmlFor={`title-${locale}`}
-                className="block text-xs text-ink/50"
+                className="block text-xs text-white/70"
               >
                 {locale.toUpperCase()}
               </label>
@@ -168,7 +168,7 @@ export function AdminMediaForm({
                 id={`title-${locale}`}
                 value={form.title[locale] ?? ""}
                 onChange={(e) => setField("title", locale, e.target.value)}
-                className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+                className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
               />
               {locale !== "en" && (
                 <AiTranslateButton
@@ -192,12 +192,12 @@ export function AdminMediaForm({
           value={form.mediaUrl ?? ""}
           onChange={(e) => onChange({ ...form, mediaUrl: e.target.value })}
           placeholder="https://www.dropbox.com/s/..."
-          className="block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+          className="block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
         />
         <div className="flex flex-wrap items-center gap-3">
           <label
             className={cn(
-              "cursor-pointer rounded-md bg-ink/[0.04] px-3 py-1.5 text-xs font-medium text-ink ring-1 ring-ink/15",
+              "cursor-pointer rounded-md bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white ring-1 ring-white/[0.08]",
               "hover:bg-ink/[0.08] focus-within:ring-2 focus-within:ring-brand-magenta/50",
               uploading && "pointer-events-none opacity-60",
             )}
@@ -212,10 +212,10 @@ export function AdminMediaForm({
             {uploading ? "Uploading..." : "Upload audio or PDF"}
           </label>
           {uploadError && (
-            <span className="text-xs text-brand-red">{uploadError}</span>
+            <span className="text-xs text-accent">{uploadError}</span>
           )}
         </div>
-        <p className="text-xs text-ink/50">
+        <p className="text-xs text-white/70">
           Paste a Dropbox share link, or upload an audio file or PDF. Uploaded
           files are stored securely and the link is filled in for you.
         </p>
@@ -232,14 +232,14 @@ export function AdminMediaForm({
                 <button
                   type="button"
                   onClick={() => setPreview((v) => !v)}
-                  className="text-xs font-medium text-ink/70 hover:text-accent"
+                  className="text-xs font-medium text-white/70 hover:text-accent"
                 >
                   {preview ? "Hide preview" : "Preview"}
                 </button>
                 <button
                   type="button"
                   onClick={clearDescription}
-                  className="text-xs text-ink/70 hover:text-brand-red underline"
+                  className="text-xs text-white/70 hover:text-accent underline"
                 >
                   remove
                 </button>
@@ -248,7 +248,7 @@ export function AdminMediaForm({
               <button
                 type="button"
                 onClick={enableDescription}
-                className="text-xs text-ink/70 hover:text-accent underline"
+                className="text-xs text-white/70 hover:text-accent underline"
               >
                 + add
               </button>
@@ -263,7 +263,7 @@ export function AdminMediaForm({
                 <div key={locale} className="flex-1">
                   <label
                     htmlFor={`description-${locale}`}
-                    className="block text-xs text-ink/50"
+                    className="block text-xs text-white/70"
                   >
                     {locale.toUpperCase()}
                   </label>
@@ -272,7 +272,7 @@ export function AdminMediaForm({
                     value={form.description?.[locale] ?? ""}
                     onChange={(e) => setDescriptionField(locale, e.target.value)}
                     rows={3}
-                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-blue/60"
+                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-blue/60"
                   />
                   {locale !== "en" && (
                     <AiTranslateButton
@@ -289,7 +289,7 @@ export function AdminMediaForm({
             </div>
             {preview ? (
               <div
-                className="rounded-md bg-cloud p-3 prose prose-sm max-w-none ring-1 ring-ink/10"
+                className="rounded-md bg-cloud p-3 prose prose-sm max-w-none ring-1 ring-white/[0.06]"
                 aria-label="Markdown preview of English description"
               >
                 <Markdown>{form.description?.en ?? ""}</Markdown>
@@ -309,7 +309,7 @@ export function AdminMediaForm({
             type="date"
             value={form.date}
             onChange={(e) => onChange({ ...form, date: e.target.value })}
-            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 focus:ring-brand-red/60"
+            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
           />
         </div>
         <div className="flex items-end">

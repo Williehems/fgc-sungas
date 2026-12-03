@@ -53,7 +53,7 @@ export default function AdminEventNew() {
         <h1 className="text-2xl font-display text-ink">New event</h1>
         <Link
           href="/admin/events"
-          className="text-sm text-ink/70 hover:text-accent"
+          className="text-sm text-white/70 hover:text-accent"
         >
           ← Events
         </Link>

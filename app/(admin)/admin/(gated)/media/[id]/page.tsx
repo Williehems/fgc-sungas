@@ -40,7 +40,7 @@ export default async function AdminMediaView({
       <header className="mb-6 flex items-center justify-between">
         <Link
           href="/admin/media"
-          className="text-sm text-ink/70 hover:text-accent"
+          className="text-sm text-white/70 hover:text-accent"
         >
           ← Media
         </Link>
@@ -68,7 +68,7 @@ export default async function AdminMediaView({
         >
           {media.category}
         </span>
-        <time dateTime={media.date} className="font-accent italic text-ink/70">
+        <time dateTime={media.date} className="font-accent italic text-white/70">
           {media.date}
         </time>
       </div>
@@ -81,7 +81,7 @@ export default async function AdminMediaView({
         <MediaFrame
           src={direct}
           alt={pickLocale(media.title, "en")}
-          className="mt-4 max-w-full overflow-hidden rounded-md ring-1 ring-ink/10"
+          className="mt-4 max-w-full overflow-hidden rounded-md ring-1 ring-white/[0.06]"
           imgClassName="max-w-full"
           fallback="placeholder"
           placeholderLabel="Picture file is missing"

@@ -19,7 +19,7 @@ export default async function AdminHymnsPage() {
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
       <header className="mb-6">
         <h1 className="text-2xl font-display text-ink">Hymns</h1>
-        <p className="mt-1 text-sm text-ink/70">
+        <p className="mt-1 text-sm text-white/70">
           These appear on the public Hymns page in every language.
         </p>
       </header>

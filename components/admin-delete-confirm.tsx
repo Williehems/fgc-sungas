@@ -95,7 +95,7 @@ export function AdminDeleteConfirm({
             e.preventDefault();
             setOpen(true);
           }}
-          className="text-xs font-medium text-brand-red hover:text-brand-red/85 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="text-xs font-medium text-accent hover:text-accent/85 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {verb.toLowerCase()}
         </button>
@@ -120,14 +120,14 @@ export function AdminDeleteConfirm({
             onKeyDown={onKeyDown}
             // Match the admin list-page visual language (white card, same
             // ring/shadow tokens); nothing invented.
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg shadow-ink/5 ring-1 ring-ink/10 focus:outline-none"
+            className="w-full max-w-md rounded-xl bg-white/[0.03] p-6 shadow-lg shadow-black/20 ring-1 ring-white/[0.06] focus:outline-none"
           >
             <h2 id={titleId} className="text-lg font-semibold text-ink">
               {verb.toLowerCase().startsWith("delete")
                 ? `Delete this ${label} forever?`
                 : `Move this ${label} to trash?`}
             </h2>
-            <p id={descId} className="mt-2 text-sm text-ink/70">
+            <p id={descId} className="mt-2 text-sm text-white/70">
               {verb.toLowerCase().startsWith("delete")
                 ? "This cannot be undone."
                 : "Hidden from live views. You can restore it from the Trash view."}
@@ -139,7 +139,7 @@ export function AdminDeleteConfirm({
                 ref={cancelRef}
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-md px-4 py-2 text-sm font-medium text-ink/70 hover:bg-ink/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="rounded-md px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Cancel
               </button>
@@ -149,7 +149,7 @@ export function AdminDeleteConfirm({
                 <input type="hidden" name="csrf" value={csrfToken ?? ""} />
                 <button
                   type="submit"
-                  className="rounded-md bg-brand-red px-4 py-2 text-sm font-medium text-cloud hover:bg-brand-red/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-cloud hover:bg-brand-red/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   {verb}
                 </button>

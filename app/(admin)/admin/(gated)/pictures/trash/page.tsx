@@ -24,7 +24,7 @@ export default async function AdminPicturesTrashPage() {
         <h1 className="text-2xl font-display text-ink">Pictures — Trash</h1>
         <Link
           href="/admin/pictures"
-          className="text-sm text-ink/70 hover:text-accent"
+          className="text-sm text-white/70 hover:text-accent"
         >
           ← Back to Pictures Gallery
         </Link>
@@ -37,7 +37,7 @@ export default async function AdminPicturesTrashPage() {
           {trashed.map((pic) => (
             <div
               key={pic.id}
-              className="flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-ink/10 p-3 shadow-sm"
+              className="flex flex-col overflow-hidden rounded-xl bg-white/[0.03] ring-1 ring-white/[0.06] p-3 shadow-sm"
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-ink/5 mb-3">
                 <MediaFrame
@@ -52,15 +52,15 @@ export default async function AdminPicturesTrashPage() {
 
               <div className="flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xs font-semibold text-ink truncate">
+                  <h3 className="text-xs font-semibold text-white truncate">
                     {pic.title || pic.filename}
                   </h3>
-                  <span className="text-[11px] text-ink/70 capitalize">
+                  <span className="text-[11px] text-white/70 capitalize">
                     {pic.category}
                   </span>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-ink/5 flex items-center justify-between text-xs">
+                <div className="mt-3 pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs">
                   <form
                     method="post"
                     action={`/admin/api/pictures/${pic.id}/restore`}

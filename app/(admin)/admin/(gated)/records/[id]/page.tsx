@@ -35,7 +35,7 @@ export default async function AdminRecordView({
       <header className="mb-6 flex items-center justify-between">
         <Link
           href="/admin/records"
-          className="text-sm text-ink/70 hover:text-accent"
+          className="text-sm text-white/70 hover:text-accent"
         >
           ← Records
         </Link>
@@ -60,7 +60,7 @@ export default async function AdminRecordView({
       {record.image_url && (
         <MediaFrame
           src={record.image_url}
-          className="mb-6 overflow-hidden rounded-xl ring-1 ring-ink/10"
+          className="mb-6 overflow-hidden rounded-xl ring-1 ring-white/[0.06]"
           imgClassName="h-auto w-full object-cover"
           fallback="placeholder"
           placeholderLabel="This picture is missing from storage. Upload it again to show it here."
@@ -73,7 +73,7 @@ export default async function AdminRecordView({
         >
           {record.type}
         </span>
-        <time dateTime={record.date} className="font-accent italic text-ink/70">
+        <time dateTime={record.date} className="font-accent italic text-white/70">
           {record.date}
         </time>
       </div>
@@ -83,7 +83,7 @@ export default async function AdminRecordView({
       </h1>
 
       {record.video_url && (
-        <div className="mt-4 overflow-hidden rounded-xl bg-ink ring-1 ring-ink/10">
+        <div className="mt-4 overflow-hidden rounded-xl bg-ink ring-1 ring-white/[0.06]">
           <video
             src={record.video_url}
             controls

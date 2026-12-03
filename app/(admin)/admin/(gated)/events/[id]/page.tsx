@@ -41,7 +41,7 @@ export default async function AdminEventView({
       <header className="mb-6 flex items-center justify-between">
         <Link
           href="/admin/events"
-          className="text-sm text-ink/70 hover:text-accent"
+          className="text-sm text-white/70 hover:text-accent"
         >
           ← Events
         </Link>
@@ -66,7 +66,7 @@ export default async function AdminEventView({
       {event.image_url && (
         <MediaFrame
           src={event.image_url}
-          className="mb-6 overflow-hidden rounded-xl ring-1 ring-ink/10"
+          className="mb-6 overflow-hidden rounded-xl ring-1 ring-white/[0.06]"
           imgClassName="h-auto w-full object-cover"
           fallback="placeholder"
           placeholderLabel="This picture is missing from storage. Upload it again to show it here."
@@ -74,11 +74,11 @@ export default async function AdminEventView({
       )}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <time dateTime={event.event_date} className="font-accent italic text-ink/70">
+        <time dateTime={event.event_date} className="font-accent italic text-white/70">
           {fmtDate(event.event_date)}
         </time>
         {event.location && (
-          <span className="inline-flex items-center gap-1 text-ink/70">
+          <span className="inline-flex items-center gap-1 text-white/70">
             <svg
               viewBox="0 0 24 24"
               fill="none"

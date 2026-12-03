@@ -29,7 +29,7 @@ export default async function AdminMediaTrashPage() {
         <h1 className="text-2xl font-display text-ink">Media — Trash</h1>
         <Link
           href="/admin/media"
-          className="text-sm text-ink/70 hover:text-accent"
+          className="text-sm text-white/70 hover:text-accent"
         >
           ← Back to Media
         </Link>
@@ -44,7 +44,7 @@ export default async function AdminMediaTrashPage() {
             return (
               <li
                 key={item.id}
-                className="rounded-xl bg-white p-4 ring-1 ring-ink/10"
+                className="rounded-xl bg-white/[0.03] p-4 ring-1 ring-white/[0.06]"
               >
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span
@@ -54,7 +54,7 @@ export default async function AdminMediaTrashPage() {
                   </span>
                   <time
                     dateTime={item.date}
-                    className="font-accent italic text-ink/70"
+                    className="font-accent italic text-white/70"
                   >
                     {item.date}
                   </time>
@@ -62,7 +62,7 @@ export default async function AdminMediaTrashPage() {
                     {direct && IMAGE_EXT.test(direct) ? (
                       <MediaFrame
                         src={direct}
-                        className="h-10 w-10 overflow-hidden rounded ring-1 ring-ink/10"
+                        className="h-10 w-10 overflow-hidden rounded ring-1 ring-white/[0.06]"
                         imgClassName="h-full w-full object-cover"
                       />
                     ) : direct ? (

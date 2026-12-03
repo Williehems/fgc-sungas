@@ -77,7 +77,7 @@ export function AdminMediaList({
   return (
     <div className="space-y-4">
       {/* Search and Filters Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-white p-3.5 rounded-xl ring-1 ring-ink/10 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-white/[0.03] p-3.5 rounded-xl ring-1 ring-white/[0.06] shadow-sm">
         {/* Search Input */}
         <div className="relative flex-1">
           <input
@@ -86,10 +86,10 @@ export function AdminMediaList({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search media by title or date…"
             aria-label="Search media"
-            className="w-full rounded-lg bg-ink/[0.03] pl-9 pr-3 py-1.5 text-sm text-ink placeholder:text-ink/40 ring-1 ring-ink/15 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/50 transition-colors"
+            className="w-full rounded-lg bg-white/[0.04] pl-9 pr-3 py-1.5 text-sm text-white placeholder:text-white/70 ring-1 ring-white/[0.08] focus:bg-white/[0.03] focus:outline-none focus:ring-2 focus:ring-brand-blue/50 transition-colors"
           />
           <svg
-            className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink/40"
+            className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-white/70"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -118,7 +118,7 @@ export function AdminMediaList({
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
                     ? "bg-brand-blue text-white shadow-sm"
-                    : "bg-ink/[0.04] text-ink/70 hover:bg-ink/[0.08] hover:text-ink"
+                    : "bg-white/[0.05] text-white/70 hover:bg-ink/[0.08] hover:text-white"
                 }`}
               >
                 {f.label} ({count})
@@ -131,7 +131,7 @@ export function AdminMediaList({
             onClick={() => setSortOrder((o) => (o === "desc" ? "asc" : "desc"))}
             title={sortOrder === "desc" ? "Sort: Newest first" : "Sort: Oldest first"}
             aria-label={sortOrder === "desc" ? "Sort: Newest first" : "Sort: Oldest first"}
-            className="ml-auto sm:ml-1 rounded-lg px-2 py-1 text-xs font-medium bg-ink/[0.04] text-ink/65 hover:bg-ink/[0.08] transition-colors"
+            className="ml-auto sm:ml-1 rounded-lg px-2 py-1 text-xs font-medium bg-white/[0.05] text-white/65 hover:bg-ink/[0.08] transition-colors"
           >
             {sortOrder === "desc" ? "↓ Newest" : "↑ Oldest"}
           </button>
@@ -139,7 +139,7 @@ export function AdminMediaList({
       </div>
 
       {/* Results Count feedback */}
-      <div className="flex items-center justify-between text-xs text-ink/70 px-1">
+      <div className="flex items-center justify-between text-xs text-white/70 px-1">
         <span>
           Showing {filteredMedia.length} of {initialMedia.length} media items
         </span>
@@ -159,8 +159,8 @@ export function AdminMediaList({
 
       {/* Media List */}
       {filteredMedia.length === 0 ? (
-        <div className="rounded-xl bg-white p-8 text-center ring-1 ring-ink/10">
-          <p className="text-sm text-ink/70">No media match your search criteria.</p>
+        <div className="rounded-xl bg-white/[0.03] p-8 text-center ring-1 ring-white/[0.06]">
+          <p className="text-sm text-white/70">No media match your search criteria.</p>
           <button
             type="button"
             onClick={() => {
@@ -179,7 +179,7 @@ export function AdminMediaList({
             return (
               <li
                 key={item.id}
-                className="rounded-xl bg-white p-4 ring-1 ring-ink/10 shadow-sm transition-shadow hover:shadow-md"
+                className="rounded-xl bg-white/[0.03] p-4 ring-1 ring-white/[0.06] shadow-sm transition-shadow hover:shadow-md"
               >
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span
@@ -189,7 +189,7 @@ export function AdminMediaList({
                   </span>
                   <time
                     dateTime={item.date}
-                    className="font-accent italic text-ink/70 text-xs"
+                    className="font-accent italic text-white/70 text-xs"
                   >
                     {item.date}
                   </time>
@@ -197,22 +197,22 @@ export function AdminMediaList({
                     {direct && IMAGE_EXT.test(direct) ? (
                       <MediaFrame
                         src={direct}
-                        className="h-8 w-8 overflow-hidden rounded ring-1 ring-ink/10"
+                        className="h-8 w-8 overflow-hidden rounded ring-1 ring-white/[0.06]"
                         imgClassName="h-full w-full object-cover"
                       />
                     ) : direct ? (
-                      <span className="text-xs text-ink/50 bg-ink/5 px-2 py-0.5 rounded">
+                      <span className="text-xs text-white/70 bg-ink/5 px-2 py-0.5 rounded">
                         audio available
                       </span>
                     ) : null}
 
                     <Link
                       href={`/admin/media/${item.id}`}
-                      className="text-ink/70 hover:text-ink text-xs font-medium"
+                      className="text-white/70 hover:text-white text-xs font-medium"
                     >
                       view
                     </Link>
-                    <span className="text-ink/20" aria-hidden>
+                    <span className="text-white/70" aria-hidden>
                       ·
                     </span>
                     <Link
@@ -221,7 +221,7 @@ export function AdminMediaList({
                     >
                       edit
                     </Link>
-                    <span className="text-ink/20" aria-hidden>
+                    <span className="text-white/70" aria-hidden>
                       ·
                     </span>
                     <span className="inline-flex items-center">

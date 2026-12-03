@@ -53,7 +53,7 @@ export default function AdminMediaNew() {
         <h1 className="text-2xl font-display text-ink">New media</h1>
         <Link
           href="/admin/media"
-          className="text-sm text-ink/70 hover:text-accent"
+          className="text-sm text-white/70 hover:text-accent"
         >
           ← Media
         </Link>

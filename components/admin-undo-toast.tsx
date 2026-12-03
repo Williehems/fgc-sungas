@@ -72,14 +72,14 @@ export function AdminUndoToast({
           type="button"
           disabled={undoing}
           onClick={undo}
-          className="rounded-md bg-brand-red px-3 py-1 text-xs font-medium text-cloud hover:bg-brand-red/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+          className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-cloud hover:bg-brand-red/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
         >
           {undoing ? "Restoring…" : "Undo"}
         </button>
         <button
           type="button"
           onClick={() => setDone(true)}
-          className="rounded px-1.5 py-0.5 text-xs text-ink/50 hover:bg-ink/10 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="rounded px-1.5 py-0.5 text-xs text-white/70 hover:bg-ink/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           aria-label="Dismiss toast"
         >
           ✕

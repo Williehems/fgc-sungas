@@ -108,7 +108,8 @@ export default async function AdminHome() {
       count: records.length,
       trashedCount: trashedRecords.length,
       accentColor: "border-l-brand-red",
-      badgeColor: "bg-brand-red/10 text-brand-red",
+      gradientClass: "admin-card-accent-red",
+      badgeColor: "bg-brand-red/15 text-accent",
     },
     {
       name: "Media",
@@ -117,6 +118,7 @@ export default async function AdminHome() {
       count: media.length,
       trashedCount: trashedMedia.length,
       accentColor: "border-l-brand-blue",
+      gradientClass: "admin-card-accent-blue",
       badgeColor: "bg-brand-blue/10 text-brand-blue",
     },
     {
@@ -126,7 +128,8 @@ export default async function AdminHome() {
       count: events.length,
       trashedCount: trashedEvents.length,
       accentColor: "border-l-brand-goldDark",
-      badgeColor: "bg-brand-goldDark/10 text-brand-goldDark",
+      gradientClass: "admin-card-accent-gold",
+      badgeColor: "bg-brand-goldDark/15 text-brand-goldDark",
     },
     {
       name: "Pictures",
@@ -135,7 +138,8 @@ export default async function AdminHome() {
       count: pictures.length,
       trashedCount: trashedPictures.length,
       accentColor: "border-l-brand-magenta",
-      badgeColor: "bg-brand-magenta/10 text-brand-magenta",
+      gradientClass: "admin-card-accent-magenta",
+      badgeColor: "bg-brand-magenta/10 text-brand-magentaDark",
     },
   ];
 
@@ -150,139 +154,110 @@ export default async function AdminHome() {
     .slice(0, 4);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      {/* Welcome Banner */}
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-display text-ink font-semibold">
-            Dashboard
-          </h1>
-          <p className="text-sm text-ink/65 mt-1">
-            Foursquare Gospel Church, 8th Kadiri, Bariga — Content Management
-          </p>
-        </div>
-
-        {/* Quick Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/admin/records/new"
-            className="inline-flex items-center rounded-lg bg-brand-red px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-red/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
-          >
-            + Record
-          </Link>
-          <Link
-            href="/admin/media/new"
-            className="inline-flex items-center rounded-lg bg-brand-blue px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-blue/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
-          >
-            + Media
-          </Link>
-          <Link
-            href="/admin/events/new"
-            className="inline-flex items-center rounded-lg bg-brand-goldDark px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-goldDark/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-goldDark"
-          >
-            + Event
-          </Link>
-          <Link
-            href="/admin/pictures"
-            className="inline-flex items-center rounded-lg bg-brand-magenta px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-magenta/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-magenta"
-          >
-            + Picture
-          </Link>
-        </div>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* Hero */}
+      <div className="mb-10">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/30 mb-2">
+          Foursquare Gospel Church
+        </p>
+        <h1 className="text-[28px] font-bold tracking-tight text-white">
+          8th Kadiri, Bariga
+        </h1>
+        <p className="mt-1.5 text-[15px] text-white/45 leading-relaxed max-w-xl">
+          Manage records, media, events and the picture gallery for your church community.
+        </p>
       </div>
 
-      {/* Section Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        {sections.map((s) => (
-          <div
-            key={s.name}
-            className={`rounded-xl bg-white p-5 ring-1 ring-ink/10 shadow-sm border-l-4 ${s.accentColor} flex flex-col justify-between`}
+      {/* Quick actions */}
+      <div className="mb-10 flex flex-wrap items-center gap-2">
+        {[
+          { label: "New Record", href: "/admin/records/new", bg: "bg-accent hover:bg-accent/90", ring: "ring-accent/30" },
+          { label: "New Media", href: "/admin/media/new", bg: "bg-brand-blue hover:bg-brand-blue/90", ring: "ring-brand-blue/30" },
+          { label: "New Event", href: "/admin/events/new", bg: "bg-brand-goldDark hover:bg-brand-goldDark/90", ring: "ring-brand-goldDark/30" },
+          { label: "Upload Picture", href: "/admin/pictures", bg: "bg-brand-magentaDark hover:bg-brand-magentaDark/90", ring: "ring-brand-magentaDark/30" },
+        ].map((b) => (
+          <Link
+            key={b.label}
+            href={b.href}
+            className={`inline-flex items-center gap-1.5 rounded-xl ${b.bg} px-4 py-2.5 text-[13px] font-semibold text-white shadow-lg ${b.ring} ring-1 transition-all duration-150 hover:shadow-xl active:scale-[0.98] admin-btn-press`}
           >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-lg font-semibold text-ink">{s.name}</h2>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${s.badgeColor}`}
-                >
-                  {s.count} item{s.count === 1 ? "" : "s"}
-                </span>
-              </div>
-              <p className="text-xs text-ink/70 mb-4">{s.description}</p>
-            </div>
-
-            <div className="pt-3 border-t border-ink/5 flex items-center justify-between text-xs">
-              {s.trashedCount > 0 ? (
-                <Link
-                  href={`${s.href}/trash`}
-                  className="inline-flex items-center gap-1 text-brand-red hover:underline font-medium"
-                >
-                  <TrashIcon className="h-3.5 w-3.5" /> {s.trashedCount} in trash
-                </Link>
-              ) : (
-                <span className="text-ink/40">Trash empty</span>
-              )}
-
-              <div className="flex items-center gap-2">
-                <Link
-                  href={`${s.href}/new`}
-                  className="font-medium text-ink/70 hover:text-ink hover:underline"
-                >
-                  + Add
-                </Link>
-                <span className="text-ink/20">·</span>
-                <Link
-                  href={s.href}
-                  className="font-semibold text-accent hover:underline"
-                >
-                  View all →
-                </Link>
-              </div>
-            </div>
-          </div>
+            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            {b.label}
+          </Link>
         ))}
       </div>
 
-      {/* Activity Feeds Grid */}
+      {/* Stat cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+        {sections.map((s) => (
+          <Link
+            key={s.name}
+            href={s.href}
+            className={`admin-stagger-card admin-card-lift group relative overflow-hidden rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.06]`}
+          >
+            <div className={`absolute top-0 left-0 h-1 w-full ${s.gradientClass}`} />
+            <div className="p-5">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-[13px] font-medium text-white/45">{s.name}</p>
+                  <p className="mt-1 text-3xl font-bold tracking-tight text-white tabular-nums">
+                    {s.count}
+                  </p>
+                </div>
+                <span className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${s.badgeColor}`}>
+                  {s.count === 1 ? "1 item" : `${s.count} items`}
+                </span>
+              </div>
+              {s.trashedCount > 0 && (
+                <div className="mt-3 flex items-center gap-1.5 text-[12px] text-white/30">
+                  <TrashIcon className="h-3 w-3" />
+                  {s.trashedCount} in trash
+                </div>
+              )}
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {/* Activity Feeds */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Records */}
-        <section className="rounded-xl bg-white p-5 ring-1 ring-ink/10 shadow-sm flex flex-col">
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-ink/5">
-            <h3 className="font-semibold text-sm text-ink flex items-center gap-2">
-              <RecordsIcon className="h-4 w-4 text-brand-red" />
-              <span>Recent Records</span>
+        <section className="admin-feed-section rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.06] overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
+            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+              <RecordsIcon className="h-4 w-4 text-accent" />
+              Recent Records
             </h3>
-            <Link
-              href="/admin/records"
-              className="text-xs text-accent hover:underline"
-            >
-              All records
-            </Link>
+            {recentRecords.length > 0 && (
+              <Link href="/admin/records" className="text-[13px] font-medium text-accent hover:underline">
+                View all
+              </Link>
+            )}
           </div>
-
           {recentRecords.length === 0 ? (
-            <p className="text-xs text-ink/50 py-4 text-center">No records created yet.</p>
+            <div className="px-5 py-14 text-center">
+              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04]">
+                <RecordsIcon className="h-5 w-5 text-white/15" />
+              </div>
+              <p className="text-[13px] text-white/30">No records yet</p>
+            </div>
           ) : (
-            <ul className="space-y-2.5 flex-1">
+            <ul className="divide-y divide-white/[0.04]">
               {recentRecords.map((r) => (
-                <li
-                  key={r.id}
-                  className="rounded-lg bg-ink/[0.02] p-2.5 ring-1 ring-ink/5 hover:bg-ink/[0.04] transition-colors"
-                >
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-medium ring-1 ${badge[r.type]}`}
-                    >
-                      {r.type}
-                    </span>
-                    <time className="text-[11px] font-accent italic text-ink/50">
-                      {r.date}
-                    </time>
-                  </div>
+                <li key={r.id}>
                   <Link
                     href={`/admin/records/${r.id}`}
-                    className="text-xs font-medium text-ink hover:text-accent line-clamp-1"
+                    className="flex items-center gap-3 px-5 py-3 hover:bg-white/[0.03] transition-colors"
                   >
-                    {pickLocale(r.title, "en")}
+                    <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ring-1 ${badge[r.type]}`}>
+                      {r.type}
+                    </span>
+                    <span className="flex-1 text-[13px] font-medium text-white/80 truncate">
+                      {pickLocale(r.title, "en")}
+                    </span>
+                    <time className="shrink-0 text-[12px] text-white/30 tabular-nums">
+                      {r.date}
+                    </time>
                   </Link>
                 </li>
               ))}
@@ -291,44 +266,42 @@ export default async function AdminHome() {
         </section>
 
         {/* Recent Media */}
-        <section className="rounded-xl bg-white p-5 ring-1 ring-ink/10 shadow-sm flex flex-col">
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-ink/5">
-            <h3 className="font-semibold text-sm text-ink flex items-center gap-2">
+        <section className="admin-feed-section rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.06] overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
+            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
               <MediaIcon className="h-4 w-4 text-brand-blue" />
-              <span>Recent Media</span>
+              Recent Media
             </h3>
-            <Link
-              href="/admin/media"
-              className="text-xs text-accent hover:underline"
-            >
-              All media
-            </Link>
+            {recentMedia.length > 0 && (
+              <Link href="/admin/media" className="text-[13px] font-medium text-accent hover:underline">
+                View all
+              </Link>
+            )}
           </div>
-
           {recentMedia.length === 0 ? (
-            <p className="text-xs text-ink/50 py-4 text-center">No media recorded yet.</p>
+            <div className="px-5 py-14 text-center">
+              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04]">
+                <MediaIcon className="h-5 w-5 text-white/15" />
+              </div>
+              <p className="text-[13px] text-white/30">No media yet</p>
+            </div>
           ) : (
-            <ul className="space-y-2.5 flex-1">
+            <ul className="divide-y divide-white/[0.04]">
               {recentMedia.map((m) => (
-                <li
-                  key={m.id}
-                  className="rounded-lg bg-ink/[0.02] p-2.5 ring-1 ring-ink/5 hover:bg-ink/[0.04] transition-colors"
-                >
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-medium ring-1 ${mediaBadge[m.category]}`}
-                    >
-                      {m.category === "welcome_message" ? "Welcome" : "Recording"}
-                    </span>
-                    <time className="text-[11px] font-accent italic text-ink/50">
-                      {m.date}
-                    </time>
-                  </div>
+                <li key={m.id}>
                   <Link
                     href={`/admin/media/${m.id}`}
-                    className="text-xs font-medium text-ink hover:text-accent line-clamp-1"
+                    className="flex items-center gap-3 px-5 py-3 hover:bg-white/[0.03] transition-colors"
                   >
-                    {pickLocale(m.title, "en")}
+                    <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ring-1 ${mediaBadge[m.category]}`}>
+                      {m.category === "welcome_message" ? "Welcome" : "Recording"}
+                    </span>
+                    <span className="flex-1 text-[13px] font-medium text-white/80 truncate">
+                      {pickLocale(m.title, "en")}
+                    </span>
+                    <time className="shrink-0 text-[12px] text-white/30 tabular-nums">
+                      {m.date}
+                    </time>
                   </Link>
                 </li>
               ))}
@@ -337,44 +310,45 @@ export default async function AdminHome() {
         </section>
 
         {/* Upcoming Events */}
-        <section className="rounded-xl bg-white p-5 ring-1 ring-ink/10 shadow-sm flex flex-col">
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-ink/5">
-            <h3 className="font-semibold text-sm text-ink flex items-center gap-2">
+        <section className="admin-feed-section rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.06] overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
+            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
               <EventsIcon className="h-4 w-4 text-brand-goldDark" />
-              <span>Upcoming Events</span>
+              Upcoming
             </h3>
-            <Link
-              href="/admin/events"
-              className="text-xs text-accent hover:underline"
-            >
-              All events
-            </Link>
+            {upcomingEvents.length > 0 && (
+              <Link href="/admin/events" className="text-[13px] font-medium text-accent hover:underline">
+                View all
+              </Link>
+            )}
           </div>
-
           {upcomingEvents.length === 0 ? (
-            <p className="text-xs text-ink/50 py-4 text-center">No upcoming events scheduled.</p>
+            <div className="px-5 py-14 text-center">
+              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04]">
+                <EventsIcon className="h-5 w-5 text-white/15" />
+              </div>
+              <p className="text-[13px] text-white/30">No upcoming events</p>
+            </div>
           ) : (
-            <ul className="space-y-2.5 flex-1">
+            <ul className="divide-y divide-white/[0.04]">
               {upcomingEvents.map((e) => (
-                <li
-                  key={e.id}
-                  className="rounded-lg bg-ink/[0.02] p-2.5 ring-1 ring-ink/5 hover:bg-ink/[0.04] transition-colors"
-                >
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <time className="text-[11px] font-accent italic text-brand-goldDark font-medium">
-                      {fmtEventDate(e.event_date)}
-                    </time>
-                    {e.location && (
-                      <span className="text-[10px] text-ink/50 truncate max-w-[120px]">
-                        <PinIcon className="inline h-3 w-3 -mt-0.5" /> {e.location}
-                      </span>
-                    )}
-                  </div>
+                <li key={e.id}>
                   <Link
                     href={`/admin/events/${e.id}`}
-                    className="text-xs font-medium text-ink hover:text-accent line-clamp-1"
+                    className="flex items-center gap-3 px-5 py-3 hover:bg-white/[0.03] transition-colors"
                   >
-                    {pickLocale(e.title, "en")}
+                    <time className="shrink-0 text-[12px] font-semibold text-brand-goldDark tabular-nums">
+                      {fmtEventDate(e.event_date)}
+                    </time>
+                    <span className="flex-1 text-[13px] font-medium text-white/80 truncate">
+                      {pickLocale(e.title, "en")}
+                    </span>
+                    {e.location && (
+                      <span className="shrink-0 text-[12px] text-white/30 flex items-center gap-1">
+                        <PinIcon className="h-3 w-3" />
+                        {e.location}
+                      </span>
+                    )}
                   </Link>
                 </li>
               ))}
@@ -382,6 +356,6 @@ export default async function AdminHome() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

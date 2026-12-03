@@ -10,7 +10,7 @@ export default function AdminLoading() {
       <Skeleton className="mt-3 h-4 w-72" />
       <div className="mt-8 space-y-3">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="rounded-xl bg-white p-4 ring-1 ring-ink/10">
+          <div key={i} className="rounded-xl bg-white/[0.03] p-4 ring-1 ring-white/[0.06]">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="mt-3 h-5 w-2/3" />
           </div>
