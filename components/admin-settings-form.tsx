@@ -79,11 +79,11 @@ export function AdminSettingsForm({
   }
 
   const input =
-    "mt-1 w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30";
+    "mt-1 w-full rounded-lg border border-white/[0.10] bg-white/[0.03] px-3 py-2 text-sm text-white focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30";
 
   return (
-    <div className="rounded-xl bg-white p-5 ring-1 ring-ink/10">
-      <p className="text-sm text-ink/70">
+    <div className="rounded-xl bg-white/[0.03] p-5 ring-1 ring-white/[0.06]">
+      <p className="text-sm text-white/70">
         These details appear on the Contact page and in the footer. Anything left
         empty stays hidden, so the site never shows a guessed phone number or
         handle.
@@ -101,7 +101,7 @@ export function AdminSettingsForm({
               }
               className={input}
             />
-            <span className="mt-1 block text-xs font-normal text-ink/50">
+            <span className="mt-1 block text-xs font-normal text-white/70">
               {field.hint}
             </span>
           </label>
@@ -109,7 +109,7 @@ export function AdminSettingsForm({
       </div>
 
       {error && (
-        <p className="mt-4 rounded-lg bg-brand-red/10 px-3 py-2 text-sm text-brand-red">
+        <p className="mt-4 rounded-lg bg-brand-red/10 px-3 py-2 text-sm text-accent">
           {error}
         </p>
       )}

@@ -92,11 +92,11 @@ export default function AdminMediaEdit({
         <div className="flex gap-3 text-sm">
           <Link
             href={`/admin/media/${id}`}
-            className="text-ink/70 hover:text-accent"
+            className="text-white/70 hover:text-accent"
           >
             ← View
           </Link>
-          <Link href="/admin/media" className="text-ink/70 hover:text-accent">
+          <Link href="/admin/media" className="text-white/70 hover:text-accent">
             Media
           </Link>
         </div>
@@ -113,7 +113,7 @@ export default function AdminMediaEdit({
           submitLabel="Save changes"
         />
       ) : (
-        <p className="text-sm text-ink/70">
+        <p className="text-sm text-white/70">
           {loading ? "Loading…" : error || "Could not load media."}
         </p>
       )}

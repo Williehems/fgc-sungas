@@ -40,7 +40,7 @@ export default function AdminLoginPage() {
         className="w-full max-w-sm space-y-5 rounded-xl bg-band-slate p-8 ring-1 ring-cloud/10"
       >
         <h1 className="text-2xl font-display text-cloud">FGC Admin</h1>
-        {error && <p className="text-sm text-brand-red">{error}</p>}
+        {error && <p className="text-sm text-accent">{error}</p>}
         <div className="space-y-1">
           <label htmlFor="password" className="text-sm text-cloud/60">
             Password

@@ -13,9 +13,9 @@ interface AdminPicturesGalleryProps {
 
 const CATEGORIES: Array<{ id: "all" | PictureCategory; label: string; badge: string }> = [
   { id: "all", label: "All Pictures", badge: "bg-ink/10 text-ink" },
-  { id: "gallery", label: "Church Gallery", badge: "bg-brand-magenta/10 text-brand-magenta" },
+  { id: "gallery", label: "Church Gallery", badge: "bg-brand-magenta/10 text-brand-magentaDark" },
   { id: "event", label: "Events & Flyers", badge: "bg-brand-goldDark/10 text-brand-goldDark" },
-  { id: "sermon", label: "Sermon Covers", badge: "bg-brand-red/10 text-brand-red" },
+  { id: "sermon", label: "Sermon Covers", badge: "bg-brand-red/10 text-accent" },
   { id: "hero", label: "Hero & Banners", badge: "bg-brand-blue/10 text-brand-blue" },
   { id: "general", label: "General", badge: "bg-ink/10 text-ink" },
 ];
@@ -150,24 +150,24 @@ export function AdminPicturesGallery({
       )}
 
       {/* Upload Zone Card */}
-      <div className="rounded-2xl bg-white p-5 sm:p-6 ring-1 ring-ink/10 shadow-sm">
-        <h2 className="text-base font-semibold text-ink mb-1 flex items-center gap-2">
+      <div className="rounded-2xl bg-white/[0.03] p-5 sm:p-6 ring-1 ring-white/[0.06] shadow-sm">
+        <h2 className="text-base font-semibold text-white mb-1 flex items-center gap-2">
           <span>📸</span>
           <span>Add New Pictures</span>
         </h2>
-        <p className="text-xs text-ink/70 mb-4">
+        <p className="text-xs text-white/70 mb-4">
           Upload high-resolution church service photos, event banners, choir pictures, or sermon illustrations.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
           <div>
-            <label className="block text-xs font-medium text-ink/70 mb-1">
+            <label className="block text-xs font-medium text-white/70 mb-1">
               Category
             </label>
             <select
               value={uploadCategory}
               onChange={(e) => setUploadCategory(e.target.value as PictureCategory)}
-              className="w-full rounded-lg bg-cloud px-3 py-2 text-xs text-ink ring-1 ring-ink/20 focus:outline-none focus:ring-2 focus:ring-brand-magenta"
+              className="w-full rounded-lg bg-cloud px-3 py-2 text-xs text-white ring-1 ring-ink/20 focus:outline-none focus:ring-2 focus:ring-brand-magenta"
             >
               <option value="gallery">Church Life Gallery</option>
               <option value="event">Event Flyer / Banner</option>
@@ -178,7 +178,7 @@ export function AdminPicturesGallery({
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-ink/70 mb-1">
+            <label className="block text-xs font-medium text-white/70 mb-1">
               Photo Title / Caption (optional)
             </label>
             <input
@@ -186,7 +186,7 @@ export function AdminPicturesGallery({
               value={uploadTitle}
               onChange={(e) => setUploadTitle(e.target.value)}
               placeholder="e.g. Sunday Worship Service - Choir Ministration"
-              className="w-full rounded-lg bg-cloud px-3 py-2 text-xs text-ink ring-1 ring-ink/20 focus:outline-none focus:ring-2 focus:ring-brand-magenta placeholder:text-ink/35"
+              className="w-full rounded-lg bg-cloud px-3 py-2 text-xs text-white ring-1 ring-ink/20 focus:outline-none focus:ring-2 focus:ring-brand-magenta placeholder:text-ink/35"
             />
           </div>
         </div>
@@ -201,7 +201,7 @@ export function AdminPicturesGallery({
           }}
           className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-ink/20 bg-ink/[0.015] p-8 text-center hover:border-brand-magenta/50 hover:bg-brand-magenta/[0.02] transition-colors"
         >
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-magenta/10 text-brand-magenta">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-magenta/10 text-brand-magentaDark">
             <svg
               className="h-6 w-6"
               fill="none"
@@ -217,16 +217,16 @@ export function AdminPicturesGallery({
             </svg>
           </div>
 
-          <p className="text-sm font-medium text-ink mb-1">
+          <p className="text-sm font-medium text-white mb-1">
             {uploading ? (
-              <span className="text-brand-magenta font-semibold animate-pulse">
+              <span className="text-brand-magentaDark font-semibold animate-pulse">
                 Uploading photo… please wait
               </span>
             ) : (
               <span>Drag &amp; drop your image here, or choose a file</span>
             )}
           </p>
-          <p className="text-xs text-ink/70 mb-4">
+          <p className="text-xs text-white/70 mb-4">
             Supports JPEG, PNG, WebP, GIF, SVG up to 12MB.
           </p>
 
@@ -234,7 +234,7 @@ export function AdminPicturesGallery({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="rounded-xl bg-brand-magenta px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-magenta/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-magenta disabled:opacity-60"
+            className="rounded-xl bg-brand-magentaDark px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-magenta/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-magenta disabled:opacity-60"
           >
             Select Photo from Computer
           </button>
@@ -251,23 +251,23 @@ export function AdminPicturesGallery({
           />
 
           {uploadError && (
-            <p className="mt-3 text-xs text-brand-red font-medium">{uploadError}</p>
+            <p className="mt-3 text-xs text-accent font-medium">{uploadError}</p>
           )}
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-white p-3.5 rounded-xl ring-1 ring-ink/10 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-white/[0.03] p-3.5 rounded-xl ring-1 ring-white/[0.06] shadow-sm">
         <div className="relative flex-1">
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search pictures by title or filename…"
-            className="w-full rounded-lg bg-ink/[0.03] pl-9 pr-3 py-1.5 text-xs text-ink placeholder:text-ink/40 ring-1 ring-ink/15 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-magenta/50 transition-colors"
+            className="w-full rounded-lg bg-white/[0.04] pl-9 pr-3 py-1.5 text-xs text-white placeholder:text-white/70 ring-1 ring-white/[0.08] focus:bg-white/[0.03] focus:outline-none focus:ring-2 focus:ring-brand-magenta/50 transition-colors"
           />
           <svg
-            className="pointer-events-none absolute left-3 top-2 h-3.5 w-3.5 text-ink/40"
+            className="pointer-events-none absolute left-3 top-2 h-3.5 w-3.5 text-white/70"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -292,8 +292,8 @@ export function AdminPicturesGallery({
                 onClick={() => setSelectedCategory(c.id)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
-                    ? "bg-brand-magenta text-white shadow-sm"
-                    : "bg-ink/[0.04] text-ink/70 hover:bg-ink/[0.08] hover:text-ink"
+                    ? "bg-brand-magentaDark text-white shadow-sm"
+                    : "bg-white/[0.05] text-white/70 hover:bg-ink/[0.08] hover:text-white"
                 }`}
               >
                 {c.label}
@@ -304,7 +304,7 @@ export function AdminPicturesGallery({
       </div>
 
       {/* Pictures Grid Count */}
-      <div className="flex items-center justify-between text-xs text-ink/70 px-1">
+      <div className="flex items-center justify-between text-xs text-white/70 px-1">
         <span>
           Showing {filteredPictures.length} of {pictures.length} photos
         </span>
@@ -315,7 +315,7 @@ export function AdminPicturesGallery({
               setSearchQuery("");
               setSelectedCategory("all");
             }}
-            className="text-brand-magenta hover:underline font-medium"
+            className="text-brand-magentaDark hover:underline font-medium"
           >
             Reset filters
           </button>
@@ -332,7 +332,7 @@ export function AdminPicturesGallery({
           {filteredPictures.map((pic) => (
             <div
               key={pic.id}
-              className="group relative flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink/10 shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5"
+              className="group relative flex flex-col overflow-hidden rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.06] shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5"
             >
               {/* Thumbnail Container */}
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-ink/5">
@@ -346,7 +346,7 @@ export function AdminPicturesGallery({
                 />
 
                 {/* Top Badge */}
-                <span className="absolute top-2 left-2 rounded-full bg-white/90 backdrop-blur px-2 py-0.5 text-[10px] font-semibold text-ink shadow-sm capitalize">
+                <span className="absolute top-2 left-2 rounded-full bg-white/90 backdrop-blur px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm capitalize">
                   {pic.category}
                 </span>
 
@@ -355,7 +355,7 @@ export function AdminPicturesGallery({
                   <button
                     type="button"
                     onClick={() => setActivePreview(pic)}
-                    className="rounded-lg bg-white/90 p-2 text-ink hover:bg-white transition-colors"
+                    className="rounded-lg bg-white/90 p-2 text-white hover:bg-white/[0.03] transition-colors"
                     title="View full size"
                   >
                     🔍
@@ -363,7 +363,7 @@ export function AdminPicturesGallery({
                   <button
                     type="button"
                     onClick={() => copyUrl(pic.url)}
-                    className="rounded-lg bg-white/90 p-2 text-ink hover:bg-white transition-colors"
+                    className="rounded-lg bg-white/90 p-2 text-white hover:bg-white/[0.03] transition-colors"
                     title="Copy Image URL"
                   >
                     📋
@@ -373,7 +373,7 @@ export function AdminPicturesGallery({
                     download={pic.filename}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg bg-white/90 p-2 text-ink hover:bg-white transition-colors"
+                    className="rounded-lg bg-white/90 p-2 text-white hover:bg-white/[0.03] transition-colors"
                     title="Download picture"
                   >
                     ⬇
@@ -385,17 +385,17 @@ export function AdminPicturesGallery({
               <div className="p-3.5 flex flex-col justify-between flex-1">
                 <div>
                   <h3
-                    className="text-xs font-semibold text-ink line-clamp-1"
+                    className="text-xs font-semibold text-white line-clamp-1"
                     title={pic.title || pic.filename}
                   >
                     {pic.title || pic.filename}
                   </h3>
-                  <p className="mt-1 text-[11px] font-accent text-ink/70">
+                  <p className="mt-1 text-[11px] font-accent text-white/70">
                     {formatDate(pic.created_at)} · {formatBytes(pic.size_bytes)}
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-ink/5 flex items-center justify-between text-xs">
+                <div className="mt-3 pt-2.5 border-t border-white/[0.06] flex items-center justify-between text-xs">
                   <button
                     type="button"
                     onClick={() => copyUrl(pic.url)}
@@ -423,19 +423,19 @@ export function AdminPicturesGallery({
           role="dialog"
           aria-modal="true"
         >
-          <div className="relative flex max-h-[90vh] max-w-4xl w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-ink/10">
+          <div className="relative flex max-h-[90vh] max-w-4xl w-full flex-col overflow-hidden rounded-2xl bg-white/[0.03] shadow-2xl ring-1 ring-white/[0.06]">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-ink/10 px-5 py-3.5">
+            <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
               <div className="min-w-0 pr-4">
-                <h3 className="text-sm font-semibold text-ink truncate">
+                <h3 className="text-sm font-semibold text-white truncate">
                   {activePreview.title || activePreview.filename}
                 </h3>
-                <p className="text-[11px] text-ink/50 truncate">{activePreview.url}</p>
+                <p className="text-[11px] text-white/70 truncate">{activePreview.url}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setActivePreview(null)}
-                className="rounded-lg p-1.5 text-ink/40 hover:bg-ink/5 hover:text-ink transition-colors"
+                className="rounded-lg p-1.5 text-white/70 hover:bg-white/[0.05] hover:text-white transition-colors"
               >
                 ✕
               </button>
@@ -455,8 +455,8 @@ export function AdminPicturesGallery({
             </div>
 
             {/* Modal Footer Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 bg-cloud px-5 py-3 text-xs">
-              <span className="text-ink/70">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-cloud px-5 py-3 text-xs">
+              <span className="text-white/70">
                 {formatBytes(activePreview.size_bytes)} · {activePreview.mime_type}
               </span>
               <div className="flex items-center gap-2">
@@ -472,14 +472,14 @@ export function AdminPicturesGallery({
                   download={activePreview.filename}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink hover:bg-ink/5 transition-colors"
+                  className="rounded-lg border border-white/[0.10] px-3 py-1.5 text-xs font-medium text-white hover:bg-white/[0.05] transition-colors"
                 >
                   Download
                 </a>
                 <button
                   type="button"
                   onClick={() => setActivePreview(null)}
-                  className="rounded-lg border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink/70 hover:bg-ink/5 transition-colors"
+                  className="rounded-lg border border-white/[0.10] px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/[0.05] transition-colors"
                 >
                   Close
                 </button>

@@ -27,20 +27,20 @@ export default async function AdminMediaPage({
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-display text-ink">Media</h1>
-          <p className="text-xs text-ink/70 mt-0.5">
+          <p className="text-xs text-white/70 mt-0.5">
             Manage audio recordings, welcome messages, and sermon media.
           </p>
         </div>
         <div className="flex items-center gap-3">
           <Link
             href="/admin/media/trash"
-            className="rounded-lg border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink/70 hover:bg-ink/5 hover:text-ink transition-colors"
+            className="rounded-lg border border-white/[0.10] px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/[0.05] hover:text-white transition-colors"
           >
             🗑 Trash
           </Link>
           <Link
             href="/admin/media/new"
-            className="inline-flex items-center rounded-lg bg-brand-red px-3.5 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-red/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+            className="inline-flex items-center rounded-lg bg-accent px-3.5 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-red/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
           >
             + New media
           </Link>

@@ -30,29 +30,24 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-ink/10 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand / Title */}
-        <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-40 w-full border-b border-white/[0.06] bg-neutral-950/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand */}
+        <div className="flex items-center gap-8">
           <Link
             href="/admin"
-            className="group flex items-center gap-2 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+            className="group flex items-center gap-2.5 focus-visible:outline-none"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-red text-xs font-bold text-white shadow-sm transition-transform group-hover:scale-105">
-              FGC
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-[10px] font-bold text-white shadow-sm shadow-accent/25 transition-transform group-hover:scale-105">
+              FG
             </span>
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold tracking-tight text-ink">
-                FGC Admin
-              </span>
-              <span className="text-[11px] font-medium text-ink/50 leading-none">
-                8th Kadiri, Bariga
-              </span>
-            </div>
+            <span className="text-sm font-semibold tracking-tight text-white">
+              8th Kadiri
+            </span>
           </Link>
 
-          {/* Navigation Links (Desktop) */}
-          <nav className="hidden md:flex items-center space-x-1" aria-label="Admin Navigation">
+          {/* Nav */}
+          <nav className="hidden md:flex items-center gap-0.5" aria-label="Admin Navigation">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.href, item.exact);
               return (
@@ -61,10 +56,10 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red",
+                    "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-all duration-150",
                     active
-                      ? "bg-ink/5 text-ink font-semibold"
-                      : "text-ink/65 hover:bg-ink/[0.03] hover:text-ink",
+                      ? "bg-white/[0.08] text-white"
+                      : "text-white/45 hover:bg-white/[0.05] hover:text-white/80",
                   )}
                 >
                   {item.name}
@@ -74,26 +69,23 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
           </nav>
         </div>
 
-        {/* Right Actions */}
-        <div className="flex items-center gap-3">
+        {/* Right */}
+        <div className="flex items-center gap-2">
           <Link
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium text-ink/70 hover:text-ink hover:bg-ink/5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+            className="hidden sm:inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[13px] text-white/45 hover:text-white hover:bg-white/[0.05] transition-colors"
           >
-            <span>Public Site</span>
-            <span aria-hidden="true">↗</span>
+            View site
+            <svg className="h-3 w-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
           </Link>
 
-          <div className="h-4 w-px bg-ink/10 hidden sm:block" aria-hidden="true" />
-
-          {/* Sign Out Form */}
           <form method="post" action="/admin/api/logout" className="inline">
             <input type="hidden" name="csrf" value={csrfToken} />
             <button
               type="submit"
-              className="rounded-md border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink/75 hover:border-brand-red/40 hover:bg-brand-red/5 hover:text-brand-red transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+              className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-[13px] font-medium text-white/45 hover:border-accent/40 hover:text-accent hover:bg-accent/[0.08] transition-all duration-150"
             >
               Sign out
             </button>
@@ -101,9 +93,9 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
         </div>
       </div>
 
-      {/* Mobile Navigation Sub-bar */}
-      <div className="relative md:hidden border-t border-ink/5 bg-ink/[0.02]">
-        <div className="flex px-4 py-1.5 pr-8 overflow-x-auto space-x-1">
+      {/* Mobile nav */}
+      <div className="relative md:hidden border-t border-white/[0.06]">
+        <div className="flex px-3 py-1.5 pr-8 overflow-x-auto gap-0.5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href, item.exact);
             return (
@@ -112,10 +104,10 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                  "whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-all",
                   active
-                    ? "bg-white text-ink shadow-sm font-semibold ring-1 ring-ink/10"
-                    : "text-ink/65 hover:text-ink",
+                    ? "bg-white/[0.08] text-white shadow-sm"
+                    : "text-white/45 hover:text-white",
                 )}
               >
                 {item.name}
@@ -124,8 +116,8 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
           })}
         </div>
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white/95 to-transparent"
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-neutral-950 to-transparent"
         />
       </div>
     </header>

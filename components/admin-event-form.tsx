@@ -83,11 +83,11 @@ export function AdminEventForm({
       className="space-y-6"
     >
       {apiError && (
-        <p className="rounded-md bg-brand-red/10 px-3 py-2 text-sm text-brand-red">
+        <p className="rounded-md bg-brand-red/10 px-3 py-2 text-sm text-accent">
           {apiError}
         </p>
       )}
-      {error && <p className="text-sm text-brand-red">{error}</p>}
+      {error && <p className="text-sm text-accent">{error}</p>}
 
       <div className="space-y-1">
         <label className="block text-sm font-medium text-ink">
@@ -98,7 +98,7 @@ export function AdminEventForm({
             <div key={locale} className="flex-1">
               <label
                 htmlFor={`title-${locale}`}
-                className="block text-xs text-ink/50"
+                className="block text-xs text-white/70"
               >
                 {locale.toUpperCase()}
               </label>
@@ -106,7 +106,7 @@ export function AdminEventForm({
                 id={`title-${locale}`}
                 value={form.title[locale] ?? ""}
                 onChange={(e) => setField("title", locale, e.target.value)}
-                className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+                className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
               />
               {locale !== "en" && (
                 <AiTranslateButton
@@ -132,14 +132,14 @@ export function AdminEventForm({
                 <button
                   type="button"
                   onClick={() => setPreview((v) => !v)}
-                  className="text-xs font-medium text-ink/70 hover:text-accent"
+                  className="text-xs font-medium text-white/70 hover:text-accent"
                 >
                   {preview ? "Hide preview" : "Preview"}
                 </button>
                 <button
                   type="button"
                   onClick={clearDescription}
-                  className="text-xs text-ink/70 hover:text-brand-red underline"
+                  className="text-xs text-white/70 hover:text-accent underline"
                 >
                   remove
                 </button>
@@ -148,7 +148,7 @@ export function AdminEventForm({
               <button
                 type="button"
                 onClick={enableDescription}
-                className="text-xs text-ink/70 hover:text-accent underline"
+                className="text-xs text-white/70 hover:text-accent underline"
               >
                 + add
               </button>
@@ -163,7 +163,7 @@ export function AdminEventForm({
                 <div key={locale} className="flex-1">
                   <label
                     htmlFor={`description-${locale}`}
-                    className="block text-xs text-ink/50"
+                    className="block text-xs text-white/70"
                   >
                     {locale.toUpperCase()}
                   </label>
@@ -172,7 +172,7 @@ export function AdminEventForm({
                     value={form.description?.[locale] ?? ""}
                     onChange={(e) => setDescriptionField(locale, e.target.value)}
                     rows={4}
-                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-goldDark/60"
+                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-goldDark/60"
                   />
                   {locale !== "en" && (
                     <AiTranslateButton
@@ -189,7 +189,7 @@ export function AdminEventForm({
             </div>
             {preview ? (
               <div
-                className="rounded-md bg-cloud p-3 prose prose-sm max-w-none ring-1 ring-ink/10"
+                className="rounded-md bg-cloud p-3 prose prose-sm max-w-none ring-1 ring-white/[0.06]"
                 aria-label="Markdown preview of English description"
               >
                 <Markdown>{form.description?.en ?? ""}</Markdown>
@@ -223,7 +223,7 @@ export function AdminEventForm({
             onChange={(e) =>
               onChange({ ...form, eventDate: fromLagosInput(e.target.value) })
             }
-            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 focus:ring-brand-red/60"
+            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
           />
         </div>
 
@@ -236,7 +236,7 @@ export function AdminEventForm({
             value={form.location ?? ""}
             onChange={(e) => onChange({ ...form, location: e.target.value })}
             placeholder="e.g. Fellowship Hall"
-            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
           />
         </div>
       </div>

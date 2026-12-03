@@ -91,11 +91,11 @@ export default function AdminEventEdit({
         <div className="flex gap-3 text-sm">
           <Link
             href={`/admin/events/${id}`}
-            className="text-ink/70 hover:text-accent"
+            className="text-white/70 hover:text-accent"
           >
             ← View
           </Link>
-          <Link href="/admin/events" className="text-ink/70 hover:text-accent">
+          <Link href="/admin/events" className="text-white/70 hover:text-accent">
             Events
           </Link>
         </div>
@@ -112,7 +112,7 @@ export default function AdminEventEdit({
           submitLabel="Save changes"
         />
       ) : (
-        <p className="text-sm text-ink/70">
+        <p className="text-sm text-white/70">
           {loading ? "Loading…" : error || "Could not load event."}
         </p>
       )}

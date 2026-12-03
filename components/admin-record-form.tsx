@@ -73,11 +73,11 @@ export function AdminRecordForm({
       className="space-y-6"
     >
       {apiError && (
-        <p className="rounded-md bg-brand-red/10 px-3 py-2 text-sm text-brand-red">
+        <p className="rounded-md bg-brand-red/10 px-3 py-2 text-sm text-accent">
           {apiError}
         </p>
       )}
-      {error && <p className="text-sm text-brand-red">{error}</p>}
+      {error && <p className="text-sm text-accent">{error}</p>}
 
       <div className="space-y-1">
         <label htmlFor="type" className="block text-sm font-medium text-ink">
@@ -89,7 +89,7 @@ export function AdminRecordForm({
           onChange={(e) =>
             onChange({ ...form, type: e.target.value as RecordType })
           }
-          className="block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 focus:ring-brand-red/60"
+          className="block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
         >
           {TYPE_OPTIONS.map((t) => (
             <option key={t} value={t}>
@@ -109,7 +109,7 @@ export function AdminRecordForm({
               <button
                 type="button"
                 onClick={() => setPreview((v) => !v)}
-                className="text-xs font-medium text-ink/70 hover:text-accent"
+                className="text-xs font-medium text-white/70 hover:text-accent"
               >
                 {preview ? "Hide preview" : "Preview"}
               </button>
@@ -120,7 +120,7 @@ export function AdminRecordForm({
               <div key={locale} className="flex-1">
                 <label
                   htmlFor={`${field}-${locale}`}
-                  className="block text-xs text-ink/50"
+                  className="block text-xs text-white/70"
                 >
                   {locale.toUpperCase()}
                 </label>
@@ -130,14 +130,14 @@ export function AdminRecordForm({
                     value={form[field][locale] ?? ""}
                     onChange={(e) => setField(field, locale, e.target.value)}
                     rows={5}
-                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
                   />
                 ) : (
                   <input
                     id={`${field}-${locale}`}
                     value={form[field][locale] ?? ""}
                     onChange={(e) => setField(field, locale, e.target.value)}
-                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
                   />
                 )}
                 {locale !== "en" ? (
@@ -180,9 +180,9 @@ export function AdminRecordForm({
           value={form.videoUrl ?? ""}
           onChange={(e) => onChange({ ...form, videoUrl: e.target.value })}
           placeholder="https://archive.org/download/item/file.mp4"
-          className="block w-full rounded-md bg-cloud px-3 py-2 text-sm text-ink ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+          className="block w-full rounded-md bg-cloud px-3 py-2 text-sm text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
         />
-        <p className="text-xs text-ink/50">
+        <p className="text-xs text-white/70">
           Direct MP4 link, for example an Internet Archive item file. Leave it
           empty when this record has no video.
         </p>
@@ -201,7 +201,7 @@ export function AdminRecordForm({
             type="date"
             value={form.date}
             onChange={(e) => onChange({ ...form, date: e.target.value })}
-            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-ink ring-1 ring-ink/20 focus:ring-brand-red/60"
+            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
           />
         </div>
         <div className="flex items-end">

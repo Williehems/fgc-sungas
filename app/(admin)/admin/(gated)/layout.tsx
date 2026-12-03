@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AUTH_COOKIE, issueCsrfToken, verifySession } from "@/lib/auth";
 import { AdminHeader } from "@/components/admin-header";
 import { AdminCsrfProvider } from "@/components/admin-csrf";
+import "../../admin.css";
 
 /**
  * Auth gate for every authenticated `/admin/*` route.
@@ -35,7 +36,7 @@ export default async function AdminGateLayout({
 
   return (
     <AdminCsrfProvider token={csrfToken}>
-      <div className="min-h-screen bg-cloud flex flex-col font-sans">
+      <div className="dark min-h-screen bg-neutral-950 flex flex-col font-sans text-white">
         <AdminHeader csrfToken={csrfToken} />
         <div className="flex-1">{children}</div>
       </div>

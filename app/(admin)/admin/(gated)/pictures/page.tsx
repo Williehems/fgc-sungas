@@ -28,14 +28,14 @@ export default async function AdminPicturesPage({
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-magenta/10 text-brand-magenta text-sm">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-magenta/10 text-brand-magentaDark text-sm">
               📸
             </span>
             <h1 className="text-2xl font-display font-semibold text-ink">
               Pictures &amp; Media Gallery
             </h1>
           </div>
-          <p className="mt-1 text-xs text-ink/70">
+          <p className="mt-1 text-xs text-white/70">
             Upload and organize church photography, Sunday service albums, event flyers, and sermon graphics.
           </p>
         </div>
@@ -43,11 +43,11 @@ export default async function AdminPicturesPage({
         <div className="flex items-center gap-3">
           <Link
             href="/admin/pictures/trash"
-            className="rounded-lg border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink/70 hover:bg-ink/5 hover:text-ink transition-colors"
+            className="rounded-lg border border-white/[0.10] px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/[0.05] hover:text-white transition-colors"
           >
             🗑 Trash
           </Link>
-          <span className="text-xs font-semibold text-ink/50 bg-ink/5 px-3 py-1.5 rounded-lg ring-1 ring-ink/10">
+          <span className="text-xs font-semibold text-white/70 bg-ink/5 px-3 py-1.5 rounded-lg ring-1 ring-white/[0.06]">
             {pictures.length} photos in library
           </span>
         </div>

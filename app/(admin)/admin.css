@@ -1,0 +1,104 @@
+/* Admin dark mode — Emil Kowalski design engineering principles applied */
+
+/* Custom easing curves (Emil: use stronger curves than CSS built-ins) */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Button press feedback — scale(0.97) on :active with fast ease-out
+   (Emil: "Buttons must feel responsive. This gives instant feedback,
+   making the UI feel like it is truly listening to the user.") */
+@media (hover: hover) and (pointer: fine) {
+  .admin-btn-press:active {
+    transform: scale(0.97);
+    transition: transform 160ms var(--ease-out-strong);
+  }
+}
+
+/* Stagger entrance for dashboard stat cards.
+   (Emil: "When multiple elements enter together, stagger their appearance.
+   30-80ms between items. Never block interaction while stagger plays.") */
+@keyframes admin-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-stagger-card {
+  opacity: 0;
+  animation: admin-fade-up 400ms var(--ease-out-strong) forwards;
+}
+
+.admin-stagger-card:nth-child(1) { animation-delay: 0ms; }
+.admin-stagger-card:nth-child(2) { animation-delay: 60ms; }
+.admin-stagger-card:nth-child(3) { animation-delay: 120ms; }
+.admin-stagger-card:nth-child(4) { animation-delay: 180ms; }
+
+/* Activity feed sections — subtle entrance */
+@keyframes admin-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.admin-feed-section {
+  opacity: 0;
+  animation: admin-fade-in 500ms var(--ease-out-strong) forwards;
+}
+
+.admin-feed-section:nth-child(1) { animation-delay: 250ms; }
+.admin-feed-section:nth-child(2) { animation-delay: 310ms; }
+.admin-feed-section:nth-child(3) { animation-delay: 370ms; }
+
+/* Subtle gradient accent bars (replace solid color top bars on stat cards) */
+.admin-card-accent-red {
+  background: linear-gradient(90deg, #D22F35, #EE3B41, #D22F35);
+}
+.admin-card-accent-blue {
+  background: linear-gradient(90deg, #2867AE, #3B82F6, #2867AE);
+}
+.admin-card-accent-gold {
+  background: linear-gradient(90deg, #B45309, #F2A646, #B45309);
+}
+.admin-card-accent-magenta {
+  background: linear-gradient(90deg, #B03A80, #CD4695, #B03A80);
+}
+
+/* Hover lift on cards (Emil: subtle, gated behind hover media query) */
+@media (hover: hover) and (pointer: fine) {
+  .admin-card-lift {
+    transition: transform 200ms var(--ease-out-strong),
+                box-shadow 200ms var(--ease-out-strong);
+  }
+  .admin-card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+}
+
+/* List row hover with subtle background shift */
+.admin-row-hover {
+  transition: background-color 150ms ease;
+}
+
+/* Reduce motion: remove transforms, keep opacity fades
+   (Emil: "Reduced motion means fewer and gentler animations, not zero.") */
+@media (prefers-reduced-motion: reduce) {
+  .admin-stagger-card,
+  .admin-feed-section {
+    animation: admin-fade-in 200ms ease forwards !important;
+    animation-delay: 0ms !important;
+  }
+  .admin-card-lift:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .admin-btn-press:active {
+    transform: none;
+  }
+}

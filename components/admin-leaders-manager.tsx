@@ -103,15 +103,15 @@ export function AdminLeadersManager({
   }
 
   const input =
-    "w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30";
+    "w-full rounded-lg border border-white/[0.10] bg-white/[0.03] px-3 py-2 text-sm text-white focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30";
 
   return (
     <div className="space-y-8">
-      <section className="rounded-xl bg-white p-5 ring-1 ring-ink/10">
+      <section className="rounded-xl bg-white/[0.03] p-5 ring-1 ring-white/[0.06]">
         <h2 className="text-lg font-semibold text-ink">
           {draft.id ? "Edit leader" : "Add a leader"}
         </h2>
-        <p className="mt-1 text-sm text-ink/70">
+        <p className="mt-1 text-sm text-white/70">
           English is required. Yoruba and Pidgin are optional and fall back to
           English when empty.
         </p>
@@ -180,7 +180,7 @@ export function AdminLeadersManager({
         </div>
 
         {error && (
-          <p className="mt-3 rounded-lg bg-brand-red/10 px-3 py-2 text-sm text-brand-red">
+          <p className="mt-3 rounded-lg bg-brand-red/10 px-3 py-2 text-sm text-accent">
             {error}
           </p>
         )}
@@ -198,7 +198,7 @@ export function AdminLeadersManager({
             <button
               type="button"
               onClick={() => setDraft(BLANK)}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-ink/70 hover:bg-ink/5"
+              className="rounded-lg px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/[0.05]"
             >
               Cancel
             </button>
@@ -211,7 +211,7 @@ export function AdminLeadersManager({
           Leaders ({leaders.length})
         </h2>
         {leaders.length === 0 ? (
-          <p className="rounded-xl bg-white p-6 text-center text-sm text-ink/70 ring-1 ring-ink/10">
+          <p className="rounded-xl bg-white/[0.03] p-6 text-center text-sm text-white/70 ring-1 ring-white/[0.06]">
             No leaders yet. Add one above.
           </p>
         ) : (
@@ -219,16 +219,16 @@ export function AdminLeadersManager({
             {leaders.map((leader) => (
               <li
                 key={leader.id}
-                className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 ring-1 ring-ink/10"
+                className="flex flex-wrap items-center gap-3 rounded-xl bg-white/[0.03] p-4 ring-1 ring-white/[0.06]"
               >
-                <span className="min-w-8 text-sm tabular-nums text-ink/70">
+                <span className="min-w-8 text-sm tabular-nums text-white/70">
                   {leader.sort_order}
                 </span>
                 <span className="flex-1">
                   <span className="block font-medium text-ink">
                     {leader.name}
                   </span>
-                  <span className="block text-sm text-ink/70">
+                  <span className="block text-sm text-white/70">
                     {pickLocale(leader.role, "en")}
                   </span>
                 </span>
@@ -242,7 +242,7 @@ export function AdminLeadersManager({
                 <button
                   type="button"
                   onClick={() => remove(leader.id)}
-                  className="text-xs font-medium text-brand-red hover:underline"
+                  className="text-xs font-medium text-accent hover:underline"
                 >
                   delete
                 </button>
