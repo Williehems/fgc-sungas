@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
 import { EmptyState } from "@/components/empty-state";
+import { MediaFrame } from "@/components/media-frame";
 import { listTrashedPictures } from "@/lib/queries";
 import { AUTH_COOKIE, issueCsrfToken } from "@/lib/auth";
 
@@ -39,11 +40,13 @@ export default async function AdminPicturesTrashPage() {
               className="flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-ink/10 p-3 shadow-sm"
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-ink/5 mb-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <MediaFrame
                   src={pic.url}
                   alt={pic.title || pic.filename}
-                  className="h-full w-full object-cover grayscale opacity-75"
+                  className="h-full w-full"
+                  imgClassName="h-full w-full object-cover grayscale opacity-75"
+                  fallback="placeholder"
+                  placeholderLabel="File missing"
                 />
               </div>
 

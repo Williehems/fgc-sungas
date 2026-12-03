@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PictureRow } from "@/lib/queries";
 import { useCsrfToken } from "@/components/admin-csrf";
+import { MediaFrame } from "@/components/media-frame";
 
 interface AdminImagePickerProps {
   value: string;
@@ -126,11 +127,13 @@ export function AdminImagePicker({
             /* Selected Image Preview Card */
             <div className="relative flex items-center gap-4 rounded-xl border border-ink/15 bg-white p-3 shadow-sm">
               <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-ink/5 ring-1 ring-ink/10">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <MediaFrame
                   src={value}
                   alt="Selected preview"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full"
+                  imgClassName="h-full w-full object-cover"
+                  fallback="placeholder"
+                  placeholderLabel="Not found"
                 />
               </div>
               <div className="flex-1 min-w-0">
@@ -308,11 +311,13 @@ export function AdminImagePicker({
                       }}
                       className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-ink/10 bg-ink/5 text-left focus:outline-none focus:ring-2 focus:ring-brand-red"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <MediaFrame
                         src={pic.url}
                         alt={pic.title || pic.filename}
-                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                        className="h-full w-full"
+                        imgClassName="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                        fallback="placeholder"
+                        placeholderLabel="File missing"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
                         <span className="text-[11px] text-white truncate font-medium">

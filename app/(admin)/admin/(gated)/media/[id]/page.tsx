@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
+import { MediaFrame } from "@/components/media-frame";
 import { mediaBadge } from "@/lib/badge";
 import { toDirectLink } from "@/lib/dropbox";
 import { pickLocale } from "@/lib/i18n-content";
@@ -77,11 +78,13 @@ export default async function AdminMediaView({
       </h1>
 
       {direct && IMAGE_EXT.test(direct) ? (
-        // eslint-disable-next-line @next/next/no-img-element -- admin-only preview from an untrusted Dropbox URL; next/image would need remotePatterns + dimensions and would needlessly proxy church recordings
-        <img
+        <MediaFrame
           src={direct}
           alt={pickLocale(media.title, "en")}
-          className="mt-4 max-w-full rounded-md ring-1 ring-ink/10"
+          className="mt-4 max-w-full overflow-hidden rounded-md ring-1 ring-ink/10"
+          imgClassName="max-w-full"
+          fallback="placeholder"
+          placeholderLabel="Picture file is missing"
         />
       ) : direct ? (
         <audio controls src={direct} className="mt-4 max-w-full" />

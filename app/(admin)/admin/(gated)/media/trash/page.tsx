@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
 import { EmptyState } from "@/components/empty-state";
+import { MediaFrame } from "@/components/media-frame";
 import { toDirectLink } from "@/lib/dropbox";
 import { mediaBadge } from "@/lib/badge";
 import { pickLocale } from "@/lib/i18n-content";
@@ -57,13 +58,12 @@ export default async function AdminMediaTrashPage() {
                   >
                     {item.date}
                   </time>
-                  <span className="ml-auto flex items-center gap-3 text-sm">
+                  <div className="ml-auto flex items-center gap-3 text-sm">
                     {direct && IMAGE_EXT.test(direct) ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- admin-only thumbnail from an untrusted Dropbox URL; next/image would need remotePatterns + dimensions and would needlessly proxy voice links
-                      <img
+                      <MediaFrame
                         src={direct}
-                        alt=""
-                        className="h-10 w-10 rounded object-cover ring-1 ring-ink/10"
+                        className="h-10 w-10 overflow-hidden rounded ring-1 ring-ink/10"
+                        imgClassName="h-full w-full object-cover"
                       />
                     ) : direct ? (
                       <audio controls src={direct} className="h-8 w-20" />
@@ -89,7 +89,7 @@ export default async function AdminMediaTrashPage() {
                       verb="Delete forever"
                       csrfToken={csrfToken}
                     />
-                  </span>
+                  </div>
                 </div>
                 <h2 className="mt-1 text-ink">
                   {pickLocale(item.title, "en")}

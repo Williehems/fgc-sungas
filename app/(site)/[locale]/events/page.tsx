@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { EmptyState } from "@/components/empty-state";
 import { Markdown } from "@/components/markdown";
+import { MediaFrame } from "@/components/media-frame";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
 import { formatDateTime } from "@/lib/dates";
@@ -58,14 +59,11 @@ export default async function EventsPage({
                   className="rounded-3xl bg-white p-5 shadow-lg shadow-ink/5 ring-1 ring-ink/10 sm:p-6"
                 >
                   {event.image_url && (
-                    <div className="mb-4 -mx-5 -mt-5 sm:-mx-6 sm:-mt-6 aspect-[2/1] w-[calc(100%+2.5rem)] sm:w-[calc(100%+3rem)] overflow-hidden bg-ink/5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={event.image_url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
+                    <MediaFrame
+                      src={event.image_url}
+                      className="mb-4 -mx-5 -mt-5 sm:-mx-6 sm:-mt-6 aspect-[2/1] w-[calc(100%+2.5rem)] sm:w-[calc(100%+3rem)] overflow-hidden bg-ink/5"
+                      imgClassName="h-full w-full object-cover"
+                    />
                   )}
 
                   <div>

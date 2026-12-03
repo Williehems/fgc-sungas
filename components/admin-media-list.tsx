@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
 import { EmptyState } from "@/components/empty-state";
+import { MediaFrame } from "@/components/media-frame";
 import { mediaBadge } from "@/lib/badge";
 import { toDirectLink } from "@/lib/dropbox";
 import { pickLocale } from "@/lib/i18n-content";
@@ -192,13 +193,12 @@ export function AdminMediaList({
                   >
                     {item.date}
                   </time>
-                  <span className="ml-auto flex items-center gap-3 text-sm">
+                  <div className="ml-auto flex items-center gap-3 text-sm">
                     {direct && IMAGE_EXT.test(direct) ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail
-                      <img
+                      <MediaFrame
                         src={direct}
-                        alt=""
-                        className="h-8 w-8 rounded object-cover ring-1 ring-ink/10"
+                        className="h-8 w-8 overflow-hidden rounded ring-1 ring-ink/10"
+                        imgClassName="h-full w-full object-cover"
                       />
                     ) : direct ? (
                       <span className="text-xs text-ink/50 bg-ink/5 px-2 py-0.5 rounded">
@@ -231,7 +231,7 @@ export function AdminMediaList({
                         csrfToken={csrfToken}
                       />
                     </span>
-                  </span>
+                  </div>
                 </div>
                 <h2 className="mt-2 text-base font-medium text-ink">
                   <Link

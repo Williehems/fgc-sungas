@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
+import { MediaFrame } from "@/components/media-frame";
 import { pickLocale } from "@/lib/i18n-content";
 import { getEvent } from "@/lib/queries";
 import { AUTH_COOKIE, issueCsrfToken } from "@/lib/auth";
@@ -63,14 +64,13 @@ export default async function AdminEventView({
       </header>
 
       {event.image_url && (
-        <div className="mb-6 overflow-hidden rounded-xl ring-1 ring-ink/10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={event.image_url}
-            alt=""
-            className="h-auto w-full object-cover"
-          />
-        </div>
+        <MediaFrame
+          src={event.image_url}
+          className="mb-6 overflow-hidden rounded-xl ring-1 ring-ink/10"
+          imgClassName="h-auto w-full object-cover"
+          fallback="placeholder"
+          placeholderLabel="This picture is missing from storage. Upload it again to show it here."
+        />
       )}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
