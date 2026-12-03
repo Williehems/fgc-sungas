@@ -65,10 +65,16 @@ All of these were run for real. Output is shortened here, not invented.
 | Test row cleanup | `deleted test rows: events 1 pictures 1`, later `events 0 pictures 1`, `records: 0` |
 | Production `/en` and `/en/events` after the data repair | `failed requests: []`, `broken images: []` |
 | Blob file size check | `Content-Length: 294843`, local file `294843` (same photo) |
+| Empty pages, 8 checks (`/en`, `/yo`, `/pcm` on events and records, plus bible-study and welcome-messages) | one `h1`, message plus CTA in the page language, CTA `44`px tall, overflow 0, no page errors |
+| Empty page button click on `/yo/events` | landed on `http://localhost:3115/yo/visit` |
 
 ## Done, newest first
 
-1. Broken image fix (`1968ce3`): new `components/media-frame.tsx` hides a failed
+1. Empty page next step (`adf29bd`): `EmptyState` now takes an optional action,
+   and a shared `EmptyStateCta` renders a 44px button. Events, records, Bible
+   Study and welcome messages now offer "Plan a visit" in the page language
+   instead of a dead end. Checked in all three languages.
+2. Broken image fix (`1968ce3`): new `components/media-frame.tsx` hides a failed
    photo on public pages and shows a labelled box in the admin. Wired into the
    public event and record pages, the admin event, record and media detail
    pages, the media and picture trash pages, the picture gallery, the image
@@ -76,25 +82,25 @@ All of these were run for real. Output is shortened here, not invented.
    event now points at the working Blob copy of the same photo, and two broken
    duplicate picture rows were removed. Production now reports zero failed image
    requests and zero broken images.
-2. Progress log (`8da27a6`): this file, with the earlier notes kept below.
-3. UI audit fixes (`2746cd6`): header fits at tight widths, 44px tap targets,
+3. Progress log (`8da27a6`): this file, with the earlier notes kept below.
+4. UI audit fixes (`2746cd6`): header fits at tight widths, 44px tap targets,
    hymn search and jump, single-heading 404, contrast sweep, contact page empty
    state with directions, back-to-top hidden on phones, sticky fix.
-4. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
-5. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
-6. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
-7. AI translation drafts (`f291ecf`): Groq button on event and media forms.
-8. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
-9. Internet Archive media (`b9b31d1`): CSP and image allowlist.
-10. Hymns import: 98 hymns live, 9 numbers absent from the source.
-11. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
+5. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
+6. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
+7. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
+8. AI translation drafts (`f291ecf`): Groq button on event and media forms.
+9. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
+10. Internet Archive media (`b9b31d1`): CSP and image allowlist.
+11. Hymns import: 98 hymns live, 9 numbers absent from the source.
+12. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
     hymns/leaders/settings tables.
 
 ## In progress
 
-Deploying the image fix. `1968ce3` is committed locally and not pushed yet.
-After the push, re-run the live check and confirm the production pages still
-report zero failed requests and zero broken images.
+Pushing two commits: `1968ce3` (image fallback) and `adf29bd` (empty page next
+step). Both passed lint and build locally. After the push, confirm the Vercel
+deployment and re-run the live check.
 
 ## Next
 
