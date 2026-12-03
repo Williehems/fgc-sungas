@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { EmptyState } from "@/components/empty-state";
+import { EmptyStateCta } from "@/components/empty-state-cta";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
 import { formatDay } from "@/lib/dates";
@@ -38,6 +39,7 @@ export default async function RecordsPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "records" });
   const tc = await getTranslations({ locale, namespace: "common" });
+  const th = await getTranslations({ locale, namespace: "hero" });
   const records = await listRecords();
   const activeLocale = locale as Locale;
 
@@ -51,7 +53,11 @@ export default async function RecordsPage({
 
       <div className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:pb-24 sm:px-6 lg:px-8">
         {records.length === 0 ? (
-          <EmptyState>{t("empty")}</EmptyState>
+          <EmptyState
+            action={<EmptyStateCta href="/visit" label={th("ctaPrimary")} />}
+          >
+            {t("empty")}
+          </EmptyState>
         ) : (
           <Reveal as="ul" className="space-y-4">
             {records.map((record) => (

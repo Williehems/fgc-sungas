@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { EmptyState } from "@/components/empty-state";
+import { EmptyStateCta } from "@/components/empty-state-cta";
 import { Markdown } from "@/components/markdown";
 import { MediaFrame } from "@/components/media-frame";
 import { PageHeader } from "@/components/page-header";
@@ -34,6 +35,7 @@ export default async function EventsPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "events" });
+  const th = await getTranslations({ locale, namespace: "hero" });
   const events = await listEvents();
   const activeLocale = locale as Locale;
 
@@ -47,7 +49,11 @@ export default async function EventsPage({
 
       <div className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:pb-24 sm:px-6 lg:px-8">
         {events.length === 0 ? (
-          <EmptyState>{t("empty")}</EmptyState>
+          <EmptyState
+            action={<EmptyStateCta href="/visit" label={th("ctaPrimary")} />}
+          >
+            {t("empty")}
+          </EmptyState>
         ) : (
           <Reveal as="ul" className="space-y-5">
             {events.map((event) => {
