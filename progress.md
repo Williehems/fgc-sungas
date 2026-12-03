@@ -57,47 +57,52 @@ All of these were run for real. Output is shortened here, not invented.
 | Live unknown URL | HTTP 404, one `h1` "This page wandered off", other-language nav present |
 | Home tile contrast | 5.22, 6.71, 7.09, 5.6 (all above the 4.5 AA line) |
 | Mobile back-to-top | hidden below `sm` (`display: none`), desktop shows again |
+| `npm run lint` after the image fix | no output, no errors |
+| `npm run build` after the image fix | `Compiled successfully`, all routes listed |
+| Dead image test, temporary event row | public `/en/events`: `deadInDom: 0`, `broken: 0`, overflow 0, card title still shown |
+| Dead image test, admin event detail | `broken: 0`, placeholder text "This picture is missing from storage. Upload it again to show it here." |
+| Dead image test, admin gallery | `broken: 0`, placeholder "Picture file is missing" |
+| Test row cleanup | `deleted test rows: events 1 pictures 1`, later `events 0 pictures 1`, `records: 0` |
+| Production `/en` and `/en/events` after the data repair | `failed requests: []`, `broken images: []` |
+| Blob file size check | `Content-Length: 294843`, local file `294843` (same photo) |
 
 ## Done, newest first
 
-1. UI audit fixes (`2746cd6`): header fits at tight widths, 44px tap targets,
+1. Broken image fix (`1968ce3`): new `components/media-frame.tsx` hides a failed
+   photo on public pages and shows a labelled box in the admin. Wired into the
+   public event and record pages, the admin event, record and media detail
+   pages, the media and picture trash pages, the picture gallery, the image
+   picker and the media list. Data repair in the same job: the carol service
+   event now points at the working Blob copy of the same photo, and two broken
+   duplicate picture rows were removed. Production now reports zero failed image
+   requests and zero broken images.
+2. Progress log (`8da27a6`): this file, with the earlier notes kept below.
+3. UI audit fixes (`2746cd6`): header fits at tight widths, 44px tap targets,
    hymn search and jump, single-heading 404, contrast sweep, contact page empty
    state with directions, back-to-top hidden on phones, sticky fix.
-2. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
-3. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
-4. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
-5. AI translation drafts (`f291ecf`): Groq button on event and media forms.
-6. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
-7. Internet Archive media (`b9b31d1`): CSP and image allowlist.
-8. Hymns import: 98 hymns live, 9 numbers absent from the source.
-9. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
-   hymns/leaders/settings tables.
+4. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
+5. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
+6. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
+7. AI translation drafts (`f291ecf`): Groq button on event and media forms.
+8. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
+9. Internet Archive media (`b9b31d1`): CSP and image allowlist.
+10. Hymns import: 98 hymns live, 9 numbers absent from the source.
+11. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
+    hymns/leaders/settings tables.
 
 ## In progress
 
-Broken image on `/en/events`.
-
-- Fact: the live page requests
-  `https://fgc-sungas.vercel.app/uploads/1796218193831-ad22f529-5764691253881671957_119.jpg`
-  and gets 404. Captured with Puppeteer response logging.
-- Fact: the database has one event, `THE KING IS BORN (carol service)`, whose
-  `image_url` points at that path, plus two rows in `pictures` with `/uploads/`
-  URLs.
-- Cause: those files were written to `public/uploads` by a local upload, and
-  `/public/uploads/` is ignored by git (`.gitignore` line 35), so production
-  never received them.
-- Plan: add a small client component that replaces a failed image with nothing
-  (public pages) or a labelled placeholder (admin), then wire it into the event
-  and record pages and the admin gallery. The stale rows are left for Williams
-  to re-upload through the live admin, because the Blob token is not on this
-  machine.
+Deploying the image fix. `1968ce3` is committed locally and not pushed yet.
+After the push, re-run the live check and confirm the production pages still
+report zero failed requests and zero broken images.
 
 ## Next
 
-1. Build `components/media-frame.tsx` and use it on the public event page, the
-   public record page, both admin detail pages, and the admin picture gallery.
-2. Run lint, build, and a local browser check, then commit and push.
-3. Re-run the live check and confirm zero broken images and zero 404 requests.
+1. Push `1968ce3` and confirm the Vercel deployment succeeds.
+2. Re-run the live check on the deployed site: zero failed requests, zero broken
+   images, hymn search still works, 404 page still returns 404.
+3. Audit the admin screens for contrast and tap targets, the same way the public
+   pages were audited.
 4. Confirm Vercel environment variables are set (see Needs Williams).
 5. Fill `/admin/settings` and `/admin/leaders` with real content.
 

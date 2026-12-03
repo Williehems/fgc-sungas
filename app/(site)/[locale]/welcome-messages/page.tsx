@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { EmptyState } from "@/components/empty-state";
+import { EmptyStateCta } from "@/components/empty-state-cta";
 import { MediaList } from "@/components/media-list";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
@@ -31,6 +32,7 @@ export default async function WelcomeMessagesPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "welcomeMessages" });
+  const th = await getTranslations({ locale, namespace: "hero" });
   const messages = await listMedia("welcome_message");
 
   return (
@@ -43,7 +45,11 @@ export default async function WelcomeMessagesPage({
 
       <div className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:pb-24 sm:px-6 lg:px-8">
         {messages.length === 0 ? (
-          <EmptyState>{t("empty")}</EmptyState>
+          <EmptyState
+            action={<EmptyStateCta href="/visit" label={th("ctaPrimary")} />}
+          >
+            {t("empty")}
+          </EmptyState>
         ) : (
           <Reveal>
             <MediaList
