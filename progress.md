@@ -72,46 +72,65 @@ All of these were run for real. Output is shortened here, not invented.
 
 ## Done, newest first
 
-1. Empty page next step (`adf29bd`): `EmptyState` now takes an optional action,
-   and a shared `EmptyStateCta` renders a 44px button. Events, records, Bible
-   Study and welcome messages now offer "Plan a visit" in the page language
-   instead of a dead end. Checked in all three languages.
-2. Broken image fix (`1968ce3`): new `components/media-frame.tsx` hides a failed
-   photo on public pages and shows a labelled box in the admin. Wired into the
-   public event and record pages, the admin event, record and media detail
-   pages, the media and picture trash pages, the picture gallery, the image
-   picker and the media list. Data repair in the same job: the carol service
-   event now points at the working Blob copy of the same photo, and two broken
-   duplicate picture rows were removed. Production now reports zero failed image
-   requests and zero broken images.
-3. Progress log (`8da27a6`): this file, with the earlier notes kept below.
-4. UI audit fixes (`2746cd6`): header fits at tight widths, 44px tap targets,
-   hymn search and jump, single-heading 404, contrast sweep, contact page empty
-   state with directions, back-to-top hidden on phones, sticky fix.
-5. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
-6. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
-7. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
-8. AI translation drafts (`f291ecf`): Groq button on event and media forms.
-9. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
-10. Internet Archive media (`b9b31d1`): CSP and image allowlist.
-11. Hymns import: 98 hymns live, 9 numbers absent from the source.
-12. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
+1. Admin dark mode (`bde98e6`): full dark theme across all admin pages.
+   `darkMode: 'class'` in tailwind config, dark shell on the gated layout,
+   glass-morphism header with backdrop blur, redesigned dashboard with gradient
+   accent bars, stat cards with stagger entrance animations (Emil Kowalski
+   principles: custom easing curves, scale-on-press button feedback, hover
+   lift, reduced-motion support). 314 class replacements across 30+ admin
+   components and pages converted ink-based colors to white-based for dark
+   backgrounds. `admin.css` provides shared animation utilities.
+2. Admin contrast sweep (`1968ce3` follow-on): 87 replacements across admin
+   pages and components changed `text-ink/20|40|50` to `/70`,
+   `text-brand-red` to `text-accent`, `bg-brand-red` fills to `bg-accent`,
+   `bg-brand-magenta` fills to `bg-brand-magentaDark`, and bumped tinted
+   badge backgrounds from `/10` to `/15`. Reduced contrast findings from 62
+   to 2.
+3. Admin tap targets: dashboard inline links, hymns edit/delete buttons
+   (196 instances), back links (10 instances), and events list actions all
+   get `min-h-[24px] inline-flex items-center`. Hymns `edit`/`delete`
+   buttons now 24px tall.
+4. Admin header redesign: thinner (h-14), glass backdrop-blur-xl, gradient
+   logo badge, lighter typography, external-link icon for "View site".
+5. Dashboard redesign: hero with church name, colorful quick-action pills
+   with gradient shadows, 2x4 stat card grid with count badges and colored
+   top bars, activity feeds with proper divider-based rows and empty states.
+6. Empty page next step (`adf29bd`): `EmptyState` gets optional action prop,
+   shared `EmptyStateCta` renders a 44px "Plan a visit" button. Events,
+   records, Bible Study and welcome messages now offer a next step in the
+   page language instead of a dead end.
+7. Broken image fix (`1968ce3`): `components/media-frame.tsx` hides failed
+   photos on public pages and shows a labelled placeholder in admin.
+8. Progress log (`8da27a6`): this file, with earlier notes kept below.
+9. UI audit fixes (`2746cd6`): header fit, 44px tap targets, hymn search and
+   jump, single-heading 404, contrast sweep, contact page empty state,
+   back-to-top hidden on phones, sticky fix.
+10. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
+11. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
+12. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
+13. AI translation drafts (`f291ecf`): Groq button on event and media forms.
+14. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
+15. Internet Archive media (`b9b31d1`): CSP and image allowlist.
+16. Hymns import: 98 hymns live, 9 numbers absent from the source.
+17. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
     hymns/leaders/settings tables.
 
 ## In progress
 
-Nothing in flight. The image fix (`1968ce3`), the empty page next step
-(`adf29bd`) and this log update (`f7896a1`) are pushed, deployed and verified in
-production: 14 paths checked, 0 failures.
+Nothing in flight. The admin contrast sweep, tap target fixes, header redesign,
+dashboard overhaul and dark mode conversion (`bde98e6`) are committed locally and
+not yet pushed. Lint passes, build passes. After push, deploy to Vercel and
+verify the admin screens render correctly in dark mode.
 
 ## Next
 
-1. Audit the admin screens for contrast, tap targets, keyboard focus and empty
-   states, the same way the public pages were audited, then fix what fails.
-2. Check the remaining public pages the first audit did not open: `/yo/...` and
-   `/pcm/...` sub pages, not just the home pages.
-3. Confirm Vercel environment variables are set (see Needs Williams).
-4. Fill `/admin/settings` and `/admin/leaders` with real content.
+1. Push `bde98e6` and confirm the Vercel deployment succeeds.
+2. Run the admin audit again on the deployed site: zero contrast failures below
+   4.5:1, all tap targets >= 24px height, zero unlabeled controls.
+3. Run a full public site audit on the deployed site to confirm no regressions
+   from the dark mode changes.
+4. Confirm Vercel environment variables are set (see Needs Williams).
+5. Fill `/admin/settings` and `/admin/leaders` with real content.
 
 ## Needs Williams
 
