@@ -230,7 +230,7 @@ export default async function AdminHome() {
               Recent Records
             </h3>
             {recentRecords.length > 0 && (
-              <Link href="/admin/records" className="text-[13px] font-medium text-brand-red hover:underline">
+              <Link href="/admin/records" className="inline-flex min-h-[24px] items-center text-[13px] font-medium text-brand-red hover:underline">
                 View all
               </Link>
             )}
@@ -274,7 +274,7 @@ export default async function AdminHome() {
               Recent Media
             </h3>
             {recentMedia.length > 0 && (
-              <Link href="/admin/media" className="text-[13px] font-medium text-brand-red hover:underline">
+              <Link href="/admin/media" className="inline-flex min-h-[24px] items-center text-[13px] font-medium text-brand-red hover:underline">
                 View all
               </Link>
             )}
@@ -318,7 +318,7 @@ export default async function AdminHome() {
               Upcoming
             </h3>
             {upcomingEvents.length > 0 && (
-              <Link href="/admin/events" className="text-[13px] font-medium text-brand-red hover:underline">
+              <Link href="/admin/events" className="inline-flex min-h-[24px] items-center text-[13px] font-medium text-brand-red hover:underline">
                 View all
               </Link>
             )}
