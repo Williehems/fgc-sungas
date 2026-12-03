@@ -83,14 +83,14 @@ export function AdminEventForm({
       className="space-y-6"
     >
       {apiError && (
-        <p className="rounded-md bg-brand-red/10 px-3 py-2 text-sm text-accent">
+        <p className="rounded-md bg-brand-red/20 px-3 py-2 text-sm text-white ring-1 ring-brand-red/30">
           {apiError}
         </p>
       )}
-      {error && <p className="text-sm text-accent">{error}</p>}
+      {error && <p className="text-sm text-brand-red">{error}</p>}
 
       <div className="space-y-1">
-        <label className="block text-sm font-medium text-ink">
+        <label className="block text-sm font-medium text-white">
           Title
         </label>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
@@ -106,7 +106,7 @@ export function AdminEventForm({
                 id={`title-${locale}`}
                 value={form.title[locale] ?? ""}
                 onChange={(e) => setField("title", locale, e.target.value)}
-                className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+                className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-red/60"
               />
               {locale !== "en" && (
                 <AiTranslateButton
@@ -123,7 +123,7 @@ export function AdminEventForm({
 
       <div className="space-y-1">
         <div className="flex items-center justify-between">
-          <label className="block text-sm font-medium text-ink">
+          <label className="block text-sm font-medium text-white">
             Description (optional, Markdown)
           </label>
           <div className="flex items-center gap-3">
@@ -132,14 +132,14 @@ export function AdminEventForm({
                 <button
                   type="button"
                   onClick={() => setPreview((v) => !v)}
-                  className="text-xs font-medium text-white/70 hover:text-accent"
+                  className="inline-flex min-h-[24px] items-center text-xs font-medium text-white/70 hover:text-brand-red"
                 >
                   {preview ? "Hide preview" : "Preview"}
                 </button>
                 <button
                   type="button"
                   onClick={clearDescription}
-                  className="text-xs text-white/70 hover:text-accent underline"
+                  className="inline-flex min-h-[24px] items-center text-xs text-white/70 hover:text-brand-red underline"
                 >
                   remove
                 </button>
@@ -148,7 +148,7 @@ export function AdminEventForm({
               <button
                 type="button"
                 onClick={enableDescription}
-                className="text-xs text-white/70 hover:text-accent underline"
+                className="inline-flex min-h-[24px] items-center text-xs text-white/70 hover:text-brand-red underline"
               >
                 + add
               </button>
@@ -172,7 +172,7 @@ export function AdminEventForm({
                     value={form.description?.[locale] ?? ""}
                     onChange={(e) => setDescriptionField(locale, e.target.value)}
                     rows={4}
-                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-goldDark/60"
+                    className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 font-mono text-sm text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-goldDark/60"
                   />
                   {locale !== "en" && (
                     <AiTranslateButton
@@ -189,7 +189,7 @@ export function AdminEventForm({
             </div>
             {preview ? (
               <div
-                className="rounded-md bg-cloud p-3 prose prose-sm max-w-none ring-1 ring-white/[0.06]"
+                className="rounded-md bg-white/[0.06] p-3 prose prose-sm prose-invert max-w-none ring-1 ring-white/[0.06]"
                 aria-label="Markdown preview of English description"
               >
                 <Markdown>{form.description?.en ?? ""}</Markdown>
@@ -200,7 +200,7 @@ export function AdminEventForm({
       </div>
       {/* Image Picker for event cover */}
       <div className="space-y-1">
-        <label className="block text-sm font-medium text-ink">Cover Image</label>
+        <label className="block text-sm font-medium text-white">Cover Image</label>
         <AdminImagePicker
           value={form.imageUrl ?? ""}
           onChange={(url) => onChange({ ...form, imageUrl: url })}
@@ -212,7 +212,7 @@ export function AdminEventForm({
         <div className="space-y-1">
           <label
             htmlFor="eventDate"
-            className="block text-sm font-medium text-ink"
+            className="block text-sm font-medium text-white"
           >
             Event date &amp; time
           </label>
@@ -223,12 +223,12 @@ export function AdminEventForm({
             onChange={(e) =>
               onChange({ ...form, eventDate: fromLagosInput(e.target.value) })
             }
-            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
+            className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 focus:ring-brand-red/60"
           />
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="location" className="block text-sm font-medium text-ink">
+          <label htmlFor="location" className="block text-sm font-medium text-white">
             Location
           </label>
           <input
@@ -236,7 +236,7 @@ export function AdminEventForm({
             value={form.location ?? ""}
             onChange={(e) => onChange({ ...form, location: e.target.value })}
             placeholder="e.g. Fellowship Hall"
-            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+            className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-red/60"
           />
         </div>
       </div>

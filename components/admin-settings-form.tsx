@@ -91,7 +91,7 @@ export function AdminSettingsForm({
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {FIELDS.map((field) => (
-          <label key={field.key} className="block text-sm font-medium text-ink">
+          <label key={field.key} className="block text-sm font-medium text-white">
             {field.label}
             <input
               type={field.type}
@@ -109,12 +109,12 @@ export function AdminSettingsForm({
       </div>
 
       {error && (
-        <p className="mt-4 rounded-lg bg-brand-red/10 px-3 py-2 text-sm text-accent">
+        <p className="mt-4 rounded-lg bg-brand-red/20 px-3 py-2 text-sm text-white ring-1 ring-brand-red/30">
           {error}
         </p>
       )}
       {message && (
-        <p className="mt-4 rounded-lg bg-brand-blue/10 px-3 py-2 text-sm text-brand-blue">
+        <p className="mt-4 rounded-lg bg-brand-blue/20 px-3 py-2 text-sm text-white ring-1 ring-brand-blue/30">
           {message}
         </p>
       )}

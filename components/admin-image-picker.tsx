@@ -100,11 +100,11 @@ export function AdminImagePicker({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="block text-sm font-medium text-ink">{label}</label>
+        <label className="block text-sm font-medium text-white">{label}</label>
         <button
           type="button"
           onClick={() => setManualMode((v) => !v)}
-          className="text-xs text-white/70 hover:text-accent underline"
+          className="inline-flex min-h-[24px] items-center text-xs text-white/70 hover:text-brand-red underline"
         >
           {manualMode ? "Use file uploader" : "Paste custom URL"}
         </button>
@@ -117,7 +117,7 @@ export function AdminImagePicker({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder="https://example.com/photo.jpg or /uploads/..."
-            className="block w-full rounded-md bg-cloud px-3 py-2 text-sm text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
+            className="block w-full rounded-md bg-white/[0.06] px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-brand-red/60"
           />
           <p className="text-xs text-white/70">Enter a direct image URL or relative path.</p>
         </div>
@@ -126,7 +126,7 @@ export function AdminImagePicker({
           {value ? (
             /* Selected Image Preview Card */
             <div className="relative flex items-center gap-4 rounded-xl border border-white/[0.10] bg-white/[0.03] p-3 shadow-sm">
-              <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-ink/5 ring-1 ring-white/[0.06]">
+              <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-white/[0.05] ring-1 ring-white/[0.06]">
                 <MediaFrame
                   src={value}
                   alt="Selected preview"
@@ -143,21 +143,21 @@ export function AdminImagePicker({
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploading}
-                    className="rounded bg-ink/5 px-2.5 py-1 text-xs font-medium text-white hover:bg-ink/10 transition-colors"
+                    className="rounded bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-white hover:bg-white/10 transition-colors"
                   >
                     Change photo
                   </button>
                   <button
                     type="button"
                     onClick={openLibrary}
-                    className="rounded bg-ink/5 px-2.5 py-1 text-xs font-medium text-white hover:bg-ink/10 transition-colors"
+                    className="rounded bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-white hover:bg-white/10 transition-colors"
                   >
                     Choose from library
                   </button>
                   <button
                     type="button"
                     onClick={() => onChange("")}
-                    className="rounded px-2.5 py-1 text-xs font-medium text-accent hover:bg-brand-red/10 transition-colors"
+                    className="rounded px-2.5 py-1 text-xs font-medium text-brand-red hover:bg-brand-red/10 transition-colors"
                   >
                     Remove
                   </button>
@@ -169,9 +169,9 @@ export function AdminImagePicker({
             <div
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleDrop}
-              className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-ink/20 bg-ink/[0.01] p-6 text-center hover:border-brand-red/40 hover:bg-brand-red/[0.02] transition-colors"
+              className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/15 bg-white/[0.02] p-6 text-center hover:border-brand-red/40 hover:bg-brand-red/[0.02] transition-colors"
             >
-              <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-ink/5 text-white/70">
+              <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.05] text-white/70">
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -188,9 +188,9 @@ export function AdminImagePicker({
                 </svg>
               </div>
 
-              <p className="text-xs font-medium text-ink">
+              <p className="text-xs font-medium text-white">
                 {uploading ? (
-                  <span className="text-accent font-semibold animate-pulse">
+                  <span className="text-brand-red font-semibold animate-pulse">
                     Uploading picture…
                   </span>
                 ) : (
@@ -199,7 +199,7 @@ export function AdminImagePicker({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="text-accent font-semibold hover:underline"
+                      className="inline-flex min-h-[24px] items-center text-brand-red font-semibold hover:underline"
                     >
                       browse files
                     </button>
@@ -236,12 +236,13 @@ export function AdminImagePicker({
             ref={fileInputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp,image/gif"
+            aria-label="Upload a picture file"
             onChange={handleFileSelect}
             className="hidden"
           />
 
           {error && (
-            <p className="mt-1.5 text-xs text-accent font-medium">{error}</p>
+            <p className="mt-1.5 text-xs text-brand-red font-medium">{error}</p>
           )}
           {helperText && !error && (
             <p className="mt-1 text-xs text-white/70">{helperText}</p>
@@ -252,7 +253,7 @@ export function AdminImagePicker({
       {/* Library Selection Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
         >
@@ -260,7 +261,7 @@ export function AdminImagePicker({
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
               <div>
-                <h3 className="text-base font-semibold text-ink">
+                <h3 className="text-base font-semibold text-white">
                   Select Picture from Library
                 </h3>
                 <p className="text-xs text-white/70">
@@ -273,7 +274,9 @@ export function AdminImagePicker({
                 className="rounded-lg p-1.5 text-white/70 hover:bg-white/[0.05] hover:text-white transition-colors"
                 aria-label="Close modal"
               >
-                ✕
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                  <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+                </svg>
               </button>
             </div>
 
@@ -294,7 +297,7 @@ export function AdminImagePicker({
                       setModalOpen(false);
                       fileInputRef.current?.click();
                     }}
-                    className="mt-2 text-xs font-semibold text-accent hover:underline"
+                    className="mt-2 text-xs font-semibold text-brand-red hover:underline"
                   >
                     Upload a picture now
                   </button>
@@ -309,7 +312,7 @@ export function AdminImagePicker({
                         onChange(pic.url);
                         setModalOpen(false);
                       }}
-                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/[0.08] bg-ink/5 text-left focus:outline-none focus:ring-2 focus:ring-brand-red"
+                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.05] text-left focus:outline-none focus:ring-2 focus:ring-brand-red"
                     >
                       <MediaFrame
                         src={pic.url}
@@ -319,7 +322,7 @@ export function AdminImagePicker({
                         fallback="placeholder"
                         placeholderLabel="File missing"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
                         <span className="text-[11px] text-white truncate font-medium">
                           {pic.title || pic.filename}
                         </span>

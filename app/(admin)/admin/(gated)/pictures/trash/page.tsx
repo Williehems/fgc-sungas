@@ -21,10 +21,10 @@ export default async function AdminPicturesTrashPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-display text-ink">Pictures — Trash</h1>
+        <h1 className="text-2xl font-display text-white">Pictures — Trash</h1>
         <Link
           href="/admin/pictures"
-          className="text-sm text-white/70 hover:text-accent"
+          className="inline-flex min-h-[24px] items-center text-sm text-white/70 hover:text-brand-red"
         >
           ← Back to Pictures Gallery
         </Link>
@@ -39,7 +39,7 @@ export default async function AdminPicturesTrashPage() {
               key={pic.id}
               className="flex flex-col overflow-hidden rounded-xl bg-white/[0.03] ring-1 ring-white/[0.06] p-3 shadow-sm"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-ink/5 mb-3">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-white/[0.05] mb-3">
                 <MediaFrame
                   src={pic.url}
                   alt={pic.title || pic.filename}
@@ -68,7 +68,7 @@ export default async function AdminPicturesTrashPage() {
                     <input type="hidden" name="csrf" value={csrfToken} />
                     <button
                       type="submit"
-                      className="text-accent hover:underline font-medium"
+                      className="inline-flex min-h-[24px] items-center text-brand-red hover:underline font-medium"
                     >
                       Restore
                     </button>

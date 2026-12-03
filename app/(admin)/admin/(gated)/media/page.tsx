@@ -26,7 +26,7 @@ export default async function AdminMediaPage({
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-display text-ink">Media</h1>
+          <h1 className="text-2xl font-display text-white">Media</h1>
           <p className="text-xs text-white/70 mt-0.5">
             Manage audio recordings, welcome messages, and sermon media.
           </p>
@@ -34,9 +34,9 @@ export default async function AdminMediaPage({
         <div className="flex items-center gap-3">
           <Link
             href="/admin/media/trash"
-            className="rounded-lg border border-white/[0.10] px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/[0.05] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.10] px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/[0.05] hover:text-white transition-colors"
           >
-            🗑 Trash
+            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13a2 2 0 002 2h6a2 2 0 002-2l1-13" /></svg> Trash
           </Link>
           <Link
             href="/admin/media/new"

@@ -87,15 +87,15 @@ export default function AdminEventEdit({
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-display text-ink">Edit event</h1>
+        <h1 className="text-2xl font-display text-white">Edit event</h1>
         <div className="flex gap-3 text-sm">
           <Link
             href={`/admin/events/${id}`}
-            className="text-white/70 hover:text-accent"
+            className="text-white/70 hover:text-brand-red"
           >
             ← View
           </Link>
-          <Link href="/admin/events" className="text-white/70 hover:text-accent">
+          <Link href="/admin/events" className="text-white/70 hover:text-brand-red">
             Events
           </Link>
         </div>

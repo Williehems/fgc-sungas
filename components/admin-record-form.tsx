@@ -73,14 +73,14 @@ export function AdminRecordForm({
       className="space-y-6"
     >
       {apiError && (
-        <p className="rounded-md bg-brand-red/10 px-3 py-2 text-sm text-accent">
+        <p className="rounded-md bg-brand-red/20 px-3 py-2 text-sm text-white ring-1 ring-brand-red/30">
           {apiError}
         </p>
       )}
-      {error && <p className="text-sm text-accent">{error}</p>}
+      {error && <p className="text-sm text-brand-red">{error}</p>}
 
       <div className="space-y-1">
-        <label htmlFor="type" className="block text-sm font-medium text-ink">
+        <label htmlFor="type" className="block text-sm font-medium text-white">
           Type
         </label>
         <select
@@ -89,7 +89,7 @@ export function AdminRecordForm({
           onChange={(e) =>
             onChange({ ...form, type: e.target.value as RecordType })
           }
-          className="block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
+          className="block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 focus:ring-brand-red/60"
         >
           {TYPE_OPTIONS.map((t) => (
             <option key={t} value={t}>
@@ -102,14 +102,14 @@ export function AdminRecordForm({
       {(["title", "body"] as const).map((field) => (
         <div key={field} className="space-y-1">
           <div className="flex items-center justify-between">
-            <label className="block text-sm font-medium text-ink">
+            <label className="block text-sm font-medium text-white">
               {field === "title" ? "Title" : "Body (Markdown)"}
             </label>
             {field === "body" ? (
               <button
                 type="button"
                 onClick={() => setPreview((v) => !v)}
-                className="text-xs font-medium text-white/70 hover:text-accent"
+                className="inline-flex min-h-[24px] items-center text-xs font-medium text-white/70 hover:text-brand-red"
               >
                 {preview ? "Hide preview" : "Preview"}
               </button>
@@ -130,14 +130,14 @@ export function AdminRecordForm({
                     value={form[field][locale] ?? ""}
                     onChange={(e) => setField(field, locale, e.target.value)}
                     rows={5}
-                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+                    className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 font-mono text-sm text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-red/60"
                   />
                 ) : (
                   <input
                     id={`${field}-${locale}`}
                     value={form[field][locale] ?? ""}
                     onChange={(e) => setField(field, locale, e.target.value)}
-                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+                    className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-red/60"
                   />
                 )}
                 {locale !== "en" ? (
@@ -153,7 +153,7 @@ export function AdminRecordForm({
           </div>
           {field === "body" && preview ? (
             <div
-              className="rounded-md bg-cloud p-3 prose prose-sm max-w-none"
+              className="rounded-md bg-white/[0.06] p-3 prose prose-sm prose-invert max-w-none"
               aria-label="Markdown preview of English body"
             >
               <Markdown>{form.body.en ?? ""}</Markdown>
@@ -171,7 +171,7 @@ export function AdminRecordForm({
       />
 
       <div className="space-y-1">
-        <label htmlFor="videoUrl" className="block text-sm font-medium text-ink">
+        <label htmlFor="videoUrl" className="block text-sm font-medium text-white">
           Sermon Video URL (optional)
         </label>
         <input
@@ -180,7 +180,7 @@ export function AdminRecordForm({
           value={form.videoUrl ?? ""}
           onChange={(e) => onChange({ ...form, videoUrl: e.target.value })}
           placeholder="https://archive.org/download/item/file.mp4"
-          className="block w-full rounded-md bg-cloud px-3 py-2 text-sm text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+          className="block w-full rounded-md bg-white/[0.06] px-3 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-red/60"
         />
         <p className="text-xs text-white/70">
           Direct MP4 link, for example an Internet Archive item file. Leave it
@@ -192,7 +192,7 @@ export function AdminRecordForm({
         <div className="space-y-1">
           <label
             htmlFor="date"
-            className="block text-sm font-medium text-ink"
+            className="block text-sm font-medium text-white"
           >
             Date
           </label>
@@ -201,7 +201,7 @@ export function AdminRecordForm({
             type="date"
             value={form.date}
             onChange={(e) => onChange({ ...form, date: e.target.value })}
-            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
+            className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 focus:ring-brand-red/60"
           />
         </div>
         <div className="flex items-end">

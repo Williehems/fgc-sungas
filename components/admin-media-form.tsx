@@ -122,16 +122,16 @@ export function AdminMediaForm({
       className="space-y-6"
     >
       {apiError && (
-        <p className="rounded-md bg-brand-red/10 px-3 py-2 text-sm text-accent">
+        <p className="rounded-md bg-brand-red/20 px-3 py-2 text-sm text-white ring-1 ring-brand-red/30">
           {apiError}
         </p>
       )}
-      {error && <p className="text-sm text-accent">{error}</p>}
+      {error && <p className="text-sm text-brand-red">{error}</p>}
 
       <div className="space-y-1">
         <label
           htmlFor="category"
-          className="block text-sm font-medium text-ink"
+          className="block text-sm font-medium text-white"
         >
           Category
         </label>
@@ -141,7 +141,7 @@ export function AdminMediaForm({
           onChange={(e) =>
             onChange({ ...form, category: e.target.value as MediaCategory })
           }
-          className="block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
+          className="block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 focus:ring-brand-red/60"
         >
           {CATEGORY_OPTIONS.map((c) => (
             <option key={c} value={c}>
@@ -152,7 +152,7 @@ export function AdminMediaForm({
       </div>
 
       <div className="space-y-1">
-        <label className="block text-sm font-medium text-ink">
+        <label className="block text-sm font-medium text-white">
           Title
         </label>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
@@ -168,7 +168,7 @@ export function AdminMediaForm({
                 id={`title-${locale}`}
                 value={form.title[locale] ?? ""}
                 onChange={(e) => setField("title", locale, e.target.value)}
-                className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+                className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-red/60"
               />
               {locale !== "en" && (
                 <AiTranslateButton
@@ -184,7 +184,7 @@ export function AdminMediaForm({
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="mediaUrl" className="block text-sm font-medium text-ink">
+        <label htmlFor="mediaUrl" className="block text-sm font-medium text-white">
           Media URL
         </label>
         <input
@@ -192,13 +192,13 @@ export function AdminMediaForm({
           value={form.mediaUrl ?? ""}
           onChange={(e) => onChange({ ...form, mediaUrl: e.target.value })}
           placeholder="https://www.dropbox.com/s/..."
-          className="block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-red/60"
+          className="block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-red/60"
         />
         <div className="flex flex-wrap items-center gap-3">
           <label
             className={cn(
               "cursor-pointer rounded-md bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white ring-1 ring-white/[0.08]",
-              "hover:bg-ink/[0.08] focus-within:ring-2 focus-within:ring-brand-magenta/50",
+              "hover:bg-white/10 focus-within:ring-2 focus-within:ring-brand-magenta/50",
               uploading && "pointer-events-none opacity-60",
             )}
           >
@@ -212,7 +212,7 @@ export function AdminMediaForm({
             {uploading ? "Uploading..." : "Upload audio or PDF"}
           </label>
           {uploadError && (
-            <span className="text-xs text-accent">{uploadError}</span>
+            <span className="text-xs text-brand-red">{uploadError}</span>
           )}
         </div>
         <p className="text-xs text-white/70">
@@ -223,7 +223,7 @@ export function AdminMediaForm({
 
       <div className="space-y-1">
         <div className="flex items-center justify-between">
-          <label className="block text-sm font-medium text-ink">
+          <label className="block text-sm font-medium text-white">
             Description (optional, Markdown)
           </label>
           <div className="flex items-center gap-3">
@@ -232,14 +232,14 @@ export function AdminMediaForm({
                 <button
                   type="button"
                   onClick={() => setPreview((v) => !v)}
-                  className="text-xs font-medium text-white/70 hover:text-accent"
+                  className="inline-flex min-h-[24px] items-center text-xs font-medium text-white/70 hover:text-brand-red"
                 >
                   {preview ? "Hide preview" : "Preview"}
                 </button>
                 <button
                   type="button"
                   onClick={clearDescription}
-                  className="text-xs text-white/70 hover:text-accent underline"
+                  className="inline-flex min-h-[24px] items-center text-xs text-white/70 hover:text-brand-red underline"
                 >
                   remove
                 </button>
@@ -248,7 +248,7 @@ export function AdminMediaForm({
               <button
                 type="button"
                 onClick={enableDescription}
-                className="text-xs text-white/70 hover:text-accent underline"
+                className="inline-flex min-h-[24px] items-center text-xs text-white/70 hover:text-brand-red underline"
               >
                 + add
               </button>
@@ -272,7 +272,7 @@ export function AdminMediaForm({
                     value={form.description?.[locale] ?? ""}
                     onChange={(e) => setDescriptionField(locale, e.target.value)}
                     rows={3}
-                    className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 font-mono text-sm text-white ring-1 ring-ink/20 placeholder:text-ink/30 focus:ring-brand-blue/60"
+                    className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 font-mono text-sm text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-blue/60"
                   />
                   {locale !== "en" && (
                     <AiTranslateButton
@@ -289,7 +289,7 @@ export function AdminMediaForm({
             </div>
             {preview ? (
               <div
-                className="rounded-md bg-cloud p-3 prose prose-sm max-w-none ring-1 ring-white/[0.06]"
+                className="rounded-md bg-white/[0.06] p-3 prose prose-sm prose-invert max-w-none ring-1 ring-white/[0.06]"
                 aria-label="Markdown preview of English description"
               >
                 <Markdown>{form.description?.en ?? ""}</Markdown>
@@ -301,7 +301,7 @@ export function AdminMediaForm({
 
       <div className="grid grid-cols-2 gap-4 sm:max-w-xs">
         <div className="space-y-1">
-          <label htmlFor="date" className="block text-sm font-medium text-ink">
+          <label htmlFor="date" className="block text-sm font-medium text-white">
             Date
           </label>
           <input
@@ -309,7 +309,7 @@ export function AdminMediaForm({
             type="date"
             value={form.date}
             onChange={(e) => onChange({ ...form, date: e.target.value })}
-            className="mt-1 block w-full rounded-md bg-cloud px-3 py-2 text-white ring-1 ring-ink/20 focus:ring-brand-red/60"
+            className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 focus:ring-brand-red/60"
           />
         </div>
         <div className="flex items-end">

@@ -28,10 +28,10 @@ export default async function AdminEventsTrashPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-display text-ink">Events — Trash</h1>
+        <h1 className="text-2xl font-display text-white">Events — Trash</h1>
         <Link
           href="/admin/events"
-          className="text-sm text-white/70 hover:text-accent"
+          className="inline-flex min-h-[24px] items-center text-sm text-white/70 hover:text-brand-red"
         >
           ← Back to Events
         </Link>
@@ -61,12 +61,12 @@ export default async function AdminEventsTrashPage() {
                     <input type="hidden" name="csrf" value={csrfToken} />
                     <button
                       type="submit"
-                      className="text-accent hover:underline"
+                      className="inline-flex min-h-[24px] items-center text-brand-red hover:underline"
                     >
                       Restore
                     </button>
                   </form>
-                  <span className="text-ink/30" aria-hidden>
+                  <span className="text-white/50" aria-hidden>
                     ·
                   </span>
                   <AdminDeleteConfirm
@@ -77,7 +77,7 @@ export default async function AdminEventsTrashPage() {
                   />
                 </span>
               </div>
-              <h2 className="mt-1 text-ink">
+              <h2 className="mt-1 text-white">
                 {pickLocale(event.title, "en")}
               </h2>
             </li>
