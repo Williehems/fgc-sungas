@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
 import { EmptyState } from "@/components/empty-state";
+import { MediaFrame } from "@/components/media-frame";
 import type { PictureCategory, PictureRow } from "@/lib/queries";
 
 interface AdminPicturesGalleryProps {
@@ -335,11 +336,13 @@ export function AdminPicturesGallery({
             >
               {/* Thumbnail Container */}
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-ink/5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <MediaFrame
                   src={pic.url}
                   alt={pic.alt || pic.title || pic.filename}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="h-full w-full"
+                  imgClassName="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  fallback="placeholder"
+                  placeholderLabel="Picture file is missing"
                 />
 
                 {/* Top Badge */}
@@ -440,11 +443,14 @@ export function AdminPicturesGallery({
 
             {/* Modal Image Display */}
             <div className="flex flex-1 items-center justify-center overflow-hidden bg-ink/5 p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <MediaFrame
+                key={activePreview.id}
                 src={activePreview.url}
                 alt={activePreview.alt || activePreview.title}
-                className="max-h-[60vh] max-w-full rounded-lg object-contain shadow-md"
+                className="flex w-full items-center justify-center"
+                imgClassName="max-h-[60vh] max-w-full rounded-lg object-contain shadow-md"
+                fallback="placeholder"
+                placeholderLabel="Picture file is missing"
               />
             </div>
 

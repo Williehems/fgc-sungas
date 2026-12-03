@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Markdown } from "@/components/markdown";
+import { MediaFrame } from "@/components/media-frame";
 import { formatDay } from "@/lib/dates";
 import { pickLocale } from "@/lib/i18n-content";
 import { buildPageMetadata } from "@/lib/metadata";
@@ -68,14 +69,11 @@ export default async function RecordPage({
       </Link>
 
       {record.image_url && (
-        <div className="fade-in mt-6 overflow-hidden rounded-2xl ring-1 ring-ink/10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={record.image_url}
-            alt=""
-            className="h-auto w-full object-cover"
-          />
-        </div>
+        <MediaFrame
+          src={record.image_url}
+          className="fade-in mt-6 overflow-hidden rounded-2xl ring-1 ring-ink/10"
+          imgClassName="h-auto w-full object-cover"
+        />
       )}
 
       <header className="fade-in mt-6">
