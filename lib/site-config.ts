@@ -40,7 +40,7 @@ export const siteConfig = {
   // Real Google Maps pin for the church ("Foursquare Gospel Church, Sungas").
   // Coordinates are taken from the church's own Maps place so the embedded map
   // lands on the building itself, not a fuzzy address match. `url` is the short
-  // link the church shared, used for the "open in Maps" / directions affordance.
+  // link the church shared, used for the map card's "open in Maps" button.
   map: {
     lat: 6.5338921,
     lng: 3.3868083,

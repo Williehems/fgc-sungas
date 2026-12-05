@@ -39,6 +39,7 @@ export function SiteFooter({ contact }: { contact?: Social }) {
   const th = useTranslations("hero");
   const tsite = useTranslations("site");
   const tc = useTranslations("contact");
+  const tn = useTranslations("nav");
   const year = new Date().getFullYear();
   const links = connectLinks(contact ?? siteConfig.social);
   const locale = useLocale();
@@ -100,7 +101,16 @@ export function SiteFooter({ contact }: { contact?: Social }) {
         <div>
           <h2 className="mb-2 font-serif text-base">{tf("connectHeading")}</h2>
           {links.length === 0 ? (
-            <p className="text-sm text-cloud/80">{tc("empty")}</p>
+            <div>
+              <p className="text-sm text-cloud/80">{tc("empty")}</p>
+              <Link
+                href="/contact"
+                className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-cloud transition hover:text-white"
+              >
+                {tn("contact")}
+                <span aria-hidden>&rarr;</span>
+              </Link>
+            </div>
           ) : (
             <ul className="space-y-2 text-sm text-cloud/80">
               {links.map((l) => {

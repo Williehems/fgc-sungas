@@ -15,9 +15,20 @@ export function EmptyState({
     <div className="mx-auto max-w-xl rounded-3xl bg-white px-6 py-12 text-center shadow-lg shadow-ink/5 ring-1 ring-ink/10 dark:bg-white/[0.03] dark:shadow-none dark:ring-white/10">
       <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-white shadow-md shadow-ink/10 dark:shadow-none">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden className="h-7 w-7">
-          <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" />
           <path
-            d="m20 20-3.5-3.5"
+            d="M4 8h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="m5 8 1.8-4h10.4L19 8"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M10 12.5h4"
             stroke="currentColor"
             strokeWidth="1.8"
             strokeLinecap="round"

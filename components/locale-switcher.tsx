@@ -16,7 +16,7 @@ const shortLabel: Record<string, string> = {
   pcm: "PCM",
 };
 
-export function LocaleSwitcher() {
+export function LocaleSwitcher({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("localeSwitcher");
   const active = useLocale();
   // Locale-stripped, so switching keeps the visitor on the same page.
@@ -34,6 +34,7 @@ export function LocaleSwitcher() {
             key={l}
             href={pathname}
             locale={l}
+            onClick={onNavigate}
             aria-current={isActive ? "true" : undefined}
             className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 py-1 text-xs font-semibold tracking-wider transition xl:min-h-[36px] xl:min-w-[36px] ${
               isActive

@@ -62,53 +62,55 @@ export default async function EventsPage({
               return (
                 <li
                   key={event.id}
-                  className="rounded-3xl bg-white p-5 shadow-lg shadow-ink/5 ring-1 ring-ink/10 sm:p-6"
+                  className="overflow-hidden rounded-3xl bg-white shadow-lg shadow-ink/5 ring-1 ring-ink/10"
                 >
-                  {event.image_url && (
-                    <MediaFrame
-                      src={event.image_url}
-                      className="mb-4 -mx-5 -mt-5 sm:-mx-6 sm:-mt-6 aspect-[2/1] w-[calc(100%+2.5rem)] sm:w-[calc(100%+3rem)] overflow-hidden bg-ink/5"
-                      imgClassName="h-full w-full object-cover"
-                    />
-                  )}
+                  <div className="flex flex-col sm:flex-row">
+                    {event.image_url && (
+                      <MediaFrame
+                        src={event.image_url}
+                        className="aspect-[4/5] w-full shrink-0 overflow-hidden bg-ink/[0.04] sm:w-[42%]"
+                        imgClassName="h-full w-full object-cover"
+                      />
+                    )}
 
-                  <div>
-                    {/* The date leads: it is the one thing a visitor is scanning for. */}
-                    <time
-                      dateTime={event.event_date}
-                      className="font-accent italic text-accent"
-                    >
-                      {formatDateTime(event.event_date, activeLocale)}
-                    </time>
+                    <div className="flex flex-1 flex-col justify-center p-5 sm:p-7">
+                      {/* The date leads: it is the one thing a visitor is scanning for. */}
+                      <time
+                        dateTime={event.event_date}
+                        className="font-accent italic text-accent"
+                      >
+                        {formatDateTime(event.event_date, activeLocale)}
+                      </time>
 
-                    <h2 className="mt-1.5 text-balance display text-xl leading-snug text-ink">
-                      {pickLocale(event.title, activeLocale)}
-                    </h2>
+                      <h2 className="mt-1.5 text-balance display text-2xl leading-snug text-ink sm:text-[1.75rem]">
+                        {pickLocale(event.title, activeLocale)}
+                      </h2>
 
-                    {event.location ? (
-                      <p className="mt-2 flex items-start gap-1.5 text-sm text-ink/65">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={1.75}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="mt-0.5 h-4 w-4 shrink-0 text-ink/40"
-                          aria-hidden
-                        >
-                          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                          <circle cx="12" cy="10" r="3" />
-                        </svg>
-                        {event.location}
-                      </p>
-                    ) : null}
+                      {event.location ? (
+                        <p className="mt-2 flex items-start gap-1.5 text-sm text-ink/65">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={1.75}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-ink/40"
+                            aria-hidden
+                          >
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                          {event.location}
+                        </p>
+                      ) : null}
 
-                    {description ? (
-                      <div className="mt-3">
-                        <Markdown>{description}</Markdown>
-                      </div>
-                    ) : null}
+                      {description ? (
+                        <div className="mt-3">
+                          <Markdown>{description}</Markdown>
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
                 </li>
               );
