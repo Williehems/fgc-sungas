@@ -85,7 +85,9 @@ export function SiteHeader() {
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
-            <LocaleSwitcher />
+            <div className="hidden xl:block">
+              <LocaleSwitcher />
+            </div>
             <Link href="/visit" className="btn-donate hidden sm:inline-flex">
               {t("hero.ctaPrimary")}
             </Link>
@@ -111,13 +113,16 @@ export function SiteHeader() {
           </div>
         </div>
 
-        {/* Mobile panel: vertical nav revealed by the burger, lg hides it. */}
+        {/* Mobile panel: vertical nav revealed by the burger, xl hides it. */}
         {menuOpen ? (
-          <div id="mobile-nav" className="border-t border-white/10 pb-5 pt-3 animate-in fade-in duration-200 xl:hidden">
+          <div id="mobile-nav" className="max-h-[calc(100dvh-4.75rem)] overflow-y-auto overscroll-contain border-t border-white/10 pb-5 pt-3 animate-in fade-in duration-200 xl:hidden">
+            <div className="mb-3 flex border-b border-white/10 pb-3">
+              <LocaleSwitcher onNavigate={() => setMenuOpen(false)} />
+            </div>
             <SiteNav variant="mobile" onNavigate={() => setMenuOpen(false)} />
             <Link
               href="/visit"
-              className="btn-donate mt-4 w-full justify-center text-center shadow-md sm:hidden"
+              className="btn-donate mt-4 min-h-[44px] w-full justify-center text-center shadow-md sm:hidden"
               onClick={() => setMenuOpen(false)}
             >
               {t("hero.ctaPrimary")}

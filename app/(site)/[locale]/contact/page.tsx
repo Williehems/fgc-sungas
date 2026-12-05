@@ -58,10 +58,6 @@ export default async function ContactPage({
   const t = await getTranslations({ locale, namespace: "contact" });
   const th = await getTranslations({ locale, namespace: "hero" });
   const links = contactLinks(await getContactSettings());
-  const addressQuery = encodeURIComponent(
-    `${siteConfig.address.line}, ${siteConfig.address.city}, ${siteConfig.address.country}`,
-  );
-  const directionsHref = `https://www.google.com/maps/search/?api=1&query=${addressQuery}`;
 
   return (
     <>
@@ -122,17 +118,6 @@ export default async function ContactPage({
 
       <div className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:pb-24 sm:px-6 lg:px-8">
         <MapEmbed title={siteConfig.name} />
-        <div className="mt-4 flex justify-center">
-          <a
-            href={directionsHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand-blue underline decoration-brand-blue/30 underline-offset-4 transition hover:decoration-brand-blue"
-          >
-            {t("directions")}
-            <span aria-hidden>&rarr;</span>
-          </a>
-        </div>
       </div>
     </>
   );

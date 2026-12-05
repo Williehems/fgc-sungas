@@ -30,20 +30,37 @@ export function formatDay(isoDay: string, locale: Locale): string {
 }
 
 /**
- * Format an instant (an event's start) in Lagos time, which is the only time
- * that matters to someone deciding whether they can be there.
+ * Format an instant (an event's start) in Lagos time on a 12-hour clock, which
+ * is the only time that matters to someone deciding whether they can be there.
  */
 export function formatDateTime(iso: string, locale: Locale): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
 
-  return new Intl.DateTimeFormat(intlLocale[locale] ?? "en-NG", {
+  const formatter = new Intl.DateTimeFormat(intlLocale[locale] ?? "en-NG", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    hour12: true,
     timeZone: "Africa/Lagos",
-  }).format(date);
+  });
+
+  const formatted = formatter.format(date);
+
+  // en-NG renders a lowercase day period ("4:00 pm"); the printed flyers and
+  // the service times in lib/site-config.ts read "4:00 PM". Uppercase only the
+  // day period, never the rest of the string. Yoruba is left alone: its day
+  // period is a word ("Ọ̀sán" = afternoon), not an am/pm marker.
+  if (locale === "yo") return formatted;
+
+  const dayPeriod = formatter
+    .formatToParts(date)
+    .find((part) => part.type === "dayPeriod")?.value;
+
+  if (!dayPeriod) return formatted;
+
+  return formatted.replace(dayPeriod, dayPeriod.toUpperCase());
 }

@@ -47,7 +47,7 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
           </Link>
 
           {/* Nav */}
-          <nav className="hidden md:flex items-center gap-0.5" aria-label="Admin Navigation">
+          <nav className="hidden xl:flex items-center gap-0.5" aria-label="Admin Navigation">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.href, item.exact);
               return (
@@ -94,7 +94,7 @@ export function AdminHeader({ csrfToken }: AdminHeaderProps) {
       </div>
 
       {/* Mobile nav */}
-      <div className="relative md:hidden border-t border-white/[0.06]">
+      <div className="relative xl:hidden border-t border-white/[0.06]">
         <div className="flex px-3 py-1.5 pr-8 overflow-x-auto gap-0.5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href, item.exact);
