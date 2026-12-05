@@ -1,6 +1,6 @@
 # Progress Log
 
-Last updated: 2026-12-02
+Last updated: 2026-12-05
 
 This file is the project memory. It survives context compaction. Read it first,
 update it after every finished job, and keep the evidence lines honest.
@@ -35,12 +35,12 @@ finished on a phone and on a laptop.
 - Repo: `Williehems/fgc-sungas` (GitHub)
 - Local folder: `C:\Users\willi\my-projects\fgc-8th-kadiri`
 - Branch: `fix/audit-fixes`, pushed to `origin/main`
-- Latest pushed commit: `2746cd6 fix(ui): close the audit findings across the public site`
-- Commit before it: `7c9ad79 docs: explain the sermon video URL field`
+- Latest pushed commit: `db6ebb1 fix(admin): send sign out back to the login page`
+- Commit before it: `2a4e705 fix(ui): polish public pages and finish the mobile header`
 - Live site: https://fgc-sungas.vercel.app
-- Deploy: succeeded through the GitHub push on 2026-12-02. The Vercel CLI on this
+- Deploy: succeeded through the GitHub push on 2026-12-05. The Vercel CLI on this
   machine is not logged in, so pushes are the deploy path.
-- Working tree: clean as of the start of this log.
+- Working tree: clean after the docs commit for this job.
 
 ## Evidence from the latest checks
 
@@ -69,6 +69,158 @@ All of these were run for real. Output is shortened here, not invented.
 | Empty page button click on `/yo/events` | landed on `http://localhost:3115/yo/visit` |
 | `git push origin fix/audit-fixes:main` after the two fixes | `2746cd6..f7896a1  fix/audit-fixes -> main`, deployment live 15s later |
 | Production audit, 14 paths desktop and phone | `paths checked: 14 failures: 0`, every page 200, one `h1`, overflow 0, broken images 0, console clean |
+
+## Latest job: admin audit cleared (2026-12-03, `059754f`)
+
+All 14 admin pages now pass at 1280 and 390 wide.
+
+- Contrast: `0` (was 75)
+- Tap targets: `0` (was 30)
+- Unlabeled controls: `0` (was 5)
+- Horizontal overflow: `0`
+- Page errors: `0`, including the React `#418` hydration error on `/admin/events`
+
+What changed:
+
+- Inputs were light `bg-cloud` with white text, which made them invisible. They
+  are now dark `bg-white/[0.06]` with a white ring; Markdown previews use
+  `prose-invert`.
+- Every remaining `text-ink` in admin became white. `text-accent` links became
+  `text-brand-red` (5.0:1 on near-black). Muted `/30` to `/45` text became `/55`.
+- Status badges use a `/25` tint with white text. `lib/badge.ts` gained `dark:`
+  variants, so record and media pills work on both the light public site and the
+  dark admin.
+- `EmptyState` and `MediaFrame` gained dark variants, so empty lists and missing
+  photos no longer show light-theme colours.
+- Emoji icons (camera, magnifier, clipboard, download, bin, pin, close) were
+  replaced with inline SVGs.
+- File inputs and the gallery select have accessible names. Every text-only
+  action has a 24px hit area.
+- The duplicate light-themed uploader on `/admin/pictures` was removed. The
+  gallery's own uploader is now the single upload path and refreshes the server
+  list after a successful upload.
+- `AdminDeleteConfirm` no longer steals focus when a list mounts. That bug
+  scrolled the page 93px and drew a red focus ring on `move to trash`. It still
+  focuses Cancel on open and returns focus to the trigger on close, now with
+  `preventScroll`.
+- `/admin/hymns` collapses the add/edit form behind an `Add hymn` button and
+  adds a search box, so the 98-hymn list is visible immediately. Searching
+  `grace` returned 4 rows.
+- Event timestamps render in `Africa/Lagos`, and `now` is passed from the server
+  so hydration matches.
+- The login page uses the same near-black shell as the rest of the admin.
+
+Evidence:
+
+- `npm run lint`: no output, exit 0
+- `npm run build`: exit 0, all routes generated
+- local audit 1280x900: `contrast: 0 targets: 0 labels: 0`
+- local audit 390x844: `contrast: 0 targets: 0 labels: 0`
+- screenshots: 0 console or page errors, every page one `h1`, overflow 0
+- focus test: on load `scrollY 0`; the dialog opens with `Cancel` focused; closing
+  returns focus to the trigger with `scrollY 0`
+- hymn test: 98 rows, search `grace` -> 4 rows, edit opens the form, close hides it
+- `git push origin fix/audit-fixes:main`: `d2499b4..059754f`
+
+## Follow-up: one mobile tap target and one dead event photo (2026-12-03, `05c8d5e`)
+
+- The production 390px audit found one remaining 47x20 `View all` link on the
+  dashboard. All three now carry `inline-flex min-h-[24px] items-center`
+  (`app/(admin)/admin/(gated)/page.tsx:233,277,321`). Re-audit: 0 targets at both
+  1280 and 390.
+- The live carol service event still pointed at
+  `/uploads/1796319527990-...119.jpg`, which returns 404, so `/en/events` and
+  `/yo/events` each made one failed request. The row was updated to the working
+  Vercel Blob copy
+  (`.../1796163991050-...119-GQmbhuMw6YYtt3DNOZbWQJ4KAZTSOp.jpg`, HTTP 200,
+  294,843 bytes). The duplicate row that already pointed at the Blob copy is
+  soft-deleted, so only one carol event shows.
+- The public production audit then needs a fresh run after the 60 second page
+  revalidation window.
+
+## Latest job: public polish and responsive header (2026-12-05, `2a4e705`)
+
+- Events: the carol flyer is portrait (2048x2560), so the card now uses a 4:5
+  image column above 640px and stacks on phones. The full poster is visible
+  instead of being cropped into a 2:1 strip. Event times use a 12-hour Lagos
+  clock, so the card says `4:00 PM`. (`app/(site)/[locale]/events/page.tsx`,
+  `lib/dates.ts`)
+- Contact: removed the duplicate "Get directions" link below the map. The map
+  card's "Open in Google Maps" button and the iframe remain.
+  (`app/(site)/[locale]/contact/page.tsx`, `components/map-embed.tsx`)
+- Footer: when no contact details are configured, the Connect column shows a
+  translated Contact link instead of stopping at the empty message.
+  (`components/site-footer.tsx`)
+- Empty states: the archive-box icon replaces the magnifier, which suggested a
+  search that those pages do not have. (`components/empty-state.tsx`)
+- Public header: below 1280px the language switcher moves into the burger
+  panel, so the top bar is logo, CTA and burger only. The panel scrolls when
+  the viewport is short, and its CTA is 44px tall.
+  (`components/site-header.tsx`, `components/locale-switcher.tsx`)
+- Admin header: the desktop nav starts at `xl`, so 768-1279 keeps the scroll
+  nav and `Sign out` stays visible. (`components/admin-header.tsx`)
+- Data: deleted 2 dead `/uploads` picture rows and purged 3 trashed event rows.
+  The carol event is `2026-12-20T15:00:00.000Z` (4:00 PM Lagos) and points at
+  the working Blob copy. DB now has 1 event, 1 picture, 0 records, 0 media, no
+  trashed rows. `site_settings` is still empty, so the public contact page shows
+  its Plan a Visit fallback and the footer shows the Contact link.
+
+Evidence:
+
+- `npm run lint`: exit 0, no output
+- `npm run build`: exit 0, compiled successfully, 50/50 static pages, every
+  route listed
+- local public audit, 1440x950 and 390x844, 14 paths each:
+  `checks: 28 failures: 0`. Every page 200, one `h1`, overflow 0, broken images
+  0, console and page errors 0. Event time `4:00 PM`, flyer ratio `0.8`
+  (2048x2560), directions links `0`, map iframes `1`, footer Contact on every
+  page.
+- local admin audit, 1280x900 and 390x844, 14 pages each:
+  `contrast: 0 targets: 0 labels: 0`, overflow 0, page errors 0.
+- mobile header, 320x800, 360x800, 390x844, 768x1024, 1024x800, 1279x800:
+  overflow 0, burger fully inside the viewport, switcher hidden in the top bar
+  and present in the panel, panel CTA 44.0px, panel closes after navigation. At
+  320x568 the panel scrolls (client 491, content 593) and the CTA scrolls into
+  view.
+- internal links: 30 unique same-origin links from 14 pages, 0 failures.
+- production public audit, 1440x950 and 390x844, 14 paths each:
+  `checks: 28 failures: 0`. Every page 200, one `h1`, overflow 0, broken images
+  0, console and page errors 0. Event time `4:00 PM`, flyer ratio `0.8`, map
+  iframe present, directions links 0, footer Contact on every page.
+- production header, 320x800, 360x800, 390x844, 768x1024, 1024x800, 1279x800
+  and 1280x900 on 3 pages: 21/21 pass. Overflow 0, burger fully inside, locale
+  switcher in the panel below 1280 and in the top bar at 1280, panel CTA 44px,
+  and at 320x568 the panel scrolls with the CTA fully visible.
+- production admin audit, 1280x900 and 390x844, 14 pages each: contrast 0,
+  targets 0 (573 controls), labels 0 (43 inputs), overflow 0, page errors 0,
+  every page 200 with one `h1`. Sign out inside the viewport, desktop nav
+  visible only at 1280, dashboard `Dec 20, 4:00 PM` with Events 1, Pictures 1,
+  Records 0, Media 0, no trash line. 0 failed same-origin requests.
+
+## Follow-up: Sign out returns to the login page (2026-12-05, `db6ebb1`)
+
+The production admin audit found that Sign out cleared the cookie but left the
+browser on a raw JSON page. `app/(admin)/admin/api/logout/route.ts` now sends
+browser form posts a 303 to `/admin/login` and keeps `{ ok: true }` for clients
+that explicitly accept `application/json`. The redirect target uses the request
+`Origin`, with `req.url` as a fallback, so it stays on the live host and will
+work on the custom domain.
+
+Evidence:
+
+- local: `POST /admin/api/logout` -> 303,
+  `location: http://localhost:3115/admin/login`; the final page has the password
+  input, not JSON; cookies `[]`; `/admin` redirects to `/admin/login`
+- JSON client: HTTP 200, `content-type: application/json`, body `{"ok":true}`,
+  cookies `[]`
+- `npm run lint`: exit 0
+- `npx tsc --noEmit`: exit 0
+- `npm run build`: exit 0, 50/50 static pages
+- `git push origin fix/audit-fixes:main`: `2a4e705..db6ebb1`
+- production: form POST -> 303,
+  `location: https://fgc-sungas.vercel.app/admin/login`; the login page rendered
+  with a password input, not JSON; `/admin` redirected to login; JSON client
+  returned 200 `{"ok":true}`; the `fgc_admin` cookie was absent after both paths.
 
 ## Done, newest first
 
@@ -117,33 +269,32 @@ All of these were run for real. Output is shortened here, not invented.
 
 ## In progress
 
-Nothing in flight. The admin contrast sweep, tap target fixes, header redesign,
-dashboard overhaul and dark mode conversion (`bde98e6`) are committed locally and
-not yet pushed. Lint passes, build passes. After push, deploy to Vercel and
-verify the admin screens render correctly in dark mode.
+Nothing in flight. `db6ebb1` is pushed and verified in production.
 
 ## Next
 
-1. Push `bde98e6` and confirm the Vercel deployment succeeds.
-2. Run the admin audit again on the deployed site: zero contrast failures below
-   4.5:1, all tap targets >= 24px height, zero unlabeled controls.
-3. Run a full public site audit on the deployed site to confirm no regressions
-   from the dark mode changes.
-4. Confirm Vercel environment variables are set (see Needs Williams).
-5. Fill `/admin/settings` and `/admin/leaders` with real content.
+1. Fill `/admin/settings` with contact details and `/admin/leaders` with real
+   profiles.
+2. Add the Friday and any other service names and times.
+3. Native review and translation of the missing Yoruba/Pidgin keys and the 98
+   hymns.
+4. Rotate the Neon password and confirm the Vercel environment variables.
 
 ## Needs Williams
 
-- Phone, WhatsApp, email, Facebook, YouTube links.
+- Phone, WhatsApp, email, Facebook, YouTube links. Enter them in
+  `/admin/settings`; the table is empty, so the public contact page currently
+  shows its Plan a Visit fallback.
 - Leader names, roles, short bios, and photos.
 - Friday and any other service names and times.
 - Confirmation of the Sunday service times and the church address.
 - Proofread the English hymns. Source typos seen: `discourages` (#1), `sva`
-  (#28), `BW` (#29), `truimph` (#20), `strenght` (#21).
-- The only live event, `THE KING IS BORN (carol service)` dated 2026-12-02, is
-  now in the past, so the public events page shows the empty state. Add the next
-  service dates, or delete that event if it was only a test. Its photo was
-  repaired in the image fix job: the event now points at the working Blob copy.
+  (#28), `BW` (#29), `truimph` (#20), `strenght` (#21), `NOTHINGLESS` (#35),
+  `STAND UPISTAND UP` (#39).
+- The live carol service is `THE KING IS BORN`, Sunday 20 December 2026 at
+  4:00 PM Lagos. Its location and description are empty, and the gallery holds
+  the same flyer. The flyer lists a phone number and an email; confirm whether
+  to publish them on the contact page. Add the next service dates when known.
 - The picture gallery holds a single photo. Add real church photos through
   `/admin/pictures`; uploads go to Vercel Blob and work.
 - Rotate the Neon database password that is still in git history.
@@ -159,6 +310,20 @@ verify the admin screens render correctly in dark mode.
 - `messages/pcm.json:145`: tenets intro.
 - `messages/pcm.json:40-51`: `tiles.visit`.
 - `records.video` exists in English only and falls back through `deepMerge`.
+- All 98 hymns have English title and lyrics only. `/yo/hymns` and `/pcm/hymns`
+  fall back to English; a translator needs to supply both.
+- The carol event Yoruba title `ỌBA TI BI (ìpẹ̀yà àkúnlẹ̀kùn)` is suspect;
+  confirm or replace it.
+- Yoruba is missing 16 English keys: the four Visit sections (`visit.wear*`,
+  `visit.kids*`, `visit.arrival*`, `visit.firstTime*`), `contact.directions`,
+  `records.video`, and the hymn search labels (`hymns.search`,
+  `hymns.searchPlaceholder`, `hymns.clear`, `hymns.countAll`, `hymns.showing`,
+  `hymns.noResults`). The old `tiles.visit.*` keys are unused.
+- Pidgin is missing 30 English keys: the same 16 plus 14 home page keys
+  (`home.quickLinksEyebrow`, `home.welcome*`, `home.visit*`, `home.latest*`,
+  `home.community*`).
+- `i18n/request.ts` deep-merges English under Yoruba and Pidgin, so these gaps
+  show English text, not raw keys. They need a translator, not a code change.
 
 ## Environment facts and gotchas
 
