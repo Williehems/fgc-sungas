@@ -7,6 +7,7 @@ import { AiTranslateButton } from "@/components/ai-translate-button";
 import { Markdown } from "@/components/markdown";
 import { fromLagosInput, toLagosInput } from "@/lib/datetime";
 import type { Translatable } from "@/lib/i18n-content";
+import type { EventStatus } from "@/lib/event-status";
 
 /** Shape exchanged between the admin event form and `/admin/api/events`. */
 export type EventForm = {
@@ -14,6 +15,12 @@ export type EventForm = {
   description: Translatable | null;
   /** ISO instant (`YYYY-MM-DDTHH:MM` for datetime-local). */
   eventDate: string;
+  /** ISO instant, or empty when the organiser did not enter an end time. */
+  endsAt?: string;
+  /** Lifecycle. Missing reads as scheduled. */
+  status?: EventStatus;
+  /** Optional short note shown next to the status on the public page. */
+  statusNote?: string;
   location?: string;
   imageUrl?: string;
 };
@@ -228,6 +235,41 @@ export function AdminEventForm({
         </div>
 
         <div className="space-y-1">
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="endsAt"
+              className="block text-sm font-medium text-white"
+            >
+              End time (optional)
+            </label>
+            {form.endsAt ? (
+              <button
+                type="button"
+                onClick={() => onChange({ ...form, endsAt: "" })}
+                className="inline-flex min-h-[24px] items-center text-xs text-white/70 underline hover:text-brand-red"
+              >
+                clear
+              </button>
+            ) : null}
+          </div>
+          <input
+            id="endsAt"
+            type="datetime-local"
+            value={form.endsAt ? toLagosInput(form.endsAt) : ""}
+            onChange={(e) =>
+              onChange({
+                ...form,
+                endsAt: e.target.value ? fromLagosInput(e.target.value) : "",
+              })
+            }
+            className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 focus:ring-brand-red/60"
+          />
+          <p className="text-xs text-white/55">
+            Left empty, the event stays listed for three hours after it starts.
+          </p>
+        </div>
+
+        <div className="space-y-1">
           <label htmlFor="location" className="block text-sm font-medium text-white">
             Location
           </label>
@@ -239,6 +281,45 @@ export function AdminEventForm({
             className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-red/60"
           />
         </div>
+
+        <div className="space-y-1">
+          <label htmlFor="status" className="block text-sm font-medium text-white">
+            Status
+          </label>
+          <select
+            id="status"
+            value={form.status ?? "scheduled"}
+            onChange={(e) =>
+              onChange({ ...form, status: e.target.value as EventStatus })
+            }
+            className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 focus:ring-brand-red/60"
+          >
+            <option value="scheduled">Scheduled</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="postponed">Postponed</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <label
+          htmlFor="statusNote"
+          className="block text-sm font-medium text-white"
+        >
+          Status note (optional)
+        </label>
+        <input
+          id="statusNote"
+          value={form.statusNote ?? ""}
+          onChange={(e) => onChange({ ...form, statusNote: e.target.value })}
+          maxLength={160}
+          placeholder="e.g. New date to be announced"
+          className="mt-1 block w-full rounded-md bg-white/[0.06] px-3 py-2 text-white ring-1 ring-white/10 placeholder:text-white/55 focus:ring-brand-red/60"
+        />
+        <p className="text-xs text-white/55">
+          Shown on the public page under a Cancelled or Postponed label. Leave
+          empty for a default line.
+        </p>
       </div>
 
       <div className="sm:max-w-xs">

@@ -6,6 +6,7 @@ import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
 import { EmptyState } from "@/components/empty-state";
 import { pickLocale } from "@/lib/i18n-content";
 import type { EventRow } from "@/lib/queries";
+import { normalizeEventStatus } from "@/lib/event-status";
 
 interface AdminEventsListProps {
   initialEvents: EventRow[];
@@ -201,6 +202,7 @@ export function AdminEventsList({
         <ul className="space-y-3">
           {filteredEvents.map((event) => {
             const isUpcoming = new Date(event.event_date).getTime() >= now;
+            const status = normalizeEventStatus(event.status);
             return (
               <li
                 key={event.id}
@@ -216,11 +218,23 @@ export function AdminEventsList({
                   >
                     {isUpcoming ? "Upcoming" : "Past"}
                   </span>
+                  {status !== "scheduled" && (
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${
+                        status === "cancelled"
+                          ? "bg-brand-red/25 text-white ring-brand-red/40"
+                          : "bg-brand-goldDark/25 text-white ring-brand-goldDark/40"
+                      }`}
+                    >
+                      {status === "cancelled" ? "Cancelled" : "Postponed"}
+                    </span>
+                  )}
                   <time
                     dateTime={event.event_date}
                     className="font-accent italic text-white/70 text-xs"
                   >
                     {fmtDate(event.event_date)}
+                    {event.ends_at ? ` - ${fmtDate(event.ends_at)}` : ""}
                   </time>
                   {event.location && (
                     <span className="text-xs text-white/70 flex items-center gap-1">

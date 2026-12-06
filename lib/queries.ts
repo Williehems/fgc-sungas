@@ -3,6 +3,7 @@ import { readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { query } from "@/lib/db";
 import type { Translatable } from "@/lib/i18n-content";
+import type { EventStatus } from "@/lib/event-status";
 
 // Every read and write the site performs, in one place. Public pages call the
 // list*/get* functions; the admin panel (Phases 2-3) calls create*/update*,
@@ -41,6 +42,12 @@ export type EventRow = {
   description: Translatable | null;
   /** ISO instant in UTC, e.g. "2026-08-20T17:00:00Z". */
   event_date: string;
+  /** Optional ISO instant the programme ends. Null means no end was entered. */
+  ends_at: string | null;
+  /** Lifecycle. Older rows read as "scheduled" through COALESCE. */
+  status: EventStatus;
+  /** Optional short note, e.g. "New date to be announced". */
+  status_note: string | null;
   location: string | null;
   image_url?: string | null;
 };
@@ -71,6 +78,9 @@ const MEDIA_FIELDS = `id, category, title, media_url, description,
 
 const EVENT_FIELDS = `id, title, description, location,
        to_char(event_date AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS event_date,
+       to_char(ends_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS ends_at,
+       COALESCE(status, 'scheduled') AS status,
+       status_note,
        COALESCE(image_url, NULL) AS image_url`;
 
 const PICTURE_FIELDS = `id, filename, url, COALESCE(title, '') AS title, COALESCE(alt, '') AS alt,
@@ -190,14 +200,15 @@ export async function getMedia(id: string): Promise<MediaRow | null> {
 
 /**
  * Upcoming events only, soonest first. A finished programme still listed as
- * upcoming is worse than an empty page, and the three-hour grace period keeps
- * an event visible while it is actually happening.
+ * upcoming is worse than an empty page. An entered end time keeps the event
+ * visible for exactly as long as it runs; without one, the old three-hour
+ * grace window applies so an event does not vanish mid-service.
  */
 export function listEvents(): Promise<EventRow[]> {
   return rows<EventRow>(
     "listEvents",
     `SELECT ${EVENT_FIELDS} FROM events
-      WHERE event_date > now() - interval '3 hours'
+      WHERE COALESCE(ends_at, event_date + interval '3 hours') > now()
         AND deleted_at IS NULL
       ORDER BY event_date ASC`,
   );
@@ -413,16 +424,25 @@ export async function createEvent(input: {
   description: Translatable | null;
   /** ISO instant, or any string Postgres accepts as timestamptz. */
   eventDate: string;
+  /** Optional ISO instant the programme ends. */
+  endsAt?: string | null;
+  /** Lifecycle; defaults to scheduled at the database. */
+  status?: EventStatus;
+  /** Optional short note shown next to the status. */
+  statusNote?: string | null;
   location: string | null;
   imageUrl?: string | null;
 }): Promise<string> {
   const result = await query<{ id: string }>(
-    `INSERT INTO events (title, description, event_date, location, image_url)
-     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    `INSERT INTO events (title, description, event_date, ends_at, status, status_note, location, image_url)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
     [
       JSON.stringify(input.title),
       input.description ? JSON.stringify(input.description) : null,
       input.eventDate,
+      input.endsAt || null,
+      input.status ?? "scheduled",
+      input.statusNote || null,
       input.location,
       input.imageUrl || null,
     ],
@@ -441,6 +461,10 @@ export async function updateEvent(input: {
   description: Translatable | null;
   /** ISO instant, or any string Postgres accepts as timestamptz. */
   eventDate: string;
+  /** Optional ISO instant the programme ends. Empty clears it. */
+  endsAt?: string | null;
+  status?: EventStatus;
+  statusNote?: string | null;
   location: string | null;
   imageUrl?: string | null;
 }): Promise<void> {
@@ -449,13 +473,18 @@ export async function updateEvent(input: {
   }
   await query(
     `UPDATE events
-       SET title = $2, description = $3, event_date = $4, location = $5, image_url = $6, updated_at = now()
+       SET title = $2, description = $3, event_date = $4, ends_at = $5,
+           status = $6, status_note = $7, location = $8, image_url = $9,
+           updated_at = now()
      WHERE id = $1 AND deleted_at IS NULL`,
     [
       input.id,
       JSON.stringify(input.title),
       input.description ? JSON.stringify(input.description) : null,
       input.eventDate,
+      input.endsAt || null,
+      input.status ?? "scheduled",
+      input.statusNote || null,
       input.location,
       input.imageUrl || null,
     ],

@@ -124,7 +124,13 @@
   "events": {
     "heading": "Events",
     "intro": "Services, programmes and special gatherings at Foursquare Gospel Church, Sungas.",
-    "empty": "There are no upcoming events at the moment. Please check back soon."
+    "empty": "There are no upcoming events at the moment. Please check back soon.",
+    "status": {
+      "cancelled": "Cancelled",
+      "postponed": "Postponed"
+    },
+    "cancelledHint": "This event has been cancelled.",
+    "postponedHint": "A new date will be announced."
   },
   "records": {
     "heading": "Records",

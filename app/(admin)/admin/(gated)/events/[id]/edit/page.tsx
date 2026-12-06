@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
 import { AdminEventForm, type EventForm } from "@/components/admin-event-form";
 import { useCsrfToken } from "@/components/admin-csrf";
+import { normalizeEventStatus } from "@/lib/event-status";
 
 export default function AdminEventEdit({
   params,
@@ -29,7 +30,12 @@ export default function AdminEventEdit({
         if (!r.ok) throw new Error(`Event not found (${r.status})`);
         return r.json();
       })
-      .then((data: EventForm & { image_url?: string | null; event_date?: string }) => {
+      .then((data: EventForm & {
+        image_url?: string | null;
+        event_date?: string;
+        ends_at?: string | null;
+        status_note?: string | null;
+      }) => {
         // The API returns the raw row: `event_date`/`image_url` are the real
         // fields. Both used to be dropped here, so the editor opened with a
         // blank date and the next save erased the cover image.
@@ -47,6 +53,9 @@ export default function AdminEventEdit({
               }
             : null,
           eventDate: data.eventDate ?? data.event_date ?? "",
+          endsAt: data.endsAt ?? data.ends_at ?? "",
+          status: normalizeEventStatus(data.status),
+          statusNote: data.statusNote ?? data.status_note ?? "",
           location: data.location ?? "",
           imageUrl: data.imageUrl ?? data.image_url ?? "",
         };

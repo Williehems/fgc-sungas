@@ -6,8 +6,9 @@ import { Markdown } from "@/components/markdown";
 import { MediaFrame } from "@/components/media-frame";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
-import { formatDateTime } from "@/lib/dates";
+import { formatEventRange } from "@/lib/dates";
 import { pickLocale } from "@/lib/i18n-content";
+import { normalizeEventStatus } from "@/lib/event-status";
 import { listEvents } from "@/lib/queries";
 import { images } from "@/lib/images";
 import { buildPageMetadata } from "@/lib/metadata";
@@ -58,6 +59,7 @@ export default async function EventsPage({
           <Reveal as="ul" className="space-y-5">
             {events.map((event) => {
               const description = pickLocale(event.description, activeLocale);
+              const status = normalizeEventStatus(event.status);
 
               return (
                 <li
@@ -79,8 +81,32 @@ export default async function EventsPage({
                         dateTime={event.event_date}
                         className="font-accent italic text-accent"
                       >
-                        {formatDateTime(event.event_date, activeLocale)}
+                        {formatEventRange(
+                          event.event_date,
+                          event.ends_at,
+                          activeLocale,
+                        )}
                       </time>
+
+                      {status !== "scheduled" && (
+                        <p className="mt-2 flex flex-wrap items-center gap-2">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ring-1 ${
+                              status === "cancelled"
+                                ? "bg-brand-red/10 text-brand-red ring-brand-red/25"
+                                : "bg-brand-gold/20 text-brand-goldDark ring-brand-gold/40"
+                            }`}
+                          >
+                            {t(`status.${status}`)}
+                          </span>
+                          <span className="text-sm text-ink/70">
+                            {event.status_note ||
+                              (status === "cancelled"
+                                ? t("cancelledHint")
+                                : t("postponedHint"))}
+                          </span>
+                        </p>
+                      )}
 
                       <h2 className="mt-1.5 text-balance display text-2xl leading-snug text-ink sm:text-[1.75rem]">
                         {pickLocale(event.title, activeLocale)}

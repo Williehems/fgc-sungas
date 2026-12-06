@@ -16,8 +16,10 @@ export const metadata = {
 export default async function AdminPicturesPage({
   searchParams,
 }: {
-  searchParams?: { trashed?: string; restored?: string };
+  // Next 16 hands search params over as a Promise.
+  searchParams?: Promise<{ trashed?: string; restored?: string }>;
 }) {
+  const trashed = (await searchParams)?.trashed;
   const pictures = await listPictures();
   const csrfToken = issueCsrfToken((await cookies()).get(AUTH_COOKIE)?.value ?? "");
 
@@ -57,15 +59,15 @@ export default async function AdminPicturesPage({
 
       {/* Screen-reader feedback */}
       <span aria-live="polite" className="sr-only">
-        {searchParams?.trashed
+        {trashed
           ? `Picture moved to trash. ${pictures.length} pictures shown.`
           : `${pictures.length} pictures shown.`}
       </span>
 
-      {searchParams?.trashed ? (
+      {trashed ? (
         <AdminUndoToast
           kind="pictures"
-          trashedId={searchParams.trashed}
+          trashedId={trashed}
           csrfToken={csrfToken}
         />
       ) : null}

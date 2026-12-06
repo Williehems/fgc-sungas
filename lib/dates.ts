@@ -117,3 +117,61 @@ export function formatDateTime(iso: string, locale: Locale): string {
 
   return formatted.replace(dayPeriod, dayPeriod.toUpperCase());
 }
+
+/**
+ * Clock time only, in Lagos, on a 12-hour clock ("4:00 PM"). Same day-period
+ * rule as `formatDateTime`: uppercase for English and Pidgin, leave Yorùbá's
+ * word alone.
+ */
+export function formatTime(iso: string, locale: Locale): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+
+  const formatter = new Intl.DateTimeFormat(intlLocale[locale] ?? "en-NG", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Africa/Lagos",
+  });
+
+  let time = formatter.format(date);
+  if (locale !== "yo") {
+    const dayPeriod = formatter
+      .formatToParts(date)
+      .find((piece) => piece.type === "dayPeriod")?.value;
+    if (dayPeriod) time = time.replace(dayPeriod, dayPeriod.toUpperCase());
+  }
+  return time;
+}
+
+/** "YYYY-MM-DD" in Lagos time, used to tell whether two instants share a day. */
+function lagosDay(iso: string): string | null {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
+}
+
+/**
+ * Start and end as one readable range. A same-day end only repeats the clock
+ * time; an end on another Lagos day keeps its full date so a late programme
+ * cannot be read as ending that evening. Missing or unreadable end falls back
+ * to the start alone.
+ */
+export function formatEventRange(
+  startIso: string,
+  endIso: string | null | undefined,
+  locale: Locale,
+): string {
+  const start = formatDateTime(startIso, locale);
+  if (!endIso) return start;
+
+  const endDate = new Date(endIso);
+  if (Number.isNaN(endDate.getTime())) return start;
+
+  const sameDay = lagosDay(startIso) === lagosDay(endIso);
+  const end = sameDay
+    ? formatTime(endIso, locale)
+    : formatDateTime(endIso, locale);
+
+  return `${start} - ${end}`;
+}
