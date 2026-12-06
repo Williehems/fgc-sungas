@@ -35,8 +35,8 @@ finished on a phone and on a laptop.
 - Repo: `Williehems/fgc-sungas` (GitHub)
 - Local folder: `C:\Users\willi\my-projects\fgc-8th-kadiri`
 - Branch: `fix/audit-fixes`, pushed to `origin/main`
-- Latest local commit: `9f60817 feat(home): show a live Sunday service state`
-- Commit before it: `a5925d1 docs: record the event end time and status job`
+- Latest local commit: `95744fa feat(services): add midweek and Bible study end times`
+- Commit before it: `78611ee docs: record the live Sunday service state`
 - Live site: https://fgc-sungas.vercel.app
 - Deploy: succeeded through the GitHub push on 2026-12-05. The Vercel CLI on this
   machine is not logged in, so pushes are the deploy path.
@@ -85,6 +85,8 @@ All of these were run for real. Output is shortened here, not invented.
 | Contrast, WCAG AA 4.5:1 | white on `accent` 5.00; `accent-dark` on `accent/10` 6.08; `goldDark` on `gold/10` 4.69; white on `brand-red/25` over ink 11.53; white on `goldDark/25` over ink 11.80 |
 | `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` after the live state | exit 0 each; 27 tests in 4 suites; build exit 0 |
 | Temporary end time reverted | `endTime: "12:00 PM"` back in `lib/site-config.ts`, tests assert it |
+| Tuesday and Thursday end times | 6:00 PM plus 2h is 8:00 PM, 7:00 PM plus 1h is 8:00 PM, both in `lib/site-config.ts` |
+| `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` after the end times | exit 0 each; 30 tests in 4 suites; build exit 0 |
 
 ## Latest job: admin audit cleared (2026-12-03, `059754f`)
 
@@ -411,11 +413,39 @@ Evidence:
   intended fail-closed behaviour
 - the temporary end time was reverted to `12:00 PM` and the tests assert it
 
+## Follow-up: Tuesday and Thursday end times (2026-12-06, `95744fa`)
+
+Williams supplied durations rather than clock times. Tuesday midweek starts
+6:00 PM, so two hours ends 8:00 PM. Thursday Bible Study starts 7:00 PM, so one
+hour ends 8:00 PM. Both are now `endTime` in `lib/site-config.ts`.
+
+Effects:
+
+- Service Times reads `Tuesday · 6:00 PM - 8:00 PM` and
+  `Thursday · 7:00 PM - 8:00 PM` on every locale, and both rows can show
+  `On now` inside their window.
+- Every weekly service now has a confirmed end, so no row falls back to
+  start-only. The fail-closed rule stays: a future service without an end time
+  is still never marked live.
+- The two windows do not overlap, so at most one service is live at a time.
+  `liveServiceAt()` returns the first match, which is correct for this schedule.
+- The tests that asserted "Tuesday has no end time" were guarding the old gap,
+  not the behaviour. They are replaced with window tests for both days,
+  including the start boundary and the 20:00 end.
+
+Evidence:
+
+- `npm test -- --runInBand`: 30 passed, 4 suites. Tuesday is live at 18:00 and
+  19:59 Lagos and not at 17:59 or 20:00; Thursday is live at 19:00 and 19:59
+  and not at 20:00.
+- `npx tsc --noEmit`, `npm run lint`, `npm run build`: exit 0 each.
+
 ## Done, newest first
 
-1. Live Sunday service state (`9f60817`): `lib/service-live.ts` reads the Lagos weekday and clock and returns the service on now; Sunday gains an 8:00 AM to 12:00 PM end; the hero shows an `On now` pill and Service Times shows a badge and the full range; Yoruba and Pidgin fall back to English; two pills fixed to meet AA contrast.
-2. Event end time and lifecycle status (`dbd418f`): optional `ends_at`, `status` and `status_note` on events; public start to end range, Cancelled and Postponed pills and notes; admin form, list, detail and dashboard; Next 16 `searchParams` Promise fix on four admin list pages.
-3. Admin dark mode (`bde98e6`): full dark theme across all admin pages.
+1. Midweek and Bible study end times (`95744fa`): Tuesday 6:00 PM to 8:00 PM and Thursday 7:00 PM to 8:00 PM in `lib/site-config.ts`, with window tests for both days and the 8:00 PM boundary.
+2. Live Sunday service state (`9f60817`): `lib/service-live.ts` reads the Lagos weekday and clock and returns the service on now; Sunday gains an 8:00 AM to 12:00 PM end; the hero shows an `On now` pill and Service Times shows a badge and the full range; Yoruba and Pidgin fall back to English; two pills fixed to meet AA contrast.
+3. Event end time and lifecycle status (`dbd418f`): optional `ends_at`, `status` and `status_note` on events; public start to end range, Cancelled and Postponed pills and notes; admin form, list, detail and dashboard; Next 16 `searchParams` Promise fix on four admin list pages.
+4. Admin dark mode (`bde98e6`): full dark theme across all admin pages.
    `darkMode: 'class'` in tailwind config, dark shell on the gated layout,
    glass-morphism header with backdrop blur, redesigned dashboard with gradient
    accent bars, stat cards with stagger entrance animations (Emil Kowalski
@@ -423,54 +453,54 @@ Evidence:
    lift, reduced-motion support). 314 class replacements across 30+ admin
    components and pages converted ink-based colors to white-based for dark
    backgrounds. `admin.css` provides shared animation utilities.
-4. Admin contrast sweep (`1968ce3` follow-on): 87 replacements across admin
+5. Admin contrast sweep (`1968ce3` follow-on): 87 replacements across admin
    pages and components changed `text-ink/20|40|50` to `/70`,
    `text-brand-red` to `text-accent`, `bg-brand-red` fills to `bg-accent`,
    `bg-brand-magenta` fills to `bg-brand-magentaDark`, and bumped tinted
    badge backgrounds from `/10` to `/15`. Reduced contrast findings from 62
    to 2.
-5. Admin tap targets: dashboard inline links, hymns edit/delete buttons
+6. Admin tap targets: dashboard inline links, hymns edit/delete buttons
    (196 instances), back links (10 instances), and events list actions all
    get `min-h-[24px] inline-flex items-center`. Hymns `edit`/`delete`
    buttons now 24px tall.
-6. Admin header redesign: thinner (h-14), glass backdrop-blur-xl, gradient
+7. Admin header redesign: thinner (h-14), glass backdrop-blur-xl, gradient
    logo badge, lighter typography, external-link icon for "View site".
-7. Dashboard redesign: hero with church name, colorful quick-action pills
+8. Dashboard redesign: hero with church name, colorful quick-action pills
    with gradient shadows, 2x4 stat card grid with count badges and colored
    top bars, activity feeds with proper divider-based rows and empty states.
-8. Empty page next step (`adf29bd`): `EmptyState` gets optional action prop,
+9. Empty page next step (`adf29bd`): `EmptyState` gets optional action prop,
    shared `EmptyStateCta` renders a 44px "Plan a visit" button. Events,
    records, Bible Study and welcome messages now offer a next step in the
    page language instead of a dead end.
-9. Broken image fix (`1968ce3`): `components/media-frame.tsx` hides failed
+10. Broken image fix (`1968ce3`): `components/media-frame.tsx` hides failed
    photos on public pages and shows a labelled placeholder in admin.
-10. Progress log (`8da27a6`): this file, with earlier notes kept below.
-11. UI audit fixes (`2746cd6`): header fit, 44px tap targets, hymn search and
+11. Progress log (`8da27a6`): this file, with earlier notes kept below.
+12. UI audit fixes (`2746cd6`): header fit, 44px tap targets, hymn search and
    jump, single-heading 404, contrast sweep, contact page empty state,
    back-to-top hidden on phones, sticky fix.
-12. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
-13. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
-14. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
-15. AI translation drafts (`f291ecf`): Groq button on event and media forms.
-16. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
-17. Internet Archive media (`b9b31d1`): CSP and image allowlist.
-18. Hymns import: 98 hymns live, 9 numbers absent from the source.
-19. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
+13. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
+14. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
+15. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
+16. AI translation drafts (`f291ecf`): Groq button on event and media forms.
+17. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
+18. Internet Archive media (`b9b31d1`): CSP and image allowlist.
+19. Hymns import: 98 hymns live, 9 numbers absent from the source.
+20. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
     hymns/leaders/settings tables.
 
 ## In progress
 
-Nothing in flight. The live Sunday state is committed (`9f60817`) and pushed
-with the earlier work. The rest of the earlier 20-agent pass (event detail
-pages, an expiring notice line, broader admin guards, extra SEO and
-accessibility work) never landed, so it is not part of this state.
+Nothing in flight. The live service state is committed (`9f60817`) and the
+Tuesday and Thursday end times follow in `95744fa`, both pushed. The rest of
+the earlier 20-agent pass (event detail pages, an expiring notice line, broader
+admin guards, extra SEO and accessibility work) never landed, so it is not part
+of this state.
 
 ## Next
 
 1. Fill `/admin/settings` with contact details and `/admin/leaders` with real
    profiles.
-2. Add the Friday service name and time, and the Tuesday and Thursday end
-   times, so those rows can show `On now` too.
+2. Add the Friday service name and time.
 3. Native review and translation of the missing Yoruba/Pidgin keys and the 98
    hymns.
 4. Rotate the Neon password and confirm the Vercel environment variables.
@@ -482,9 +512,8 @@ accessibility work) never landed, so it is not part of this state.
   shows its Plan a Visit fallback.
 - Leader names, roles, short bios, and photos.
 - Friday and any other service names and times.
-- The Tuesday and Thursday end times, so those rows can show `On now`.
-- Confirmation of the church address. Sunday service is confirmed as 8:00 AM to
-  12:00 PM Lagos (Williams, 2026-12-06).
+- Confirmation of the church address. All three weekly end times are confirmed
+  (Williams, 2026-12-06): Sunday 12:00 PM, Tuesday 8:00 PM, Thursday 8:00 PM.
 - Proofread the English hymns. Source typos seen: `discourages` (#1), `sva`
   (#28), `BW` (#29), `truimph` (#20), `strenght` (#21), `NOTHINGLESS` (#35),
   `STAND UPISTAND UP` (#39).
