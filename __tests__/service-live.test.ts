@@ -72,26 +72,68 @@ describe("liveServiceAt", () => {  test("finds the Sunday service inside its win
   });
 });
 
-// Guards the shipped config, not a fixture: if the Sunday end time is removed
-// or the start moves, this fails instead of the site silently losing "On now".
+// Guards the shipped config, not a fixture: if an end time is removed or a
+// start moves, this fails instead of the site silently losing "On now".
 describe("siteConfig services", () => {
+  const byKey = (key: string) =>
+    siteConfig.services.find((s) => s.serviceKey === key);
+
   test("Sunday worship is 8:00 AM to 12:00 PM", () => {
-    const sunday = siteConfig.services.find((s) => s.serviceKey === "sunday");
-    expect(sunday?.weekday).toBe(0);
-    expect(sunday?.time).toBe("8:00 AM");
-    expect(sunday?.endTime).toBe("12:00 PM");
+    expect(byKey("sunday")?.weekday).toBe(0);
+    expect(byKey("sunday")?.time).toBe("8:00 AM");
+    expect(byKey("sunday")?.endTime).toBe("12:00 PM");
+  });
+
+  test("Tuesday midweek is 6:00 PM to 8:00 PM", () => {
+    expect(byKey("midweek")?.weekday).toBe(2);
+    expect(byKey("midweek")?.time).toBe("6:00 PM");
+    expect(byKey("midweek")?.endTime).toBe("8:00 PM");
+  });
+
+  test("Thursday Bible Study is 7:00 PM to 8:00 PM", () => {
+    expect(byKey("bibleStudy")?.weekday).toBe(4);
+    expect(byKey("bibleStudy")?.time).toBe("7:00 PM");
+    expect(byKey("bibleStudy")?.endTime).toBe("8:00 PM");
   });
 
   test("the real config reports Sunday as live at 10:00 Lagos", () => {
-    // 09:00Z is 10:00 in Lagos (UTC+1).
+    // 09:00Z is 10:00 in Lagos (UTC+1). 2026-12-06 is a Sunday.
     expect(
       liveServiceAt(new Date("2026-12-06T09:00:00Z"), siteConfig.services)
         ?.serviceKey,
     ).toBe("sunday");
   });
 
-  test("a service with no end time never reports live", () => {
-    const midweek = siteConfig.services.find((s) => s.serviceKey === "midweek");
-    expect(midweek?.endTime).toBeUndefined();
+  test("Tuesday is live from 6:00 PM until 8:00 PM", () => {
+    // 2026-12-08 is a Tuesday. 17:00Z = 18:00 Lagos, 19:00Z = 20:00 Lagos.
+    expect(
+      liveServiceAt(new Date("2026-12-08T17:00:00Z"), siteConfig.services)
+        ?.serviceKey,
+    ).toBe("midweek");
+    expect(
+      liveServiceAt(new Date("2026-12-08T18:59:00Z"), siteConfig.services)
+        ?.serviceKey,
+    ).toBe("midweek");
+    expect(
+      liveServiceAt(new Date("2026-12-08T16:59:00Z"), siteConfig.services),
+    ).toBeNull();
+    expect(
+      liveServiceAt(new Date("2026-12-08T19:00:00Z"), siteConfig.services),
+    ).toBeNull();
+  });
+
+  test("Thursday is live from 7:00 PM until 8:00 PM", () => {
+    // 2026-12-10 is a Thursday. 18:00Z = 19:00 Lagos, 19:00Z = 20:00 Lagos.
+    expect(
+      liveServiceAt(new Date("2026-12-10T18:00:00Z"), siteConfig.services)
+        ?.serviceKey,
+    ).toBe("bibleStudy");
+    expect(
+      liveServiceAt(new Date("2026-12-10T18:59:00Z"), siteConfig.services)
+        ?.serviceKey,
+    ).toBe("bibleStudy");
+    expect(
+      liveServiceAt(new Date("2026-12-10T19:00:00Z"), siteConfig.services),
+    ).toBeNull();
   });
 });
