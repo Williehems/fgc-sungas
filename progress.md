@@ -35,8 +35,8 @@ finished on a phone and on a laptop.
 - Repo: `Williehems/fgc-sungas` (GitHub)
 - Local folder: `C:\Users\willi\my-projects\fgc-8th-kadiri`
 - Branch: `fix/audit-fixes`, pushed to `origin/main`
-- Latest local commit: `dbd418f feat(events): end times, lifecycle status and stable admin lists`
-- Commit before it: `f512822 docs: record the homepage next-event band and admin sort fix`
+- Latest local commit: `9f60817 feat(home): show a live Sunday service state`
+- Commit before it: `a5925d1 docs: record the event end time and status job`
 - Live site: https://fgc-sungas.vercel.app
 - Deploy: succeeded through the GitHub push on 2026-12-05. The Vercel CLI on this
   machine is not logged in, so pushes are the deploy path.
@@ -78,6 +78,13 @@ All of these were run for real. Output is shortened here, not invented.
 | Public `/en/events` at 390 wide | overflow 0, one `h1`, page errors none |
 | Temp row cleanup | `deleted: 1`; live events back to the single carol service |
 | `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` | exit 0 each; 16 tests in 3 suites; build 0 |
+| Live Sunday render, temp end time `1:00 PM` so the window is open | 320: pill `ON NOW UNTIL 1:00 PM`, width 196, fits; 390: same; 1280: `ON NOW: SUNDAY WORSHIP SERVICE, UNTIL 1:00 PM`, width 379; `overflow: 0`, one `h1`, no page errors on all three |
+| Service Times row while live | badge `ON NOW`, row background `rgba(238, 59, 65, 0.07)`, text `Sunday · 8:00 AM - 1:00 PM` |
+| Public `/en` after 12:00 PM Lagos | no `On now` pill, footer shows start only, `Featured` badge back on Sunday |
+| Yoruba and Pidgin fallback with the same open window | `/yo` and `/pcm` return 200 and show the English `On now until 1:00 PM`; `8:00 AM - 1:00 PM` present |
+| Contrast, WCAG AA 4.5:1 | white on `accent` 5.00; `accent-dark` on `accent/10` 6.08; `goldDark` on `gold/10` 4.69; white on `brand-red/25` over ink 11.53; white on `goldDark/25` over ink 11.80 |
+| `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` after the live state | exit 0 each; 27 tests in 4 suites; build exit 0 |
+| Temporary end time reverted | `endTime: "12:00 PM"` back in `lib/site-config.ts`, tests assert it |
 
 ## Latest job: admin audit cleared (2026-12-03, `059754f`)
 
@@ -331,10 +338,84 @@ Evidence:
 - public `/en/events` at 390 wide: overflow 0, one `h1`, no page errors
 - temp row deleted: `deleted: 1`, the live list is back to the carol service
 
+## Latest job: live Sunday service state (2026-12-06, `9f60817`)
+
+Williams asked why the site did not show that Sunday service was on at 11:47
+Lagos. It could not: weekly services live in `lib/site-config.ts`, not in the
+`events` table, so the event end-time work never touched them. The schedule also
+had start times only. With the Sunday end now confirmed at 12:00 PM, the site
+can say a service is running.
+
+What changed:
+
+- `lib/site-config.ts`: the Sunday entry gains `endTime: "12:00 PM"` and the
+  array is typed `ReadonlyArray<ScheduledService & { online: boolean }>`. The
+  cast is needed because `as const` narrows each object separately, so the
+  union had no shared `endTime`. Tuesday and Thursday keep no end time, so they
+  can never be reported live by guesswork.
+- `lib/service-live.ts` is the single source of truth:
+  `parseClock()` reads a 12-hour label and rejects anything unreadable
+  (`8:00`, `25:00 PM`), `lagosClock()` gets the weekday and minute from
+  `Intl` with `timeZone: "Africa/Lagos"` so the server's own zone cannot shift
+  the answer, and `liveServiceAt()` returns the service whose window contains
+  now. The window is start inclusive, end exclusive: at 12:00 PM sharp it is
+  over. A cross-midnight window and a service without an end time are ignored.
+  An invalid `Date` returns null instead of throwing.
+- `components/service-times.tsx`: a live row shows a pulsing `On now` badge
+  instead of `Featured`, gets a slightly stronger red tint, and the time pill
+  now reads `Sunday · 8:00 AM - 12:00 PM`.
+- `components/hero.tsx`: a pill sits above the eyebrow. On phones it says
+  `On now until 12:00 PM`; at `sm` and up it says
+  `On now: Sunday Worship Service, until 12:00 PM`. The pill uses `accent`,
+  not `brand-red`, because white on `brand-red` is 3.93:1.
+- `messages/en.json`: `services.live`, `services.liveNow` and
+  `services.liveNowShort`.
+- Contrast fixes found in review: the public Cancelled pill now uses
+  `text-accent-dark` on `accent/10` (6.08:1) and the Postponed pill uses
+  `bg-brand-gold/10` (4.69:1), both above the 4.5 AA line. The 20 percent gold
+  tint measured 4.37:1 and failed.
+
+How it affects other things:
+
+- Every route under `app/(site)/[locale]` inherits `revalidate = 60` from
+  `app/(site)/[locale]/layout.tsx:81`, including `/visit` which does not
+  declare its own. The Next docs in this install state the lowest `revalidate`
+  across a route wins, so the live state is at most about a minute stale and
+  never frozen at build time. `/visit` gets the badge too because it reuses
+  `ServiceTimes`.
+- The state is computed on the server, so it is in the HTML with JavaScript
+  off. There is no client clock and no hydration mismatch, because neither
+  component is a client component.
+- The footer keeps showing the weekday and start time only
+  (`components/site-footer.tsx:94`). That is deliberate: it is a summary, and a
+  two-column list would crowd. The full range lives in Service Times.
+- Nothing in the admin changes. Adding a weekly service, or an end time for it,
+  is a code edit in `lib/site-config.ts`, not a database row.
+- The event end-time feature is untouched: one-off events still come from the
+  database and the homepage band still shows the next event.
+
+Evidence:
+
+- `npx tsc --noEmit`: exit 0
+- `npm run lint`: exit 0, no output
+- `npm test -- --runInBand`: 27 passed, 4 suites. The new file covers clock
+  parsing, the Lagos offset, the start and end boundary, services without an
+  end, a wrong weekday, a bad `Date`, and the shipped config itself.
+- `npm run build`: exit 0
+- before noon Lagos, with the Sunday end temporarily set to `1:00 PM`, the
+  public home page showed the pill at 320, 390 and 1280 wide, all fitting with
+  `overflow: 0`, one `h1` and no page errors; the Service Times row showed
+  `ON NOW` and the range `8:00 AM - 1:00 PM`
+- `/yo` and `/pcm` returned 200 and showed the English fallback copy
+- after 12:00 PM the pill was gone and `Featured` was back, which is the
+  intended fail-closed behaviour
+- the temporary end time was reverted to `12:00 PM` and the tests assert it
+
 ## Done, newest first
 
-1. Event end time and lifecycle status (`dbd418f`): optional `ends_at`, `status` and `status_note` on events; public start to end range, Cancelled and Postponed pills and notes; admin form, list, detail and dashboard; Next 16 `searchParams` Promise fix on four admin list pages.
-2. Admin dark mode (`bde98e6`): full dark theme across all admin pages.
+1. Live Sunday service state (`9f60817`): `lib/service-live.ts` reads the Lagos weekday and clock and returns the service on now; Sunday gains an 8:00 AM to 12:00 PM end; the hero shows an `On now` pill and Service Times shows a badge and the full range; Yoruba and Pidgin fall back to English; two pills fixed to meet AA contrast.
+2. Event end time and lifecycle status (`dbd418f`): optional `ends_at`, `status` and `status_note` on events; public start to end range, Cancelled and Postponed pills and notes; admin form, list, detail and dashboard; Next 16 `searchParams` Promise fix on four admin list pages.
+3. Admin dark mode (`bde98e6`): full dark theme across all admin pages.
    `darkMode: 'class'` in tailwind config, dark shell on the gated layout,
    glass-morphism header with backdrop blur, redesigned dashboard with gradient
    accent bars, stat cards with stagger entrance animations (Emil Kowalski
@@ -342,59 +423,57 @@ Evidence:
    lift, reduced-motion support). 314 class replacements across 30+ admin
    components and pages converted ink-based colors to white-based for dark
    backgrounds. `admin.css` provides shared animation utilities.
-3. Admin contrast sweep (`1968ce3` follow-on): 87 replacements across admin
+4. Admin contrast sweep (`1968ce3` follow-on): 87 replacements across admin
    pages and components changed `text-ink/20|40|50` to `/70`,
    `text-brand-red` to `text-accent`, `bg-brand-red` fills to `bg-accent`,
    `bg-brand-magenta` fills to `bg-brand-magentaDark`, and bumped tinted
    badge backgrounds from `/10` to `/15`. Reduced contrast findings from 62
    to 2.
-4. Admin tap targets: dashboard inline links, hymns edit/delete buttons
+5. Admin tap targets: dashboard inline links, hymns edit/delete buttons
    (196 instances), back links (10 instances), and events list actions all
    get `min-h-[24px] inline-flex items-center`. Hymns `edit`/`delete`
    buttons now 24px tall.
-5. Admin header redesign: thinner (h-14), glass backdrop-blur-xl, gradient
+6. Admin header redesign: thinner (h-14), glass backdrop-blur-xl, gradient
    logo badge, lighter typography, external-link icon for "View site".
-6. Dashboard redesign: hero with church name, colorful quick-action pills
+7. Dashboard redesign: hero with church name, colorful quick-action pills
    with gradient shadows, 2x4 stat card grid with count badges and colored
    top bars, activity feeds with proper divider-based rows and empty states.
-7. Empty page next step (`adf29bd`): `EmptyState` gets optional action prop,
+8. Empty page next step (`adf29bd`): `EmptyState` gets optional action prop,
    shared `EmptyStateCta` renders a 44px "Plan a visit" button. Events,
    records, Bible Study and welcome messages now offer a next step in the
    page language instead of a dead end.
-8. Broken image fix (`1968ce3`): `components/media-frame.tsx` hides failed
+9. Broken image fix (`1968ce3`): `components/media-frame.tsx` hides failed
    photos on public pages and shows a labelled placeholder in admin.
-9. Progress log (`8da27a6`): this file, with earlier notes kept below.
-10. UI audit fixes (`2746cd6`): header fit, 44px tap targets, hymn search and
+10. Progress log (`8da27a6`): this file, with earlier notes kept below.
+11. UI audit fixes (`2746cd6`): header fit, 44px tap targets, hymn search and
    jump, single-heading 404, contrast sweep, contact page empty state,
    back-to-top hidden on phones, sticky fix.
-11. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
-12. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
-13. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
-14. AI translation drafts (`f291ecf`): Groq button on event and media forms.
-15. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
-16. Internet Archive media (`b9b31d1`): CSP and image allowlist.
-17. Hymns import: 98 hymns live, 9 numbers absent from the source.
-18. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
+12. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
+13. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
+14. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
+15. AI translation drafts (`f291ecf`): Groq button on event and media forms.
+16. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
+17. Internet Archive media (`b9b31d1`): CSP and image allowlist.
+18. Hymns import: 98 hymns live, 9 numbers absent from the source.
+19. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
     hymns/leaders/settings tables.
 
 ## In progress
 
-Nothing in flight. The event end time and status work is committed (`dbd418f`)
-and is being pushed with the three earlier commits (`180e8cb`, `e4fced0`,
-`f512822`). The rest of the earlier 20-agent pass (event detail pages, an
-expiring notice line, broader admin guards, extra SEO and accessibility work)
-never landed, so it is not part of this state.
+Nothing in flight. The live Sunday state is committed (`9f60817`) and pushed
+with the earlier work. The rest of the earlier 20-agent pass (event detail
+pages, an expiring notice line, broader admin guards, extra SEO and
+accessibility work) never landed, so it is not part of this state.
 
 ## Next
 
-1. Push `fix/audit-fixes:main`, then confirm the live site has the
-   next-event band and the new event range and status.
-2. Fill `/admin/settings` with contact details and `/admin/leaders` with real
+1. Fill `/admin/settings` with contact details and `/admin/leaders` with real
    profiles.
-3. Add the Friday and any other service names and times.
-4. Native review and translation of the missing Yoruba/Pidgin keys and the 98
+2. Add the Friday service name and time, and the Tuesday and Thursday end
+   times, so those rows can show `On now` too.
+3. Native review and translation of the missing Yoruba/Pidgin keys and the 98
    hymns.
-5. Rotate the Neon password and confirm the Vercel environment variables.
+4. Rotate the Neon password and confirm the Vercel environment variables.
 
 ## Needs Williams
 
@@ -403,7 +482,9 @@ never landed, so it is not part of this state.
   shows its Plan a Visit fallback.
 - Leader names, roles, short bios, and photos.
 - Friday and any other service names and times.
-- Confirmation of the Sunday service times and the church address.
+- The Tuesday and Thursday end times, so those rows can show `On now`.
+- Confirmation of the church address. Sunday service is confirmed as 8:00 AM to
+  12:00 PM Lagos (Williams, 2026-12-06).
 - Proofread the English hymns. Source typos seen: `discourages` (#1), `sva`
   (#28), `BW` (#29), `truimph` (#20), `strenght` (#21), `NOTHINGLESS` (#35),
   `STAND UPISTAND UP` (#39).
@@ -447,6 +528,10 @@ never landed, so it is not part of this state.
   `events.status.cancelled`, `events.status.postponed`, `events.cancelledHint`
   and `events.postponedHint`. The admin status note is free text typed by the
   editor, so it is not translatable by design.
+- The live service copy is English only: `services.live` ("On now"),
+  `services.liveNow` ("On now: {name}, until {end}") and
+  `services.liveNowShort` ("On now until {end}"). Yorùbá and Pidgin fall back
+  to the English lines on `/yo` and `/pcm`.
 
 ## Environment facts and gotchas
 
