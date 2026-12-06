@@ -35,8 +35,8 @@ finished on a phone and on a laptop.
 - Repo: `Williehems/fgc-sungas` (GitHub)
 - Local folder: `C:\Users\willi\my-projects\fgc-8th-kadiri`
 - Branch: `fix/audit-fixes`, pushed to `origin/main`
-- Latest local commit: `e4fced0 fix(admin): list upcoming events soonest first`
-- Commit before it: `180e8cb feat(home): show the next event under the hero`
+- Latest local commit: `dbd418f feat(events): end times, lifecycle status and stable admin lists`
+- Commit before it: `f512822 docs: record the homepage next-event band and admin sort fix`
 - Live site: https://fgc-sungas.vercel.app
 - Deploy: succeeded through the GitHub push on 2026-12-05. The Vercel CLI on this
   machine is not logged in, so pushes are the deploy path.
@@ -69,6 +69,15 @@ All of these were run for real. Output is shortened here, not invented.
 | Empty page button click on `/yo/events` | landed on `http://localhost:3115/yo/visit` |
 | `git push origin fix/audit-fixes:main` after the two fixes | `2746cd6..f7896a1  fix/audit-fixes -> main`, deployment live 15s later |
 | Production audit, 14 paths desktop and phone | `paths checked: 14 failures: 0`, every page 200, one `h1`, overflow 0, broken images 0, console clean |
+| `npm run migrate` for the event end time and status | `migrate: OK`; `information_schema` now lists `ends_at, status, status_note` |
+| Event smoke, temp cancelled row with 4:00 PM to 7:00 PM | public `/en/events` HTTP 200: `Cancelled` badge, range `4:00 PM - 7:00 PM`, note text, one `h1` |
+| Homepage band with the same temp row | band present, title shown, range shown, `Cancelled` pill |
+| Admin event API for the temp row | `status=cancelled`, `status_note` round-trips, `ends_at=2026-12-10T18:00:00Z` |
+| Admin dashboard and event detail | dashboard `Cancelled` pill true; detail note and range true; edit page 200 |
+| Admin form fields at 390 wide | `endsAt=2026-12-10T19:00`, `status=cancelled`, note present, end label present |
+| Public `/en/events` at 390 wide | overflow 0, one `h1`, page errors none |
+| Temp row cleanup | `deleted: 1`; live events back to the single carol service |
+| `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` | exit 0 each; 16 tests in 3 suites; build 0 |
 
 ## Latest job: admin audit cleared (2026-12-03, `059754f`)
 
@@ -260,9 +269,72 @@ Evidence:
 - JavaScript disabled at 390: `#next-event-heading` still present, first
   `.reveal` computed `opacity: 1`
 
+## Latest job: event end time and lifecycle status (2026-12-06, `dbd418f`)
+
+A partial pass had left three schema columns and three unused helpers in the
+dashboard, so lint reported three `no-unused-vars` warnings and none of the new
+data could be entered or shown. This job finished the feature end to end.
+
+What changed:
+
+- Schema: `events.ends_at` (timestamptz, nullable), `events.status` (text, NOT
+  NULL, default `scheduled`, CHECK scheduled/cancelled/postponed) and
+  `events.status_note` (text, nullable). `npm run migrate` applied it to the
+  live Neon database; `information_schema` now lists all three.
+- `lib/event-status.ts` is the single source of truth:
+  `normalizeEventStatus()` treats unknown values as scheduled, `eventEndsAt()`
+  prefers the entered end and falls back to start plus three hours,
+  `isEventFinished()` and `isEventHappening()` drive the lists. `EVENT_GRACE_MS`
+  keeps the old three-hour window.
+- `lib/dates.ts` gained `formatTime()` and `formatEventRange()`. A same-day end
+  shows only the clock time; an end on another Lagos day keeps its date. Both
+  use the same uppercase `PM` rule as `formatDateTime()`, and Yorùbá's `Ọ̀sán` is
+  left alone.
+- `lib/queries.ts`: `EventRow` carries `ends_at`, `status`, `status_note`.
+  `listEvents()` now keeps an event until its real end time, not a fixed three
+  hours, and still hides nothing early. `createEvent()` and `updateEvent()`
+  write the three columns.
+- Admin form: optional end time with a clear button, a status select, and an
+  optional status note. Blank end time means "no end entered". The edit page
+  maps the raw row fields back into the form, so opening and saving no longer
+  drops them.
+- Admin API: both event routes accept `endsAt`, `status` (zod enum) and
+  `statusNote`, and pass them through.
+- Admin dashboard: the pending `fmtEventEnd()` and `LifecyclePill` are now used.
+  Finished events drop out of Upcoming even if their start is in the past, so a
+  running service stays visible.
+- Admin list and detail: lifecycle pill beside Upcoming/Past, start to end
+  range, and the note under the title.
+- Public events page and homepage band: start to end range, a Cancelled or
+  Postponed pill, and the note (or a default line) in the page language.
+- Next 16 fix found during the smoke: `/admin/events`, `/admin/media`,
+  `/admin/records` and `/admin/pictures` read `searchParams.trashed`
+  synchronously. Next 16 passes `searchParams` as a Promise, so each route
+  logged a runtime error and lost the undo toast. All four now await it.
+- Tests: 16 in 3 suites. New `__tests__/event-status.test.ts` covers status
+  normalization, the grace fallback, a long event outliving three hours, and
+  unreadable values. New `__tests__/dates.test.ts` covers same-day and cross-day
+  ranges and the unreadable-end fallback.
+
+Evidence:
+
+- `npm run migrate`: `migrate: OK`, columns confirmed through a pg query
+- `npx tsc --noEmit`: exit 0
+- `npm run lint`: exit 0, no output
+- `npm test -- --runInBand`: 16 passed, 3 suites
+- `npm run build`: exit 0, all routes
+- temporary cancelled event with a 4:00 PM to 7:00 PM Lagos range: public
+  `/en/events` showed the range, the `Cancelled` pill and the note; `/yo/events`
+  showed the English fallback; the homepage band showed the same event; the
+  dashboard and detail page showed the pill; the edit form opened with
+  `endsAt=2026-12-10T19:00`, `status=cancelled` and the note
+- public `/en/events` at 390 wide: overflow 0, one `h1`, no page errors
+- temp row deleted: `deleted: 1`, the live list is back to the carol service
+
 ## Done, newest first
 
-1. Admin dark mode (`bde98e6`): full dark theme across all admin pages.
+1. Event end time and lifecycle status (`dbd418f`): optional `ends_at`, `status` and `status_note` on events; public start to end range, Cancelled and Postponed pills and notes; admin form, list, detail and dashboard; Next 16 `searchParams` Promise fix on four admin list pages.
+2. Admin dark mode (`bde98e6`): full dark theme across all admin pages.
    `darkMode: 'class'` in tailwind config, dark shell on the gated layout,
    glass-morphism header with backdrop blur, redesigned dashboard with gradient
    accent bars, stat cards with stagger entrance animations (Emil Kowalski
@@ -270,51 +342,53 @@ Evidence:
    lift, reduced-motion support). 314 class replacements across 30+ admin
    components and pages converted ink-based colors to white-based for dark
    backgrounds. `admin.css` provides shared animation utilities.
-2. Admin contrast sweep (`1968ce3` follow-on): 87 replacements across admin
+3. Admin contrast sweep (`1968ce3` follow-on): 87 replacements across admin
    pages and components changed `text-ink/20|40|50` to `/70`,
    `text-brand-red` to `text-accent`, `bg-brand-red` fills to `bg-accent`,
    `bg-brand-magenta` fills to `bg-brand-magentaDark`, and bumped tinted
    badge backgrounds from `/10` to `/15`. Reduced contrast findings from 62
    to 2.
-3. Admin tap targets: dashboard inline links, hymns edit/delete buttons
+4. Admin tap targets: dashboard inline links, hymns edit/delete buttons
    (196 instances), back links (10 instances), and events list actions all
    get `min-h-[24px] inline-flex items-center`. Hymns `edit`/`delete`
    buttons now 24px tall.
-4. Admin header redesign: thinner (h-14), glass backdrop-blur-xl, gradient
+5. Admin header redesign: thinner (h-14), glass backdrop-blur-xl, gradient
    logo badge, lighter typography, external-link icon for "View site".
-5. Dashboard redesign: hero with church name, colorful quick-action pills
+6. Dashboard redesign: hero with church name, colorful quick-action pills
    with gradient shadows, 2x4 stat card grid with count badges and colored
    top bars, activity feeds with proper divider-based rows and empty states.
-6. Empty page next step (`adf29bd`): `EmptyState` gets optional action prop,
+7. Empty page next step (`adf29bd`): `EmptyState` gets optional action prop,
    shared `EmptyStateCta` renders a 44px "Plan a visit" button. Events,
    records, Bible Study and welcome messages now offer a next step in the
    page language instead of a dead end.
-7. Broken image fix (`1968ce3`): `components/media-frame.tsx` hides failed
+8. Broken image fix (`1968ce3`): `components/media-frame.tsx` hides failed
    photos on public pages and shows a labelled placeholder in admin.
-8. Progress log (`8da27a6`): this file, with earlier notes kept below.
-9. UI audit fixes (`2746cd6`): header fit, 44px tap targets, hymn search and
+9. Progress log (`8da27a6`): this file, with earlier notes kept below.
+10. UI audit fixes (`2746cd6`): header fit, 44px tap targets, hymn search and
    jump, single-heading 404, contrast sweep, contact page empty state,
    back-to-top hidden on phones, sticky fix.
-10. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
-11. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
-12. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
-13. AI translation drafts (`f291ecf`): Groq button on event and media forms.
-14. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
-15. Internet Archive media (`b9b31d1`): CSP and image allowlist.
-16. Hymns import: 98 hymns live, 9 numbers absent from the source.
-17. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
+11. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
+12. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
+13. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
+14. AI translation drafts (`f291ecf`): Groq button on event and media forms.
+15. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
+16. Internet Archive media (`b9b31d1`): CSP and image allowlist.
+17. Hymns import: 98 hymns live, 9 numbers absent from the source.
+18. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
     hymns/leaders/settings tables.
 
 ## In progress
 
-A 20-agent parallel pass is running on separate files: event end time and
-status, event detail pages, an expiring notice line, admin guards, public
-accessibility, image loading, SEO, tests and docs. The homepage band and the
-admin sort fix are already committed locally (`180e8cb`, `e4fced0`).
+Nothing in flight. The event end time and status work is committed (`dbd418f`)
+and is being pushed with the three earlier commits (`180e8cb`, `e4fced0`,
+`f512822`). The rest of the earlier 20-agent pass (event detail pages, an
+expiring notice line, broader admin guards, extra SEO and accessibility work)
+never landed, so it is not part of this state.
 
 ## Next
 
-1. Integrate the 20-agent pass, then run lint, typecheck, tests and a full build.
+1. Push `fix/audit-fixes:main`, then confirm the live site has the
+   next-event band and the new event range and status.
 2. Fill `/admin/settings` with contact details and `/admin/leaders` with real
    profiles.
 3. Add the Friday and any other service names and times.
@@ -369,8 +443,10 @@ admin sort fix are already committed locally (`180e8cb`, `e4fced0`).
 - The homepage band adds `home.nextEyebrow` ("Next at Sungas") and
   `home.nextViewAll` ("See all events") in English only. Yorùbá and Pidgin fall
   back to those English lines until a speaker supplies them.
-- The new event status, detail page and notice keys are also English-only on
-  first ship. List the final set here after the 20-agent pass lands.
+- The event status labels and hints are English only:
+  `events.status.cancelled`, `events.status.postponed`, `events.cancelledHint`
+  and `events.postponedHint`. The admin status note is free text typed by the
+  editor, so it is not translatable by design.
 
 ## Environment facts and gotchas
 
