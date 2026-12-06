@@ -35,8 +35,8 @@ finished on a phone and on a laptop.
 - Repo: `Williehems/fgc-sungas` (GitHub)
 - Local folder: `C:\Users\willi\my-projects\fgc-8th-kadiri`
 - Branch: `fix/audit-fixes`, pushed to `origin/main`
-- Latest pushed commit: `db6ebb1 fix(admin): send sign out back to the login page`
-- Commit before it: `2a4e705 fix(ui): polish public pages and finish the mobile header`
+- Latest local commit: `e4fced0 fix(admin): list upcoming events soonest first`
+- Commit before it: `180e8cb feat(home): show the next event under the hero`
 - Live site: https://fgc-sungas.vercel.app
 - Deploy: succeeded through the GitHub push on 2026-12-05. The Vercel CLI on this
   machine is not logged in, so pushes are the deploy path.
@@ -222,6 +222,44 @@ Evidence:
   with a password input, not JSON; `/admin` redirected to login; JSON client
   returned 200 `{"ok":true}`; the `fgc_admin` cookie was absent after both paths.
 
+## Latest job: next event on the homepage (2026-12-06, `180e8cb` + `e4fced0`)
+
+The homepage never called `listEvents()`, so the only live event (the carol
+service on 2026-12-20 at 4:00 PM Lagos) could not reach the front page. A dark
+band now sits under the hero, overlapping it by 3rem on phones and 4rem from
+`sm`, with a 4:5 flyer thumbnail, the Lagos date and time, the event title in
+the visitor's language, and one `See all events` link to `/events`. It renders
+nothing when no event is upcoming.
+
+`lib/dates.ts` gained `formatEventStamp()`, which returns the day, short month,
+weekday and 12-hour Lagos time as separate pieces. It uppercases `PM` for
+English and Pidgin and leaves Yorùbá's `Ọ̀sán` alone, matching
+`formatDateTime()`.
+
+Two supporting fixes shipped in the same pass:
+
+- `hooks/use-reveal.ts` starts every `.reveal` block at `opacity: 0` until the
+  browser runs JavaScript. A `<noscript>` rule in
+  `app/(site)/[locale]/layout.tsx` now shows those blocks when scripting is off.
+- The admin dashboard called `listAllEvents()` (newest first), filtered future
+  rows, then took the first four. That kept the four farthest events. The new
+  `lib/upcoming.ts` sorts soonest first before slicing, with a Jest test.
+
+Evidence:
+
+- `npx tsc --noEmit`: exit 0
+- `npm run lint`: exit 0
+- `npm test -- --runInBand`: 3 tests passed in `__tests__/upcoming.test.ts`
+- `npm run build`: exit 0, 50/50 static pages
+- headless Chrome, `/en`, `/yo`, `/pcm` at 1280 and 390, plus `/en` at 320:
+  band present, `h2` white 24px on phone and 30px on desktop, CTA 44px tall,
+  horizontal overflow `false` on every run
+- localized titles: `THE KING IS BORN (carol service)`,
+  `ỌBA TI BI (ìpẹ̀yà àkúnlẹ̀kùn)`, `DI KING DON BORN (carol service)`
+- Yorùbá date line: `Oṣù Ọ̀pẹ̀ 20`, `Àìkú · 4:00 Ọ̀sán`
+- JavaScript disabled at 390: `#next-event-heading` still present, first
+  `.reveal` computed `opacity: 1`
+
 ## Done, newest first
 
 1. Admin dark mode (`bde98e6`): full dark theme across all admin pages.
@@ -269,16 +307,20 @@ Evidence:
 
 ## In progress
 
-Nothing in flight. `db6ebb1` is pushed and verified in production.
+A 20-agent parallel pass is running on separate files: event end time and
+status, event detail pages, an expiring notice line, admin guards, public
+accessibility, image loading, SEO, tests and docs. The homepage band and the
+admin sort fix are already committed locally (`180e8cb`, `e4fced0`).
 
 ## Next
 
-1. Fill `/admin/settings` with contact details and `/admin/leaders` with real
+1. Integrate the 20-agent pass, then run lint, typecheck, tests and a full build.
+2. Fill `/admin/settings` with contact details and `/admin/leaders` with real
    profiles.
-2. Add the Friday and any other service names and times.
-3. Native review and translation of the missing Yoruba/Pidgin keys and the 98
+3. Add the Friday and any other service names and times.
+4. Native review and translation of the missing Yoruba/Pidgin keys and the 98
    hymns.
-4. Rotate the Neon password and confirm the Vercel environment variables.
+5. Rotate the Neon password and confirm the Vercel environment variables.
 
 ## Needs Williams
 
@@ -324,6 +366,11 @@ Nothing in flight. `db6ebb1` is pushed and verified in production.
   `home.community*`).
 - `i18n/request.ts` deep-merges English under Yoruba and Pidgin, so these gaps
   show English text, not raw keys. They need a translator, not a code change.
+- The homepage band adds `home.nextEyebrow` ("Next at Sungas") and
+  `home.nextViewAll` ("See all events") in English only. Yorùbá and Pidgin fall
+  back to those English lines until a speaker supplies them.
+- The new event status, detail page and notice keys are also English-only on
+  first ship. List the final set here after the 20-agent pass lands.
 
 ## Environment facts and gotchas
 
