@@ -93,8 +93,8 @@ export default async function EventsPage({
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ring-1 ${
                               status === "cancelled"
-                                ? "bg-brand-red/10 text-brand-red ring-brand-red/25"
-                                : "bg-brand-gold/20 text-brand-goldDark ring-brand-gold/40"
+                                ? "bg-accent/10 text-accent-dark ring-accent/25"
+                                : "bg-brand-gold/10 text-brand-goldDark ring-brand-gold/40"
                             }`}
                           >
                             {t(`status.${status}`)}

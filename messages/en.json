@@ -67,7 +67,10 @@
     "bibleStudy": "Thursday Bible Study",
     "online": "Online",
     "eyebrow": "Weekly Gatherings",
-    "featured": "Featured"
+    "featured": "Featured",
+    "live": "On now",
+    "liveNow": "On now: {name}, until {end}",
+    "liveNowShort": "On now until {end}"
   },
   "footer": {
     "visitHeading": "Visit Us",

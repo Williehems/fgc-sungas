@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { siteConfig } from "@/lib/site-config";
+import { liveServiceAt } from "@/lib/service-live";
 import { weekdayName } from "@/lib/weekday";
 
 function ServiceIcon({ serviceKey }: { serviceKey: string }) {
@@ -44,6 +45,10 @@ export function ServiceTimes({
   // future refactor that empties it can't ship a heading over a blank card.
   if (!siteConfig.services.length) return null;
 
+  // The page is revalidated every 60 seconds, so "on now" can be at most a
+  // minute stale. A service without a confirmed end time is never marked live.
+  const live = liveServiceAt(new Date(), siteConfig.services);
+
   return (
     <section id={id} className={`scroll-mt-24 ${className}`}>
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
@@ -58,11 +63,16 @@ export function ServiceTimes({
           <ul className="divide-y divide-ink/[0.07]">
             {siteConfig.services.map((s) => {
               const isSunday = s.serviceKey === "sunday";
+              const isLive = live?.serviceKey === s.serviceKey;
               return (
                 <li
                   key={s.serviceKey}
                   className={`flex flex-col gap-3 p-5 transition-colors duration-200 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5 ${
-                    isSunday ? "bg-brand-red/[0.03]" : "hover:bg-cloud/50"
+                    isLive
+                      ? "bg-brand-red/[0.07]"
+                      : isSunday
+                        ? "bg-brand-red/[0.03]"
+                        : "hover:bg-cloud/50"
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
@@ -74,7 +84,15 @@ export function ServiceTimes({
                         <span className={`text-base font-bold ${isSunday ? "text-ink" : "text-ink/90"}`}>
                           {t(s.serviceKey)}
                         </span>
-                        {isSunday ? (
+                        {isLive ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-white motion-safe:animate-pulse"
+                              aria-hidden
+                            />
+                            {t("live")}
+                          </span>
+                        ) : isSunday ? (
                           <span className="rounded-full bg-brand-red/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-accent-dark">
                             {t("featured")}
                           </span>
@@ -90,6 +108,7 @@ export function ServiceTimes({
 
                   <span className="self-start rounded-full bg-cloud px-4 py-1.5 text-sm font-bold tabular-nums text-ink shadow-sm ring-1 ring-ink/10 sm:self-auto">
                     {weekdayName(locale, s.weekday)} · {s.time}
+                    {s.endTime ? ` - ${s.endTime}` : ""}
                   </span>
                 </li>
               );

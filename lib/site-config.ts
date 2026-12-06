@@ -5,6 +5,8 @@
 // pending confirmation from the church. `serviceKey` maps to `services.*` in the
 // message catalogs.
 
+import type { ScheduledService } from "@/lib/service-live";
+
 export type Social = {
   facebook: string;
   youtube: string;
@@ -50,11 +52,22 @@ export const siteConfig = {
   // Rendered day-by-day. `serviceKey` resolves to a translated name.
   // `weekday` is 0 = Sunday ... 6 = Saturday and is formatted with the visitor's
   // locale, so "Midweek Service" now says Tuesday instead of showing only a time.
+  // `endTime` is set only where the church confirmed it. It lets the site show
+  // a service as running now; services without one are never marked live.
+  // Sunday 8:00 AM to 12:00 PM was confirmed by Williams on 2026-12-06. The
+  // Tuesday and Thursday end times are still unknown, so those rows stay
+  // scheduled-only until someone supplies them.
   services: [
-    { serviceKey: "sunday", weekday: 0, time: "8:00 AM", online: false },
+    {
+      serviceKey: "sunday",
+      weekday: 0,
+      time: "8:00 AM",
+      endTime: "12:00 PM",
+      online: false,
+    },
     { serviceKey: "midweek", weekday: 2, time: "6:00 PM", online: false },
     { serviceKey: "bibleStudy", weekday: 4, time: "7:00 PM", online: true },
-  ],
+  ] as ReadonlyArray<ScheduledService & { online: boolean }>,
 
   // Friday and any other services the church runs are not listed yet because
   // Williams has not supplied their names and times. Add them here when known;
