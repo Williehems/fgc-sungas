@@ -111,6 +111,13 @@ export default async function LocaleLayout({
         <link rel="preconnect" href="https://maps.google.com" />
         <link rel="dns-prefetch" href="https://maps.google.com" />
         <link rel="dns-prefetch" href="https://maps.app.goo.gl" />
+        {/* Scroll-reveal starts at opacity 0 and the client hook adds the
+            visible class. Without JavaScript that hook never runs, so a
+            visitor on a broken or blocked bundle would see a half-empty page.
+            This fallback shows every revealed block immediately. */}
+        <noscript>
+          <style>{`.reveal{opacity:1 !important;transform:none !important}`}</style>
+        </noscript>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(churchJsonLd()) }}

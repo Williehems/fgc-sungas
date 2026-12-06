@@ -3,13 +3,14 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Hero } from "@/components/hero";
+import { NextEvent } from "@/components/next-event";
 import { ServiceTimes } from "@/components/service-times";
 import { HomeTiles } from "@/components/home-tiles";
 import { Reveal } from "@/components/reveal";
 import { formatDay } from "@/lib/dates";
 import { pickLocale } from "@/lib/i18n-content";
 import { badge } from "@/lib/badge";
-import { listRecords } from "@/lib/queries";
+import { listEvents, listRecords } from "@/lib/queries";
 import { images } from "@/lib/images";
 
 // Content is admin-published (the latest-records strip), so the home page must
@@ -29,11 +30,16 @@ export default async function HomePage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const activeLocale = locale as Locale;
-  const latest = await listRecords(3);
+  const [latest, events] = await Promise.all([listRecords(3), listEvents()]);
 
   return (
     <>
       <Hero />
+
+      {/* The soonest event, tucked under the hero so a first-time visitor sees
+          the next dated invitation before the welcome copy. Renders nothing
+          when the events table has nothing upcoming. */}
+      <NextEvent events={events} />
 
       {/* Hello & welcome: image beside a warm intro, linking to About. */}
       <section className="mx-auto max-w-6xl px-4 py-[var(--section-space)]">

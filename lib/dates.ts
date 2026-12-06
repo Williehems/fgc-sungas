@@ -29,6 +29,59 @@ export function formatDay(isoDay: string, locale: Locale): string {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+export type EventStamp = {
+  /** Day of the month, e.g. "20". */
+  day: string;
+  /** Short month, e.g. "Dec". Yorùbá may return a longer word. */
+  month: string;
+  /** Full weekday, e.g. "Sunday". */
+  weekday: string;
+  /** Lagos wall-clock time, e.g. "4:00 PM". */
+  time: string;
+};
+
+/**
+ * Split an event instant into the four pieces the homepage date stamp shows.
+ * Every piece is formatted in Africa/Lagos, so the day cannot roll on a server
+ * running in another timezone. Returns null for an unreadable instant.
+ */
+export function formatEventStamp(
+  iso: string,
+  locale: Locale,
+): EventStamp | null {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const tag = intlLocale[locale] ?? "en-NG";
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(tag, {
+      ...options,
+      timeZone: "Africa/Lagos",
+    }).format(date);
+
+  const timeFormatter = new Intl.DateTimeFormat(tag, {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Africa/Lagos",
+  });
+
+  let time = timeFormatter.format(date);
+  if (locale !== "yo") {
+    const dayPeriod = timeFormatter
+      .formatToParts(date)
+      .find((piece) => piece.type === "dayPeriod")?.value;
+    if (dayPeriod) time = time.replace(dayPeriod, dayPeriod.toUpperCase());
+  }
+
+  return {
+    day: part({ day: "numeric" }),
+    month: part({ month: "short" }),
+    weekday: part({ weekday: "long" }),
+    time,
+  };
+}
+
 /**
  * Format an instant (an event's start) in Lagos time on a 12-hour clock, which
  * is the only time that matters to someone deciding whether they can be there.
