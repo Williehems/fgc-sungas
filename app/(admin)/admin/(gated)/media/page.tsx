@@ -17,8 +17,10 @@ export const metadata = {
 export default async function AdminMediaPage({
   searchParams,
 }: {
-  searchParams?: { trashed?: string };
+  // Next 16 hands search params over as a Promise.
+  searchParams?: Promise<{ trashed?: string }>;
 }) {
+  const trashed = (await searchParams)?.trashed;
   const media = await listAllMedia();
   const csrfToken = issueCsrfToken((await cookies()).get(AUTH_COOKIE)?.value ?? "");
 
@@ -49,15 +51,15 @@ export default async function AdminMediaPage({
 
       {/* a11y: screen-reader feedback for delete/restore/reload transitions. */}
       <span aria-live="polite" className="sr-only">
-        {searchParams?.trashed
+        {trashed
           ? `Media moved to trash. ${media.length} shown.`
           : `${media.length} media items shown.`}
       </span>
 
-      {searchParams?.trashed ? (
+      {trashed ? (
         <AdminUndoToast
           kind="media"
-          trashedId={searchParams.trashed}
+          trashedId={trashed}
           csrfToken={csrfToken}
         />
       ) : null}

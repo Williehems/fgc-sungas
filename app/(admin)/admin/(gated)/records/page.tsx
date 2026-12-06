@@ -17,8 +17,10 @@ export const metadata = {
 export default async function AdminRecordsPage({
   searchParams,
 }: {
-  searchParams?: { trashed?: string };
+  // Next 16 hands search params over as a Promise.
+  searchParams?: Promise<{ trashed?: string }>;
 }) {
+  const trashed = (await searchParams)?.trashed;
   const records = await listRecords();
   const csrfToken = issueCsrfToken((await cookies()).get(AUTH_COOKIE)?.value ?? "");
 
@@ -49,15 +51,15 @@ export default async function AdminRecordsPage({
 
       {/* a11y: screen-reader feedback for delete/restore/reload transitions. */}
       <span aria-live="polite" className="sr-only">
-        {searchParams?.trashed
+        {trashed
           ? `Record moved to trash. ${records.length} records shown.`
           : `${records.length} records shown.`}
       </span>
 
-      {searchParams?.trashed ? (
+      {trashed ? (
         <AdminUndoToast
           kind="records"
-          trashedId={searchParams.trashed}
+          trashedId={trashed}
           csrfToken={csrfToken}
         />
       ) : null}

@@ -11,6 +11,9 @@ const BLANK: EventForm = {
   description: null,
   // Full ISO instant; the form renders it in Lagos wall-clock time.
   eventDate: new Date().toISOString(),
+  endsAt: "",
+  status: "scheduled",
+  statusNote: "",
   location: "",
 };
 

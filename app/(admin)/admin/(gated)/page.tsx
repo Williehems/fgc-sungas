@@ -12,6 +12,7 @@ import {
 } from "@/lib/queries";
 import { pickLocale } from "@/lib/i18n-content";
 import { sortUpcoming } from "@/lib/upcoming";
+import { isEventFinished, normalizeEventStatus } from "@/lib/event-status";
 import { badge, mediaBadge } from "@/lib/badge";
 
 export const dynamic = "force-dynamic";
@@ -79,6 +80,56 @@ function fmtEventDate(iso: string): string {
   } catch {
     return iso;
   }
+}
+
+/**
+ * The feed already shows the start date, so a same-day end only needs the
+ * clock time. A different Lagos day keeps its date, so a row never implies the
+ * wrong day.
+ */
+function fmtEventEnd(startIso: string, endIso: string): string {
+  try {
+    const end = new Date(endIso);
+    if (Number.isNaN(end.getTime())) return endIso;
+    const sameDay =
+      new Date(startIso).toLocaleDateString("en-CA", {
+        timeZone: "Africa/Lagos",
+      }) ===
+      end.toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
+    if (sameDay) {
+      return end.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "Africa/Lagos",
+      });
+    }
+    return end.toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: "Africa/Lagos",
+    });
+  } catch {
+    return endIso;
+  }
+}
+
+type Lifecycle = "cancelled" | "postponed";
+
+const lifecyclePill: Record<Lifecycle, string> = {
+  cancelled: "bg-brand-red/25 text-white ring-brand-red/40",
+  postponed: "bg-brand-goldDark/25 text-white ring-brand-goldDark/40",
+};
+
+function LifecyclePill({ status }: { status: Lifecycle }) {
+  return (
+    <span
+      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ring-1 ${lifecyclePill[status]}`}
+    >
+      {status === "cancelled" ? "Cancelled" : "Postponed"}
+    </span>
+  );
 }
 
 export default async function AdminHome() {
@@ -151,7 +202,13 @@ export default async function AdminHome() {
   // reading the clock here is intentional (not a client render-purity hazard).
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
-  const upcomingEvents = sortUpcoming(events, now, 4);
+  // An event that is still running belongs in the feed until its end time.
+  // sortUpcoming only knows about starts, so drop finished rows first.
+  const upcomingEvents = sortUpcoming(
+    events.filter((event) => !isEventFinished(event, now)),
+    now,
+    4,
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -331,27 +388,32 @@ export default async function AdminHome() {
             </div>
           ) : (
             <ul className="divide-y divide-white/[0.04]">
-              {upcomingEvents.map((e) => (
-                <li key={e.id}>
-                  <Link
-                    href={`/admin/events/${e.id}`}
-                    className="flex items-center gap-3 px-5 py-3 hover:bg-white/[0.03] transition-colors"
-                  >
-                    <time className="shrink-0 text-[12px] font-semibold text-brand-red tabular-nums">
-                      {fmtEventDate(e.event_date)}
-                    </time>
-                    <span className="flex-1 text-[13px] font-medium text-white/80 truncate">
-                      {pickLocale(e.title, "en")}
-                    </span>
-                    {e.location && (
-                      <span className="shrink-0 text-[12px] text-white/50 flex items-center gap-1">
-                        <PinIcon className="h-3 w-3" />
-                        {e.location}
+              {upcomingEvents.map((e) => {
+                const status = normalizeEventStatus(e.status);
+                return (
+                  <li key={e.id}>
+                    <Link
+                      href={`/admin/events/${e.id}`}
+                      className="flex items-center gap-3 px-5 py-3 hover:bg-white/[0.03] transition-colors"
+                    >
+                      <time className="shrink-0 text-[12px] font-semibold text-brand-red tabular-nums">
+                        {fmtEventDate(e.event_date)}
+                        {e.ends_at ? ` - ${fmtEventEnd(e.event_date, e.ends_at)}` : ""}
+                      </time>
+                      <span className="flex-1 text-[13px] font-medium text-white/80 truncate">
+                        {pickLocale(e.title, "en")}
                       </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
+                      {status !== "scheduled" && <LifecyclePill status={status} />}
+                      {e.location && (
+                        <span className="shrink-0 text-[12px] text-white/50 flex items-center gap-1">
+                          <PinIcon className="h-3 w-3" />
+                          {e.location}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

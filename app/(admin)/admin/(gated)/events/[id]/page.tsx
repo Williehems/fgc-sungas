@@ -6,6 +6,7 @@ import { Markdown } from "@/components/markdown";
 import { MediaFrame } from "@/components/media-frame";
 import { pickLocale } from "@/lib/i18n-content";
 import { getEvent } from "@/lib/queries";
+import { normalizeEventStatus } from "@/lib/event-status";
 import { AUTH_COOKIE, issueCsrfToken } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,27 @@ function fmtDate(iso: string): string {
   });
 }
 
+/** Admin is English-only: a same-day end repeats just the clock time. */
+function fmtRange(startIso: string, endIso: string | null): string {
+  const start = fmtDate(startIso);
+  if (!endIso) return start;
+  const sameDay =
+    new Date(startIso).toLocaleDateString("en-CA", {
+      timeZone: "Africa/Lagos",
+    }) ===
+    new Date(endIso).toLocaleDateString("en-CA", {
+      timeZone: "Africa/Lagos",
+    });
+  const end = sameDay
+    ? new Date(endIso).toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "Africa/Lagos",
+      })
+    : fmtDate(endIso);
+  return `${start} - ${end}`;
+}
+
 export default async function AdminEventView({
   params,
 }: {
@@ -35,6 +57,7 @@ export default async function AdminEventView({
     return null;
   }
   const csrfToken = issueCsrfToken((await cookies()).get(AUTH_COOKIE)?.value ?? "");
+  const status = normalizeEventStatus(event.status);
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
@@ -75,8 +98,19 @@ export default async function AdminEventView({
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <time dateTime={event.event_date} className="font-accent italic text-white/70">
-          {fmtDate(event.event_date)}
+          {fmtRange(event.event_date, event.ends_at)}
         </time>
+        {status !== "scheduled" && (
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${
+              status === "cancelled"
+                ? "bg-brand-red/25 text-white ring-brand-red/40"
+                : "bg-brand-goldDark/25 text-white ring-brand-goldDark/40"
+            }`}
+          >
+            {status === "cancelled" ? "Cancelled" : "Postponed"}
+          </span>
+        )}
         {event.location && (
           <span className="inline-flex items-center gap-1 text-white/70">
             <svg
@@ -100,6 +134,15 @@ export default async function AdminEventView({
       <h1 className="mt-3 text-2xl font-display text-white">
         {pickLocale(event.title, "en")}
       </h1>
+
+      {status !== "scheduled" && (
+        <p className="mt-2 text-sm text-white/70">
+          {event.status_note ||
+            (status === "cancelled"
+              ? "This event has been cancelled."
+              : "A new date will be announced.")}
+        </p>
+      )}
 
       {event.description && pickLocale(event.description, "en") && (
         <div className="mt-4 text-white/80">

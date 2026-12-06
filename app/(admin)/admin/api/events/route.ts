@@ -13,11 +13,17 @@ const Jsonb = z.object({
   pcm: z.string().optional(),
 });
 
+const EventStatusEnum = z.enum(["scheduled", "cancelled", "postponed"]);
+
 const NewEvent = z.object({
   title: Jsonb,
   description: Jsonb.nullable().optional(),
   /** ISO instant or `YYYY-MM-DDTHH:MM` that Postgres accepts as timestamptz. */
   eventDate: z.string().min(1, "Event date is required"),
+  /** Optional end instant. Empty string means "no end time". */
+  endsAt: z.string().nullish(),
+  status: EventStatusEnum.optional(),
+  statusNote: z.string().nullish(),
   location: z.string().nullish(),
   imageUrl: z.string().optional(),
 });
@@ -52,12 +58,16 @@ export async function POST(req: Request) {
   }
 
   // Create event
-  const { title, description, eventDate, location, imageUrl } = parsed.data;
+  const { title, description, eventDate, endsAt, status, statusNote, location, imageUrl } =
+    parsed.data;
   try {
     const id = await createEvent({
       title,
       description: description ?? null,
       eventDate,
+      endsAt: endsAt || null,
+      status: status ?? "scheduled",
+      statusNote: statusNote || null,
       location: location ?? null,
       imageUrl: imageUrl ?? null,
     });

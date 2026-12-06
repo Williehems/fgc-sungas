@@ -2,7 +2,8 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { MediaFrame } from "@/components/media-frame";
-import { formatDateTime, formatEventStamp } from "@/lib/dates";
+import { formatDateTime, formatEventStamp, formatTime } from "@/lib/dates";
+import { normalizeEventStatus } from "@/lib/event-status";
 import { pickLocale } from "@/lib/i18n-content";
 import type { EventRow } from "@/lib/queries";
 
@@ -23,6 +24,7 @@ export function NextEvent({ events }: { events: EventRow[] }) {
 
   const stamp = formatEventStamp(event.event_date, locale);
   const title = pickLocale(event.title, locale);
+  const status = normalizeEventStatus(event.status);
 
   return (
     <section
@@ -50,7 +52,11 @@ export function NextEvent({ events }: { events: EventRow[] }) {
               </span>
               <span className="font-accent text-base italic text-white/80">
                 {stamp
-                  ? `${stamp.weekday} · ${stamp.time}`
+                  ? `${stamp.weekday} · ${stamp.time}${
+                      event.ends_at
+                        ? ` - ${formatTime(event.ends_at, locale)}`
+                        : ""
+                    }`
                   : formatDateTime(event.event_date, locale)}
               </span>
             </span>
@@ -63,6 +69,26 @@ export function NextEvent({ events }: { events: EventRow[] }) {
             >
               {title}
             </h2>
+
+            {status !== "scheduled" && (
+              <p className="mt-2 flex flex-wrap items-center gap-2">
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ring-1 ${
+                    status === "cancelled"
+                      ? "bg-brand-red/25 text-white ring-brand-red/40"
+                      : "bg-brand-goldDark/25 text-white ring-brand-goldDark/40"
+                  }`}
+                >
+                  {t(`events.status.${status}`)}
+                </span>
+                <span className="text-sm text-white/70">
+                  {event.status_note ||
+                    (status === "cancelled"
+                      ? t("events.cancelledHint")
+                      : t("events.postponedHint"))}
+                </span>
+              </p>
+            )}
 
             {event.location ? (
               <p className="mt-2 flex items-start gap-1.5 text-sm text-white/70">

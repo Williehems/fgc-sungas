@@ -12,10 +12,15 @@ const Jsonb = z.object({
   pcm: z.string().optional(),
 });
 
+const EventStatusEnum = z.enum(["scheduled", "cancelled", "postponed"]);
+
 const PatchEvent = z.object({
   title: Jsonb,
   description: Jsonb.nullable().optional(),
   eventDate: z.string().min(1, "Event date is required"),
+  endsAt: z.string().nullish(),
+  status: EventStatusEnum.optional(),
+  statusNote: z.string().nullish(),
   location: z.string().nullish(),
   imageUrl: z.string().optional(),
 });
@@ -61,13 +66,17 @@ export async function PUT(
       { status: 400, headers: { "content-type": "application/json" } },
     );
   }
-  const { title, description, eventDate, location, imageUrl } = parsed.data;
+  const { title, description, eventDate, endsAt, status, statusNote, location, imageUrl } =
+    parsed.data;
   try {
     await updateEvent({
       id: (await context.params).id,
       title,
       description: description ?? null,
       eventDate,
+      endsAt: endsAt || null,
+      status: status ?? "scheduled",
+      statusNote: statusNote || null,
       location: location ?? null,
       imageUrl: imageUrl ?? null,
     });

@@ -72,6 +72,18 @@ ALTER TABLE admin_audit ADD CONSTRAINT admin_audit_action_check
 ALTER TABLE records ADD COLUMN IF NOT EXISTS image_url text;
 ALTER TABLE events  ADD COLUMN IF NOT EXISTS image_url text;
 
+-- Optional end time and lifecycle status for events. When ends_at is NULL the
+-- public queries treat the event as running for three hours from event_date.
+-- The CHECK is dropped and re-added so an older database picks up the values
+-- on a normal `npm run migrate` re-run.
+ALTER TABLE events ADD COLUMN IF NOT EXISTS ends_at     timestamptz;
+ALTER TABLE events ADD COLUMN IF NOT EXISTS status      text NOT NULL DEFAULT 'scheduled';
+ALTER TABLE events ADD COLUMN IF NOT EXISTS status_note text;
+
+ALTER TABLE events DROP CONSTRAINT IF EXISTS events_status_check;
+ALTER TABLE events ADD CONSTRAINT events_status_check
+  CHECK (status IN ('scheduled','cancelled','postponed'));
+
 -- Sermon video: a direct MP4 URL, e.g. an Internet Archive item file. NULL when
 -- the record has no video. Public records render a native player for it.
 ALTER TABLE records ADD COLUMN IF NOT EXISTS video_url text;
