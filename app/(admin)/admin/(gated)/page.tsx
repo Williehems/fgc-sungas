@@ -11,6 +11,7 @@ import {
   listTrashedPictures,
 } from "@/lib/queries";
 import { pickLocale } from "@/lib/i18n-content";
+import { sortUpcoming } from "@/lib/upcoming";
 import { badge, mediaBadge } from "@/lib/badge";
 
 export const dynamic = "force-dynamic";
@@ -150,9 +151,7 @@ export default async function AdminHome() {
   // reading the clock here is intentional (not a client render-purity hazard).
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
-  const upcomingEvents = events
-    .filter((e) => new Date(e.event_date).getTime() >= now)
-    .slice(0, 4);
+  const upcomingEvents = sortUpcoming(events, now, 4);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
