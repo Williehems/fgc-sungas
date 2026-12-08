@@ -1,6 +1,6 @@
 # Progress Log
 
-Last updated: 2026-12-05
+Last updated: 2026-12-08
 
 This file is the project memory. It survives context compaction. Read it first,
 update it after every finished job, and keep the evidence lines honest.
@@ -35,12 +35,16 @@ finished on a phone and on a laptop.
 - Repo: `Williehems/fgc-sungas` (GitHub)
 - Local folder: `C:\Users\willi\my-projects\fgc-8th-kadiri`
 - Branch: `fix/audit-fixes`, pushed to `origin/main`
-- Latest local commit: `95744fa feat(services): add midweek and Bible study end times`
-- Commit before it: `78611ee docs: record the live Sunday service state`
+- Latest local commit: `c14106e docs: record the midweek and Bible study end times`
+- Commit before it: `95744fa feat(services): add midweek and Bible study end times`
+- This image job: committed on top of `c14106e` as
+  `feat(images): use licensed gospel-church photography with visible attribution`
+  (the hash is whatever `git log -1` shows).
 - Live site: https://fgc-sungas.vercel.app
 - Deploy: succeeded through the GitHub push on 2026-12-05. The Vercel CLI on this
   machine is not logged in, so pushes are the deploy path.
-- Working tree: clean after the docs commit for this job.
+- Working tree: the hymn parser, its component and its tests are still untracked
+  and belong to a later commit, so they are not part of the image commit.
 
 ## Evidence from the latest checks
 
@@ -87,6 +91,57 @@ All of these were run for real. Output is shortened here, not invented.
 | Temporary end time reverted | `endTime: "12:00 PM"` back in `lib/site-config.ts`, tests assert it |
 | Tuesday and Thursday end times | 6:00 PM plus 2h is 8:00 PM, 7:00 PM plus 1h is 8:00 PM, both in `lib/site-config.ts` |
 | `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` after the end times | exit 0 each; 30 tests in 4 suites; build exit 0 |
+
+## Latest job: licensed gospel-church photography with visible attribution (2026-12-08)
+
+- Replaced the six Unsplash photos with licensed gospel-church photography:
+  five Pexels photos (free licence, no attribution required) and one Wikimedia
+  Commons photo released under CC0 (the offering basket). Source, author,
+  licence and licence link live in `lib/images.ts`; every `alt` describes the
+  new photo.
+- The earlier Wikimedia set was rejected because it showed Catholic and
+  Anglican imagery (a Catholic child dedication, Anglican cathedral interiors).
+  That set is gone; none of its files are referenced.
+- Added `components/photo-credit.tsx`, a small pill that links to the licence
+  page. It renders on the hero (`components/hero.tsx`), every content page
+  banner (`components/page-header.tsx`) and the home welcome and CTA photos
+  (`app/(site)/[locale]/page.tsx`).
+- The hero credit uses `placement="top"` because the Next Event card overlaps
+  the bottom of the hero and covered the credit. The link is 24px tall
+  (WCAG 2.5.8) and stays inside the viewport at 320px.
+- Stale-image trap: the Next.js image optimiser keys its cache by URL, so a
+  regenerated file at the same path kept serving the old photo while the credit
+  text already showed the new one. Clearing `.next/cache/images` and restarting
+  the server fixed it; every photo was then checked again in the browser.
+
+Evidence:
+
+- Visual check, fresh screenshots after the cache clear: hero shows the Lagos
+  choir (Megwara Favour / Pexels), home welcome shows a congregation with hands
+  raised (Caleb Oquendo / Pexels), the visit CTA shows a worship band
+  (Brett Sayles / Pexels), the giving CTA shows the offering basket
+  (Mawakhiwe / Wikimedia Commons / CC0), the about header shows a congregation,
+  the worship header on `/en/hymns` shows the hymn book and Bible
+  (Zeal Creative Studios / Pexels), and contact plus visit show the Lagos
+  skyline (Taiwo Samson / Pexels). No Catholic or Anglican liturgical imagery.
+- Public matrix, 9 paths at 1280, 390 and 320: `FAILURES: 0`; every image
+  loaded, broken images 0, overflow 0, one `h1`, credit links 24px tall, no
+  credit overlap, no credit outside the viewport.
+- Gates on the working tree: `npx tsc --noEmit` exit 0, `npm run lint` exit 0,
+  `npm test -- --runInBand` 42 tests in 5 suites pass, `npm run build`
+  50 of 50 static pages.
+
+## Production reachability note (2026-12-08)
+
+The live URL failed to load from this machine on 2026-12-08. It was not the
+deployment: `https://fgc-sungas.vercel.app/en` returns HTTP 200 and 92,076 bytes
+when the request is pinned to Vercel's `76.76.21.21` or `64.29.17.67` edge, and
+the Vercel status page reported all systems operational. Local DNS (and
+Cloudflare DoH) answered with `64.29.17.131` and `216.198.79.131`, which accept
+the TCP connection but never answer the TLS request, so browsers hang. Google
+DoH answered with `.67` addresses, which work. That is an edge routing problem
+outside this repo; nothing in the app was changed for it.
+
 
 ## Latest job: admin audit cleared (2026-12-03, `059754f`)
 
