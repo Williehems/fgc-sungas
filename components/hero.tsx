@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Reveal } from "@/components/reveal";
+import { PhotoCredit } from "@/components/photo-credit";
 import { images } from "@/lib/images";
 import { siteConfig } from "@/lib/site-config";
 import { liveServiceAt } from "@/lib/service-live";
@@ -75,6 +76,8 @@ export function Hero() {
           </div>
         </Reveal>
       </div>
+
+      <PhotoCredit image={images.hero} placement="top" />
     </section>
   );
 }

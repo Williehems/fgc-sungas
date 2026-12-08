@@ -7,6 +7,7 @@ import { NextEvent } from "@/components/next-event";
 import { ServiceTimes } from "@/components/service-times";
 import { HomeTiles } from "@/components/home-tiles";
 import { Reveal } from "@/components/reveal";
+import { PhotoCredit } from "@/components/photo-credit";
 import { formatDay } from "@/lib/dates";
 import { pickLocale } from "@/lib/i18n-content";
 import { badge } from "@/lib/badge";
@@ -52,6 +53,7 @@ export default async function HomePage({
               sizes="(min-width: 1024px) 40rem, 100vw"
               className="object-cover"
             />
+            <PhotoCredit image={images.pageAbout} />
           </div>
 
           <div>
@@ -113,6 +115,8 @@ export default async function HomePage({
             </Link>
           </Reveal>
         </div>
+
+        <PhotoCredit image={images.ctaVisit} />
       </section>
 
       {/* Latest records: three photo-free preview cards. Hidden when the
@@ -212,6 +216,8 @@ export default async function HomePage({
             </Link>
           </Reveal>
         </div>
+
+        <PhotoCredit image={images.ctaGive} />
       </section>
     </>
   );
