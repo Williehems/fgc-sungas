@@ -9,8 +9,22 @@
 // To swap in the church's own photo for any role, save it into /public and
 // update the `src` and `alt`.
 //
+// Provenance. No credit is rendered on the site: the hero was supplied locally
+// and the rest are Pexels or CC0, none of which requires attribution. Keep this
+// list accurate so a later editor can check a licence or fetch a clean copy.
+// - /hero.webp: a drumming group in the church hall, supplied locally. Confirm
+//   the photographer and permission; record them here.
+// - /cta-visit.webp: Pexels 12044265, Brett Sayles, Pexels licence.
+// - /cta-give.webp: Wikimedia Commons, "Passing a basket for Giving ritual",
+//   Mawakhiwe, CC0.
+// - /page-about.webp: Pexels 35555152, Caleb Oquendo, Pexels licence.
+// - /page-worship.webp: Pexels 32632182, Zeal Creative Studios, Pexels licence.
+// - /page-contact.webp: Pexels 41086845, Taiwo Samson, Pexels licence.
+//
 // Sizing: all six are landscape (4:3 to 3:2); overlays darken the photo to
-// keep white text legible, so subjects that sit off-centre read best.
+// keep white text legible, so subjects that sit off-centre read best. The hero
+// fills a tall phone slot (about 390 by 544), so a 4:3 photo is cropped and
+// scaled there; check the phone crop, not only the desktop one.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type SiteImage = {
@@ -20,8 +34,8 @@ export type SiteImage = {
 };
 
 export const images = {
-  // Full-bleed home hero: a Nigerian church choir band. Decorative, because
-  // the h1 carries the meaning.
+  // Full-bleed home hero: a drumming group in the church hall.
+  // Decorative, because the h1 carries the meaning.
   hero: {
     src: "/hero.webp",
     alt: "",
