@@ -35,9 +35,10 @@ finished on a phone and on a laptop.
 - Repo: `Williehems/fgc-sungas` (GitHub)
 - Local folder: `C:\Users\willi\my-projects\fgc-8th-kadiri`
 - Branch: `fix/audit-fixes`, pushed to `origin/main`
-- Latest local commit: `68cbcd4 feat(images): swap the hero photo and remove the photo credits`
-- Commit before it: `fc88fa9 fix(hymns): render lyrics as stanzas instead of markdown`
-- Working tree: clean after the hymn fix commit.
+- Latest local commit: the documentation commit on top; `git log -1` shows it
+- Commit before it: `1f004ca docs: record the hymn renderer and hero photo change`
+- Commit before that: `68cbcd4 feat(images): swap the hero photo and remove the photo credits`
+- Working tree: clean after the documentation commit.
 - Live site: https://fgc-sungas.vercel.app
 - Deploy: succeeded through the GitHub push on 2026-12-05. The Vercel CLI on this
   machine is not logged in, so pushes are the deploy path.
@@ -131,16 +132,56 @@ Evidence:
   `npm test -- --runInBand` 42 tests in 5 suites pass, `npm run build`
   50 of 50 static pages.
 
-## Production reachability note (2026-12-08)
+## Latest job: church drumming hero and no photo credits (2026-12-09)
 
-The live URL failed to load from this machine on 2026-12-08. It was not the
-deployment: `https://fgc-sungas.vercel.app/en` returns HTTP 200 and 92,076 bytes
-when the request is pinned to Vercel's `76.76.21.21` or `64.29.17.67` edge, and
-the Vercel status page reported all systems operational. Local DNS (and
-Cloudflare DoH) answered with `64.29.17.131` and `216.198.79.131`, which accept
-the TCP connection but never answer the TLS request, so browsers hang. Google
-DoH answered with `.67` addresses, which work. That is an edge routing problem
-outside this repo; nothing in the app was changed for it.
+- `public/hero.webp` now holds a photo of a drumming group inside the church
+  hall, replacing the Pexels Lagos choir. Provenance is not recorded yet: the
+  source comment in `lib/images.ts` asks for the photographer and permission.
+- The credit pill is gone. `components/photo-credit.tsx` is deleted, its three
+  render sites are removed (`components/hero.tsx`,
+  `components/page-header.tsx`, `app/(site)/[locale]/page.tsx`), and the
+  `credit` and `creditUrl` fields are gone from `lib/images.ts`.
+- The other five photos stay as they are: four Pexels and one CC0. Neither
+  licence requires a credit, so nothing is owed; their IDs, authors and licences
+  are now listed in the `lib/images.ts` header instead of on the page.
+
+Evidence:
+
+- `npx tsc --noEmit` exit 0, `npm run lint` exit 0, `npm run build` exit 0 with
+  50 of 50 static pages
+- headless Chrome, `/en` at 1280x800 and 390x844, `/en/hymns` at 1280,
+  `/en/contact` at 390: hero image complete, `Photo:` text count 0, one `h1`,
+  horizontal overflow false, page errors 0
+- the optimiser cache trap repeated: after replacing `public/hero.webp`,
+  `next start` kept serving the old Pexels hero until `.next/cache/images` was
+  deleted and the server restarted
+- the phone crop puts the drummers' faces high, partly behind the header, and a
+  4:3 photo is upscaled to fill the 390 by 544 slot, so the phone hero reads a
+  little soft. A portrait crop would fix both if it is worth doing.
+
+## Production reachability: one carrier blocks the vercel.app address (2026-12-08, corrected 2026-12-09)
+
+On 2026-12-08 the live URL failed to load from this machine. The first version
+of this note called it an edge routing problem and said `64.29.17.67` worked
+when pinned. That was wrong. Remeasured on 2026-12-09, with the PC tethered to a
+phone on the same carrier:
+
+- `ping 64.29.17.67`: 100 percent packet loss at every size
+- `https://fgc-sungas.vercel.app/en` pinned to `64.29.17.67`: `000`, 20 s
+- pinned to `76.76.21.21`, `76.76.21.61`, `76.76.21.98`, `216.150.16.193`,
+  `216.150.1.193` and `66.33.60.66`: `200` in about 1.4 s
+- `hyperui.vercel.app`, a different project: fails the same way, so the block is
+  on the ranges `64.29.17.0/24` and `216.198.79.0/24`, not on this app
+- `vercel.com`, `nextjs.org`, `google.com`: `200`
+- check-host nodes in six other countries: `200` from the same ranges,
+  https://check-host.net/check-report/5dfc619bka5a
+
+The deployment is healthy; one carrier's route to two Vercel ranges is not.
+Nothing in the app was changed for it. On this PC the hosts file pins
+`fgc-sungas.vercel.app` to `76.76.21.21`, which makes the live site load here.
+A phone cannot use a hosts file, so it needs a VPN or another network until the
+address changes. The plan, held until there is budget, is
+`docs/custom-domain-plan.md`.
 
 
 ## Latest job: admin audit cleared (2026-12-03, `059754f`)
@@ -497,10 +538,11 @@ Evidence:
 
 ## Done, newest first
 
-1. Midweek and Bible study end times (`95744fa`): Tuesday 6:00 PM to 8:00 PM and Thursday 7:00 PM to 8:00 PM in `lib/site-config.ts`, with window tests for both days and the 8:00 PM boundary.
-2. Live Sunday service state (`9f60817`): `lib/service-live.ts` reads the Lagos weekday and clock and returns the service on now; Sunday gains an 8:00 AM to 12:00 PM end; the hero shows an `On now` pill and Service Times shows a badge and the full range; Yoruba and Pidgin fall back to English; two pills fixed to meet AA contrast.
-3. Event end time and lifecycle status (`dbd418f`): optional `ends_at`, `status` and `status_note` on events; public start to end range, Cancelled and Postponed pills and notes; admin form, list, detail and dashboard; Next 16 `searchParams` Promise fix on four admin list pages.
-4. Admin dark mode (`bde98e6`): full dark theme across all admin pages.
+1. Church drumming hero and no photo credits: the drumming photo in `public/hero.webp` replaces the Pexels choir (provenance still to be recorded), `components/photo-credit.tsx` is deleted with its three render sites, and `lib/images.ts` keeps the source and licence of every remaining photo as a comment instead of a visible credit.
+2. Midweek and Bible study end times (`95744fa`): Tuesday 6:00 PM to 8:00 PM and Thursday 7:00 PM to 8:00 PM in `lib/site-config.ts`, with window tests for both days and the 8:00 PM boundary.
+3. Live Sunday service state (`9f60817`): `lib/service-live.ts` reads the Lagos weekday and clock and returns the service on now; Sunday gains an 8:00 AM to 12:00 PM end; the hero shows an `On now` pill and Service Times shows a badge and the full range; Yoruba and Pidgin fall back to English; two pills fixed to meet AA contrast.
+4. Event end time and lifecycle status (`dbd418f`): optional `ends_at`, `status` and `status_note` on events; public start to end range, Cancelled and Postponed pills and notes; admin form, list, detail and dashboard; Next 16 `searchParams` Promise fix on four admin list pages.
+5. Admin dark mode (`bde98e6`): full dark theme across all admin pages.
    `darkMode: 'class'` in tailwind config, dark shell on the gated layout,
    glass-morphism header with backdrop blur, redesigned dashboard with gradient
    accent bars, stat cards with stagger entrance animations (Emil Kowalski
@@ -508,39 +550,39 @@ Evidence:
    lift, reduced-motion support). 314 class replacements across 30+ admin
    components and pages converted ink-based colors to white-based for dark
    backgrounds. `admin.css` provides shared animation utilities.
-5. Admin contrast sweep (`1968ce3` follow-on): 87 replacements across admin
+6. Admin contrast sweep (`1968ce3` follow-on): 87 replacements across admin
    pages and components changed `text-ink/20|40|50` to `/70`,
    `text-brand-red` to `text-accent`, `bg-brand-red` fills to `bg-accent`,
    `bg-brand-magenta` fills to `bg-brand-magentaDark`, and bumped tinted
    badge backgrounds from `/10` to `/15`. Reduced contrast findings from 62
    to 2.
-6. Admin tap targets: dashboard inline links, hymns edit/delete buttons
+7. Admin tap targets: dashboard inline links, hymns edit/delete buttons
    (196 instances), back links (10 instances), and events list actions all
    get `min-h-[24px] inline-flex items-center`. Hymns `edit`/`delete`
    buttons now 24px tall.
-7. Admin header redesign: thinner (h-14), glass backdrop-blur-xl, gradient
+8. Admin header redesign: thinner (h-14), glass backdrop-blur-xl, gradient
    logo badge, lighter typography, external-link icon for "View site".
-8. Dashboard redesign: hero with church name, colorful quick-action pills
+9. Dashboard redesign: hero with church name, colorful quick-action pills
    with gradient shadows, 2x4 stat card grid with count badges and colored
    top bars, activity feeds with proper divider-based rows and empty states.
-9. Empty page next step (`adf29bd`): `EmptyState` gets optional action prop,
+10. Empty page next step (`adf29bd`): `EmptyState` gets optional action prop,
    shared `EmptyStateCta` renders a 44px "Plan a visit" button. Events,
    records, Bible Study and welcome messages now offer a next step in the
    page language instead of a dead end.
-10. Broken image fix (`1968ce3`): `components/media-frame.tsx` hides failed
+11. Broken image fix (`1968ce3`): `components/media-frame.tsx` hides failed
    photos on public pages and shows a labelled placeholder in admin.
-11. Progress log (`8da27a6`): this file, with earlier notes kept below.
-12. UI audit fixes (`2746cd6`): header fit, 44px tap targets, hymn search and
+12. Progress log (`8da27a6`): this file, with earlier notes kept below.
+13. UI audit fixes (`2746cd6`): header fit, 44px tap targets, hymn search and
    jump, single-heading 404, contrast sweep, contact page empty state,
    back-to-top hidden on phones, sticky fix.
-13. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
-14. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
-15. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
-16. AI translation drafts (`f291ecf`): Groq button on event and media forms.
-17. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
-18. Internet Archive media (`b9b31d1`): CSP and image allowlist.
-19. Hymns import: 98 hymns live, 9 numbers absent from the source.
-20. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
+14. Sermon video docs (`7c9ad79`): README explains the Sermon Video URL field.
+15. Build root pin (`8954728`): `turbopack.root` and `outputFileTracingRoot`.
+16. Sermon videos (`a80961c`): `records.video_url`, admin field, native player.
+17. AI translation drafts (`f291ecf`): Groq button on event and media forms.
+18. Admin 404 fix (`1f717e3`): `params` typed as a Promise on 6 admin pages.
+19. Internet Archive media (`b9b31d1`): CSP and image allowlist.
+20. Hymns import: 98 hymns live, 9 numbers absent from the source.
+21. Login rate limiting, Vercel Blob uploads, real 404, Tuesday midweek,
     hymns/leaders/settings tables.
 
 ## In progress
@@ -559,6 +601,9 @@ of this state.
 3. Native review and translation of the missing Yoruba/Pidgin keys and the 98
    hymns.
 4. Rotate the Neon password and confirm the Vercel environment variables.
+5. Choose the domain route in `docs/custom-domain-plan.md` when budget allows.
+   Until then visitors on the carrier that drops `64.29.17.0/24` and
+   `216.198.79.0/24` cannot open the `vercel.app` address.
 
 ## Needs Williams
 
@@ -578,6 +623,13 @@ of this state.
   to publish them on the contact page. Add the next service dates when known.
 - The picture gallery holds a single photo. Add real church photos through
   `/admin/pictures`; uploads go to Vercel Blob and work.
+- The hero photo's provenance. `public/hero.webp` now shows the drumming group;
+  confirm it is the church's own photo, or name the photographer and the
+  permission, then update the comment in `lib/images.ts`.
+- Budget for a domain, or ask Foursquare Nigeria for a subdomain such as
+  `sungas.foursquare.org.ng`. Until one exists the site stays unreachable for
+  visitors on the carrier that blocks two Vercel ranges
+  (`docs/custom-domain-plan.md`).
 - Rotate the Neon database password that is still in git history.
 - Confirm these Vercel variables: `NEXT_PUBLIC_SITE_URL`,
   `DATABASE_URL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `GROQ_API_KEY`, and no
