@@ -1,6 +1,6 @@
 # Progress Log
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 This file is the project memory. It survives context compaction. Read it first,
 update it after every finished job, and keep the evidence lines honest.
@@ -35,17 +35,12 @@ finished on a phone and on a laptop.
 - Repo: `Williehems/fgc-sungas` (GitHub)
 - Local folder: `C:\Users\willi\my-projects\fgc-8th-kadiri`
 - Branch: `fix/audit-fixes`, pushed to `origin/main`
-- Latest local commit: `c14106e docs: record the midweek and Bible study end times`
-- Commit before it: `95744fa feat(services): add midweek and Bible study end times`
-- This image job: committed on top of `c14106e` as
-  `feat(images): use licensed gospel-church photography with visible attribution`
-  (the hash is whatever `git log -1` shows).
+- Latest local commit: `68cbcd4 feat(images): swap the hero photo and remove the photo credits`
+- Commit before it: `fc88fa9 fix(hymns): render lyrics as stanzas instead of markdown`
+- Working tree: clean after the hymn fix commit.
 - Live site: https://fgc-sungas.vercel.app
 - Deploy: succeeded through the GitHub push on 2026-12-05. The Vercel CLI on this
   machine is not logged in, so pushes are the deploy path.
-- Working tree: the hymn parser, its component and its tests are still untracked
-  and belong to a later commit, so they are not part of the image commit.
-
 ## Evidence from the latest checks
 
 All of these were run for real. Output is shortened here, not invented.
@@ -54,6 +49,11 @@ All of these were run for real. Output is shortened here, not invented.
 | --- | --- |
 | `npm run lint` | no output, no errors |
 | `npm run build` | `Compiled successfully`, 50 of 50 static pages generated |
+| `npm test -- --runInBand` after the hymn fix | 5 suites, 42 tests passed |
+| Parser run over all 98 stored hymns | `wordMismatches` 0 when comparing letters only: no lyric lost |
+| `public/*.webp`, the six photos | 1600 to 1920 px wide, 51 to 378 KB, all valid WebP |
+| Photo credit pill, 320, 390 and 1280 wide | visible, 0 overlaps with links or buttons, horizontal overflow 0 |
+| Home hero and credit scan, 320, 390 and 1280 wide | hero image loads, no credit text in the page, horizontal overflow 0 |
 | `git push origin fix/audit-fixes:main` | `8954728..2746cd6  fix/audit-fixes -> main` |
 | Live pages, 12 URLs at 1280 and 390 wide | all 200 or 304, one `h1` each, horizontal overflow 0 |
 | Header fit at 1280, 1366, 1440 for `/en`, `/yo`, `/pcm` | `outside: 0` on every run |
