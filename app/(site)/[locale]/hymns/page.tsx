@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
-import { Markdown } from "@/components/markdown";
+import { HymnLyrics } from "@/components/hymn-lyrics";
 import { Reveal } from "@/components/reveal";
 import { HymnFinder } from "@/components/hymn-finder";
 import { pickLocale } from "@/lib/i18n-content";
@@ -76,7 +76,9 @@ export default async function HymnsPage({
                     {pickLocale(hymn.title, activeLocale)}
                   </h2>
                   <div className="mt-2">
-                    <Markdown>{pickLocale(hymn.lyrics, activeLocale)}</Markdown>
+                    <HymnLyrics
+                      lyrics={pickLocale(hymn.lyrics, activeLocale)}
+                    />
                   </div>
                 </li>
               ))}
