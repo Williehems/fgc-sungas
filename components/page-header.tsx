@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { PhotoCredit } from "@/components/photo-credit";
 import type { SiteImage } from "@/lib/images";
 
 // Shared banner for the static content pages, in the "My Religion" idiom: a
@@ -58,8 +57,6 @@ export function PageHeader({
           </p>
         ) : null}
       </div>
-
-      {image ? <PhotoCredit image={image} /> : null}
     </div>
   );
 }
