@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
 import { getMedia, updateMedia } from "@/lib/queries";
+import { NotFoundError } from "@/lib/errors";
 import { revalidateSiteContent } from "@/lib/cache";
 
 export const runtime = "nodejs";
@@ -77,6 +78,12 @@ export async function PUT(
       headers: { "content-type": "application/json" },
     });
   } catch (e) {
+    if (e instanceof NotFoundError) {
+      return new Response(JSON.stringify({ error: "Not found" }), {
+        status: 404,
+        headers: { "content-type": "application/json" },
+      });
+    }
     console.error("Update failed:", e);
     return new Response(
       JSON.stringify({ error: "Update failed" }),

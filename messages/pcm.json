@@ -24,6 +24,24 @@
     "ctaPrimary": "Plan your visit",
     "ctaSecondary": "Service time"
   },
+  "home": {
+    "quickLinksEyebrow": "Find your way",
+    "nextEyebrow": "Wetin dey next for Sungas",
+    "nextViewAll": "See all events",
+    "welcomeEyebrow": "We believe God Word and Spirit",
+    "welcomeHeading": "Hello, you welcome",
+    "welcomeCta": "More about us",
+    "visitEyebrow": "One place for you",
+    "visitHeading": "Space dey for you here",
+    "visitBody": "Whether na your first time or you dey return, come worship with us this week.",
+    "latestEyebrow": "From the church",
+    "latestHeading": "Latest records",
+    "latestViewAll": "See all records",
+    "communityEyebrow": "Come see",
+    "communityHeading": "Grow with us inside the Word",
+    "communityBody": "One family for Bariga, wey dey gather to worship God and welcome everybody through our door.",
+    "communityCta": "About our church"
+  },
   "tiles": {
     "records": {
       "title": "Records",
@@ -38,20 +56,9 @@
       "subtitle": "Listen to the teaching for middle of the week"
     },
     "visit": {
-    "title": "Plan Your Visit",
-    "subtitle": "Service time and how to reach us",
-    "wearHeading": "What to Wear",
-    "wearBody": "There is no dress code. Come in whatever you are comfortable in.",
-    "kidsHeading": "Coming with Children",
-    "kidsBody": "Children are very welcome. Families worship together, and little ones are never a disturbance here.",
-    "arrivalHeading": "Arriving and Parking",
-    "arrivalBody": "Try to come a few minutes early so you can settle in. Street parking is available nearby, and an usher at the entrance will help you find a seat.",
-    "firstTimeHeading": "First Time?",
-    "firstTimeBody": "If it is your first visit, simply let an usher know at the door. There is no pressure and no obligation. We would just love to welcome you and pray with you if you wish."
-  }
-
-      
-
+      "title": "Plan Your Visit",
+      "subtitle": "Service time and how to reach us"
+    }
   },
   "services": {
     "heading": "Service Time",
@@ -60,7 +67,10 @@
     "bibleStudy": "Thursday Bible Study",
     "online": "Online",
     "eyebrow": "Weekly Gatherings",
-    "featured": "Featured"
+    "featured": "Featured",
+    "live": "E dey happen now",
+    "liveNow": "E dey happen now: {name}, till {end}",
+    "liveNowShort": "E dey happen now till {end}"
   },
   "footer": {
     "visitHeading": "Come See Us",
@@ -96,19 +106,34 @@
     "whereHeading": "Where We Dey",
     "whereBody": "We dey meet for 8th Kadiri Street, Bariga, for Shomolu, Lagos. Look for the church signboard for the street.",
     "expectHeading": "Wetin to Expect",
-    "expectBody": "Come as you be. Our service dey full of love, e no dey rush, with worship, prayer and teaching from the Bible. Thursday Bible Study dey also hold online."
+    "expectBody": "Come as you be. Our service dey full of love, e no dey rush, with worship, prayer and teaching from the Bible. Thursday Bible Study dey also hold online.",
+    "wearHeading": "Wetin to Wear",
+    "wearBody": "No dress code. Come with wetin you comfortable inside. You go see some people inside traditional attire and others inside everyday clothes, and you welcome just as you be.",
+    "kidsHeading": "You dey come with pikin?",
+    "kidsBody": "Pikin welcome well well. Family dey worship together, and small pikin no dey disturb here. If you need anything for your pikin, usher go happy to help.",
+    "arrivalHeading": "How to Arrive and Park",
+    "arrivalBody": "Try come small minutes early so you fit settle. Street parking dey nearby, and usher for entrance go help you find seat.",
+    "firstTimeHeading": "First time?",
+    "firstTimeBody": "If na your first visit, just tell usher for door. No pressure, no obligation. We just want welcome you and pray with you if you want."
   },
   "contact": {
     "heading": "Contact Us",
     "intro": "You get question, prayer request, or you wan plan visit? Reach us, we go dey happy to hear from you.",
     "addressHeading": "Come See Us or Write",
     "connectHeading": "Reach Us",
-    "empty": "More contact details dey come soon."
+    "empty": "More contact details dey come soon.",
+    "directions": "Get directions"
   },
   "events": {
     "heading": "Events",
     "intro": "Service, programme and special gathering for Foursquare Gospel Church, Sungas.",
-    "empty": "No event dey come now. Abeg check back soon."
+    "empty": "No event dey come now. Abeg check back soon.",
+    "status": {
+      "cancelled": "Cancelled",
+      "postponed": "Postponed"
+    },
+    "cancelledHint": "Dem don cancel dis event.",
+    "postponedHint": "We go announce new date."
   },
   "records": {
     "heading": "Records",
@@ -118,7 +143,8 @@
       "minutes": "Meeting Note",
       "report": "Report",
       "other": "Record"
-    }
+    },
+    "video": "Video"
   },
   "welcomeMessages": {
     "heading": "Welcome Messages",
@@ -148,6 +174,12 @@
   "hymns": {
     "heading": "Hymns",
     "intro": "Hymns we sing together, gathered here so you can follow along and carry them with you through the week.",
-    "empty": "No hymns have been added yet. Please check back soon."
+    "empty": "No hymns have been added yet. Please check back soon.",
+    "search": "Search hymns",
+    "searchPlaceholder": "Search with number or title",
+    "clear": "Clear search",
+    "countAll": "{total} hymns",
+    "showing": "Showing {shown} of {total} hymns",
+    "noResults": "No hymn match that search."
   }
 }
