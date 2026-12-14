@@ -5,10 +5,14 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Markdown } from "@/components/markdown";
 import { MediaFrame } from "@/components/media-frame";
+import { ReadAloud } from "@/components/read-aloud";
+import { ShareLinks } from "@/components/share-links";
 import { formatDay } from "@/lib/dates";
 import { pickLocale } from "@/lib/i18n-content";
 import { buildPageMetadata } from "@/lib/metadata";
+import { markdownToPlainText } from "@/lib/plain-text";
 import { getRecord } from "@/lib/queries";
+import { siteUrl } from "@/lib/site-url";
 
 export const revalidate = 60;
 
@@ -57,6 +61,8 @@ export default async function RecordPage({
   const t = await getTranslations({ locale, namespace: "records" });
   const tc = await getTranslations({ locale, namespace: "common" });
   const activeLocale = locale as Locale;
+  const title = pickLocale(record.title, activeLocale);
+  const body = pickLocale(record.body, activeLocale);
 
   return (
     <article className="mx-auto max-w-3xl px-4 pb-16 pt-24 sm:pb-24 sm:pt-28">
@@ -87,12 +93,17 @@ export default async function RecordPage({
         </div>
 
         <h1 className="mt-4 text-balance display text-3xl leading-tight sm:text-4xl">
-          {pickLocale(record.title, activeLocale)}
+          {title}
         </h1>
         <span
           className="mt-5 block h-1 w-10 rounded-full bg-accent"
           aria-hidden
         />
+
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <ShareLinks url={`${siteUrl}/${locale}/records/${id}`} title={title} />
+          <ReadAloud text={markdownToPlainText(body)} />
+        </div>
       </header>
 
       {record.video_url && (
@@ -108,7 +119,7 @@ export default async function RecordPage({
       )}
 
       <div className="mt-6">
-        <Markdown>{pickLocale(record.body, activeLocale)}</Markdown>
+        <Markdown>{body}</Markdown>
       </div>
     </article>
   );

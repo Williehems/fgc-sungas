@@ -5,10 +5,12 @@ import { PageHeader } from "@/components/page-header";
 import { HymnLyrics } from "@/components/hymn-lyrics";
 import { Reveal } from "@/components/reveal";
 import { HymnFinder } from "@/components/hymn-finder";
+import { WhatsAppIcon } from "@/components/social-icons";
 import { pickLocale } from "@/lib/i18n-content";
 import { listHymns } from "@/lib/queries";
 import { images } from "@/lib/images";
 import { buildPageMetadata } from "@/lib/metadata";
+import { siteUrl } from "@/lib/site-url";
 
 // Hymns are edited in /admin, so the page must not freeze at build time.
 export const revalidate = 60;
@@ -34,6 +36,7 @@ export default async function HymnsPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "hymns" });
+  const ts = await getTranslations({ locale, namespace: "share" });
   const activeLocale = locale as Locale;
   const hymns = await listHymns();
 
@@ -79,6 +82,33 @@ export default async function HymnsPage({
                     <HymnLyrics
                       lyrics={pickLocale(hymn.lyrics, activeLocale)}
                     />
+                  </div>
+                  {/* Server-rendered share row: the WhatsApp anchor needs no
+                      JavaScript, and the permalink is the card's own anchor. */}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `${pickLocale(hymn.title, activeLocale)}\n${siteUrl}/${locale}/hymns${
+                          hymn.number != null ? `#hymn-${hymn.number}` : ""
+                        }`,
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 text-xs font-medium text-ink/80 shadow-sm transition hover:bg-cloud hover:text-ink"
+                    >
+                      <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+                      {ts("whatsapp")}
+                    </a>
+                    {hymn.number != null && (
+                      <a
+                        href={`#hymn-${hymn.number}`}
+                        aria-label={ts("permalink")}
+                        title={ts("permalink")}
+                        className="inline-flex min-h-[36px] items-center rounded-full border border-ink/10 bg-white px-3 text-xs font-semibold tabular-nums text-ink/60 shadow-sm transition hover:bg-cloud hover:text-ink"
+                      >
+                        #{hymn.number}
+                      </a>
+                    )}
                   </div>
                 </li>
               ))}

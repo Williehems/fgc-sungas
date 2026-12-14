@@ -1,4 +1,24 @@
 {
+  "audio": {
+    "play": "Play audio",
+    "pause": "Pause audio",
+    "rewind": "Go back 10 seconds",
+    "forward": "Skip 10 seconds",
+    "download": "Download the audio",
+    "downloadHint": "Download am so you fit listen offline (e save data)",
+    "save": "Save am",
+    "progress": "Audio progress"
+  },
+  "share": {
+    "whatsapp": "Share for WhatsApp",
+    "copy": "Copy the link",
+    "copied": "Link copied",
+    "permalink": "Link to dis one"
+  },
+  "readAloud": {
+    "listen": "Hear this page",
+    "stop": "Stop reading"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land Wey Destiny Dey Complete"
