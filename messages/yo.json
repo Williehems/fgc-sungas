@@ -1,4 +1,24 @@
 {
+  "audio": {
+    "play": "Tí ohùn",
+    "pause": "Dúró ohùn",
+    "rewind": "Padà sẹ́yìn ààyọ̀ 10",
+    "forward": "Fò síwájú ààyọ̀ 10",
+    "download": "Gba ohùn yìí sílẹ̀",
+    "downloadHint": "Gba á kí o lè gbọ́ láìsí íńtánẹ́ẹ̀tì (ó máa dín dátà rẹ)",
+    "save": "Fi pamọ́",
+    "progress": "Pátákó ìlọsíwájú ohùn"
+  },
+  "share": {
+    "whatsapp": "Pín lórí WhatsApp",
+    "copy": "Ṣe àdàkọ ọ̀nà-àsopọ̀",
+    "copied": "A ti ṣe àdàkọ ọ̀nà-àsopọ̀",
+    "permalink": "Ọ̀nà-àsopọ̀ sí ohun yìí"
+  },
+  "readAloud": {
+    "listen": "Gbọ́ ojú-ìwé yìí",
+    "stop": "Dúró kíkà"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Ilẹ̀ Àyànmọ́ Tí Ó Ṣẹ"

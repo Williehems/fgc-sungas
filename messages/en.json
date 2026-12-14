@@ -1,4 +1,24 @@
 {
+  "audio": {
+    "play": "Play audio",
+    "pause": "Pause audio",
+    "rewind": "Rewind 10 seconds",
+    "forward": "Skip forward 10 seconds",
+    "download": "Download audio recording",
+    "downloadHint": "Download for offline listening (saves mobile data)",
+    "save": "Save",
+    "progress": "Audio progress slider"
+  },
+  "share": {
+    "whatsapp": "Share on WhatsApp",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "permalink": "Link to this item"
+  },
+  "readAloud": {
+    "listen": "Listen to this page",
+    "stop": "Stop reading"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land of Fulfilled Destiny"
