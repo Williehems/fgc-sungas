@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
 import { json, optionalInteger, sanitizeTranslatable } from "@/lib/admin-payload";
+import { NotFoundError } from "@/lib/errors";
 import {
   createLeader,
   deleteLeader,
@@ -91,13 +92,18 @@ export async function PUT(req: Request) {
     return json({ error: "Name, role and bio are required in English." }, 400);
   }
 
-  await updateLeader({
-    id,
-    name,
-    role,
-    bio,
-    photo: String(body.photo ?? "").trim() || null,
-    sortOrder: optionalInteger(body.sortOrder) ?? 0,
-  });
+  try {
+    await updateLeader({
+      id,
+      name,
+      role,
+      bio,
+      photo: String(body.photo ?? "").trim() || null,
+      sortOrder: optionalInteger(body.sortOrder) ?? 0,
+    });
+  } catch (e) {
+    if (e instanceof NotFoundError) return json({ error: "Leader not found." }, 404);
+    throw e;
+  }
   return json({ ok: true });
 }

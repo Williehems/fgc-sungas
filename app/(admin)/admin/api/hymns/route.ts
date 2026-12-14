@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
 import { json, optionalInteger, sanitizeTranslatable } from "@/lib/admin-payload";
+import { NotFoundError } from "@/lib/errors";
 import {
   createHymn,
   deleteHymn,
@@ -82,11 +83,16 @@ export async function PUT(req: Request) {
     return json({ error: "Title and lyrics are required in English." }, 400);
   }
 
-  await updateHymn({
-    id,
-    number: optionalInteger(body.number),
-    title,
-    lyrics,
-  });
+  try {
+    await updateHymn({
+      id,
+      number: optionalInteger(body.number),
+      title,
+      lyrics,
+    });
+  } catch (e) {
+    if (e instanceof NotFoundError) return json({ error: "Hymn not found." }, 404);
+    throw e;
+  }
   return json({ ok: true });
 }

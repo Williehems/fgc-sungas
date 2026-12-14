@@ -38,7 +38,9 @@
     "communityEyebrow": "Jọ́ wá",
     "communityHeading": "Jọ́ pọ̀ mọ́ wa",
     "communityBody": "Ẹbí kan ní Bariga, ń jọ̀sìn Ọlọ́run",
-    "communityCta": "Kọ́ sí i nípa wa"
+    "communityCta": "Kọ́ sí i nípa wa",
+    "nextEyebrow": "Èyí tó ń bọ̀ ní Sungas",
+    "nextViewAll": "Wo gbogbo àwọn ìṣẹ̀lẹ̀"
   },
   "tiles": {
     "records": {
@@ -55,15 +57,7 @@
     },
     "visit": {
       "title": "Ṣètò Ðbẹ̀wò Rẹ",
-      "subtitle": "Àkókò ìsìn àti ọ̀nà",
-      "wearHeading": "Aṣọ tí ó yẹ kí o wọ",
-      "wearBody": "Kò sí kóòdì àṣọ. Wọ ohun tí o wọ̀nù.",
-      "kidsHeading": "Pẹ̀lú ọmọ",
-      "kidsBody": "Ọmọ wá a bọ̀. Ẹ̀bí ń wá kí ó lè rí ṣí",
-      "arrivalHeading": "Dẹ́ wá àti àpáròkì",
-      "arrivalBody": "Yara kí á dé",
-      "firstTimeHeading": "Ìgbà àkọ́kọ́?",
-      "firstTimeBody": "Ṣe e sọ fún wa ní ilé ìwọ̀n"
+      "subtitle": "Àkókò ìsìn àti ọ̀nà"
     }
   },
   "services": {
@@ -73,7 +67,10 @@
     "bibleStudy": "Ìkẹ́kọ̀ọ́ Bíbélì Ọjọ́bọ̀",
     "online": "Lórí Ayélujára",
     "eyebrow": "Àwọn Ìpàdé Ọ̀sẹ̀",
-    "featured": "Pàtàkì"
+    "featured": "Pàtàkì",
+    "live": "Ó ń lọ báyìí",
+    "liveNow": "Ó ń lọ báyìí: {name}, títí dé {end}",
+    "liveNowShort": "Ó ń lọ báyìí títí dé {end}"
   },
   "footer": {
     "visitHeading": "Bẹ̀ Wá Wò",
@@ -109,19 +106,34 @@
     "whereHeading": "Ibi Tí A Wà",
     "whereBody": "A máa ń pàdé ní 8th Kadiri Street, Bariga, ní Shomolu, Èkó. Wá àmì-ìdánimọ̀ ìjọ ní ẹ̀gbẹ́ ọ̀nà.",
     "expectHeading": "Ohun Tí O Lè Retí",
-    "expectBody": "Wá bí o ti wà. Ìsìn wa kún fún ìfẹ́, kò sì ní kánjúkánjú, pẹ̀lú ìjọ́sìn, àdúrà àti ẹ̀kọ́ Bíbélì. Ìkẹ́kọ̀ọ́ Bíbélì Ọjọ́bọ̀ tún ń wáyé lórí Ayélujára."
+    "expectBody": "Wá bí o ti wà. Ìsìn wa kún fún ìfẹ́, kò sì ní kánjúkánjú, pẹ̀lú ìjọ́sìn, àdúrà àti ẹ̀kọ́ Bíbélì. Ìkẹ́kọ̀ọ́ Bíbélì Ọjọ́bọ̀ tún ń wáyé lórí Ayélujára.",
+    "wearHeading": "Ohun Tí O Yẹ Kí O Wọ̀",
+    "wearBody": "Kò sí kóòdì àṣọ. Wọ ohun tí ó bá rọ̀ọ́ lára. Ìwọ yóò rí àwọn kan nínú aṣọ ìbílẹ̀ àti àwọn mìíràn nínú aṣọ ojoojúmọ́, a sì kí ọ káàbọ̀ gẹ́gẹ́ bí o ti wà.",
+    "kidsHeading": "Bí O Bá ń Wá Pẹ̀lú Ọmọ",
+    "kidsBody": "Ọmọ káàbọ̀ gan-an ni. Àwọn ìdílé máa ń jọ́sìn pọ̀, àwọn ọmọ kékeré kì í sì jẹ́ ìdíwọ́ níbí rára. Bí o bá nílò ohunkóhun fún ọmọ rẹ, olùtọ́jú ilé-ìjọsìn yóò fi ayọ̀ ṣèrànwọ́.",
+    "arrivalHeading": "Bí O Ṣe ń Dé àti Pápò",
+    "arrivalBody": "Gbìyànjú láti dé ní ìṣẹ́jú díẹ̀ ṣáájú kí o lè balẹ̀. Ààyè pápò wà lẹ́gbẹ̀ẹ́ ọ̀nà, olùtọ́jú ilé-ìjọsìn ní ẹnu ọ̀nà yóò sì ràn ọ́ lọ́wọ́ láti rí ibi ìjọ́kò.",
+    "firstTimeHeading": "Ìgbà Àkọ́kọ́?",
+    "firstTimeBody": "Bí ìgbà àkọ́kọ́ rẹ bá ni, kàn sọ fún olùtọ́jú ní ẹnu ọ̀nà. Kò sí ìtẹ̀gùn kankan, kò sì sí dandan. A kàn fẹ́ kí ọ káàbọ̀ àti gbàdúrà pẹ̀lú rẹ bí o bá fẹ́."
   },
   "contact": {
     "heading": "Kàn Sí Wa",
     "intro": "Ṣé o ní ìbéèrè, ìbéèrè àdúrà, tàbí o fẹ́ ṣètò ìbẹ̀wò? Kàn sí wa, inú wa yóò sì dùn láti gbọ́ lọ́wọ́ rẹ.",
     "addressHeading": "Bẹ̀ Wá Wò tàbí Kọ̀wé Sí Wa",
     "connectHeading": "Bá Wa Sọ̀rọ̀",
-    "empty": "A ó pèsè àwọn àlàyé ìkànsí sí i láìpẹ́."
+    "empty": "A ó pèsè àwọn àlàyé ìkànsí sí i láìpẹ́.",
+    "directions": "Ri ọ̀nà"
   },
   "events": {
     "heading": "Àwọn Ìṣẹ̀lẹ̀",
     "intro": "Àwọn ìsìn, ètò àti ìpàdé pàtàkì ní Foursquare Gospel Church, Sungas.",
-    "empty": "Kò sí ìṣẹ̀lẹ̀ tí ń bọ̀ lọ́wọ́lọ́wọ́. Jọ̀wọ́ padà wá bẹ̀ wò láìpẹ́."
+    "empty": "Kò sí ìṣẹ̀lẹ̀ tí ń bọ̀ lọ́wọ́lọ́wọ́. Jọ̀wọ́ padà wá bẹ̀ wò láìpẹ́.",
+    "status": {
+      "cancelled": "Fagilé",
+      "postponed": "Sun síwájú"
+    },
+    "cancelledHint": "A ti fagilé ìṣẹ̀lẹ̀ yìí.",
+    "postponedHint": "A ó kéde ọjọ́ tuntun."
   },
   "records": {
     "heading": "Àkọsílẹ̀",
@@ -131,7 +143,8 @@
       "minutes": "Àkọsílẹ̀ Ìpàdé",
       "report": "Ìròyìn",
       "other": "Àkọsílẹ̀"
-    }
+    },
+    "video": "Fídíò"
   },
   "welcomeMessages": {
     "heading": "Ọ̀rọ̀ Ìkíni",
@@ -161,7 +174,13 @@
   "hymns": {
     "heading": "Àwọn Orin",
     "intro": "Àwọn orin tí a máa kọ́ pẹlu rẹ̀ kí o lè tẹ́lẹ̀, ṣíṣe pẹ̀lú ọ̀sẹ̀.",
-    "empty": "A kò ti fi orin kankan sí i níbí. Jọ̀wọ́ padà wá lẹ́kùn-ún."
+    "empty": "A kò ti fi orin kankan sí i níbí. Jọ̀wọ́ padà wá lẹ́kùn-ún.",
+    "search": "Wá orin",
+    "searchPlaceholder": "Wá pẹ̀lú nọ́mbà tàbí àkọ́lé",
+    "clear": "Pa ìwákiri rẹ́",
+    "countAll": "Orin {total}",
+    "showing": "Ń fi {shown} nínú {total} orin hàn",
+    "noResults": "Kò sí orin tó bá ìwákiri yẹn mu."
   }
 }
 

@@ -2,6 +2,7 @@ import type { QueryResultRow } from "pg";
 import { readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { query } from "@/lib/db";
+import { NotFoundError } from "@/lib/errors";
 import type { Translatable } from "@/lib/i18n-content";
 import type { EventStatus } from "@/lib/event-status";
 
@@ -289,10 +290,11 @@ export async function updateRecord(input: {
   if (!UUID_RE.test(input.id)) {
     throw new Error("updateRecord: malformed id");
   }
-  await query(
+  const result = await query(
     `UPDATE records
        SET type = $2, title = $3, body = $4, date = $5, image_url = $6, video_url = $7, updated_at = now()
-     WHERE id = $1 AND deleted_at IS NULL`,
+     WHERE id = $1 AND deleted_at IS NULL
+     RETURNING id`,
     [
       input.id,
       input.type,
@@ -303,6 +305,7 @@ export async function updateRecord(input: {
       input.videoUrl || null,
     ],
   );
+  if (result.rowCount === 0) throw new NotFoundError("updateRecord: record not found");
 }
 
 /** Soft-delete a record by id. Idempotent: a missing/already-trashed row is not an error. */
@@ -374,10 +377,11 @@ export async function updateMedia(input: {
   if (!UUID_RE.test(input.id)) {
     throw new Error("updateMedia: malformed id");
   }
-  await query(
+  const result = await query(
     `UPDATE media
        SET category = $2, title = $3, media_url = $4, description = $5, date = $6, updated_at = now()
-     WHERE id = $1 AND deleted_at IS NULL`,
+     WHERE id = $1 AND deleted_at IS NULL
+     RETURNING id`,
     [
       input.id,
       input.category,
@@ -387,6 +391,7 @@ export async function updateMedia(input: {
       input.date,
     ],
   );
+  if (result.rowCount === 0) throw new NotFoundError("updateMedia: media not found");
 }
 
 /** Soft-delete a media row by id. Idempotent: a missing/already-trashed row is not an error. */
@@ -471,12 +476,13 @@ export async function updateEvent(input: {
   if (!UUID_RE.test(input.id)) {
     throw new Error("updateEvent: malformed id");
   }
-  await query(
+  const result = await query(
     `UPDATE events
        SET title = $2, description = $3, event_date = $4, ends_at = $5,
            status = $6, status_note = $7, location = $8, image_url = $9,
            updated_at = now()
-     WHERE id = $1 AND deleted_at IS NULL`,
+     WHERE id = $1 AND deleted_at IS NULL
+     RETURNING id`,
     [
       input.id,
       JSON.stringify(input.title),
@@ -489,6 +495,7 @@ export async function updateEvent(input: {
       input.imageUrl || null,
     ],
   );
+  if (result.rowCount === 0) throw new NotFoundError("updateEvent: event not found");
 }
 
 /** Soft-delete an event by id. Idempotent: a missing/already-trashed row is not an error. */
@@ -719,9 +726,10 @@ export async function updateHymn(input: {
   lyrics: Translatable;
 }): Promise<void> {
   if (!UUID_RE.test(input.id)) throw new Error("updateHymn: malformed id");
-  await query(
+  const result = await query(
     `UPDATE hymns SET number = $2, title = $3, lyrics = $4, updated_at = now()
-      WHERE id = $1 AND deleted_at IS NULL`,
+      WHERE id = $1 AND deleted_at IS NULL
+      RETURNING id`,
     [
       input.id,
       input.number,
@@ -729,6 +737,7 @@ export async function updateHymn(input: {
       JSON.stringify(input.lyrics),
     ],
   );
+  if (result.rowCount === 0) throw new NotFoundError("updateHymn: hymn not found");
 }
 
 export async function deleteHymn(id: string): Promise<void> {
@@ -812,10 +821,11 @@ export async function updateLeader(input: {
   sortOrder: number;
 }): Promise<void> {
   if (!UUID_RE.test(input.id)) throw new Error("updateLeader: malformed id");
-  await query(
+  const result = await query(
     `UPDATE leaders
         SET name = $2, role = $3, bio = $4, photo = $5, sort_order = $6, updated_at = now()
-      WHERE id = $1 AND deleted_at IS NULL`,
+      WHERE id = $1 AND deleted_at IS NULL
+      RETURNING id`,
     [
       input.id,
       input.name,
@@ -825,6 +835,7 @@ export async function updateLeader(input: {
       input.sortOrder,
     ],
   );
+  if (result.rowCount === 0) throw new NotFoundError("updateLeader: leader not found");
 }
 
 export async function deleteLeader(id: string): Promise<void> {
