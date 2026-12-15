@@ -1,6 +1,10 @@
 import { siteConfig, type Social } from "@/lib/site-config";
 import { getSiteSettings } from "@/lib/queries";
 import {
+  type GivingDetails,
+  type GivingKey,
+} from "@/lib/giving";
+import {
   parseServices,
   SERVICES_SETTING_KEY,
   type PublicService,
@@ -37,4 +41,18 @@ export async function getContactSettings(): Promise<Social> {
 export async function getServices(): Promise<PublicService[]> {
   const saved = await getSiteSettings();
   return parseServices(saved[SERVICES_SETTING_KEY], siteConfig.services);
+}
+
+/**
+ * Bank details for /give. Empty strings mean "not published yet"; the page
+ * says so instead of showing a half-filled card.
+ */
+export async function getGivingDetails(): Promise<GivingDetails> {
+  const saved = await getSiteSettings();
+  const pick = (key: GivingKey) => (saved[key] ?? "").trim();
+  return {
+    bankName: pick("bankName"),
+    accountName: pick("accountName"),
+    accountNumber: pick("accountNumber"),
+  };
 }

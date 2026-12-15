@@ -16,6 +16,7 @@ export const navItems = [
   { key: "gallery", href: "/gallery" },
   { key: "events", href: "/events" },
   { key: "search", href: "/search" },
+  { key: "give", href: "/give" },
   { key: "contact", href: "/contact" },
   { key: "visit", href: "/visit" },
 ] as const;
@@ -29,6 +30,7 @@ const moreKeys = [
   "hymns",
   "gallery",
   "search",
+  "give",
   "contact",
 ] as const;
 const desktopItems = navItems.filter(

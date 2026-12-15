@@ -58,6 +58,21 @@
     "events": "Events",
     "hymns": "Hymns"
   },
+  "give": {
+    "heading": "Giving",
+    "intro": "Support the church work: for service, or by bank transfer.",
+    "inPersonTitle": "For service",
+    "inPersonBody": "Bring your gift to any of our services.",
+    "bankTitle": "Bank transfer",
+    "bankName": "Bank",
+    "accountName": "Account name",
+    "accountNumber": "Account number",
+    "copyAccount": "Copy account number",
+    "copied": "Copied",
+    "notPublished": "Bank details no dey yet. Abeg check back later, or ask for church.",
+    "questions": "You get question about giving?",
+    "contactLink": "Send us message"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land Wey Destiny Dey Complete"
@@ -73,6 +88,7 @@
     "gallery": "Gallery",
     "events": "Events",
     "search": "Search",
+    "give": "Giving",
     "visit": "Plan Your Visit",
     "contact": "Contact Us",
     "menu": "Open menu",

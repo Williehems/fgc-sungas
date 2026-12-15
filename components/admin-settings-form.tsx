@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SERVICE_KEYS, type PublicService } from "@/lib/service-schedule";
+import type { GivingDetails } from "@/lib/giving";
 
 const WEEKDAYS = [
   "Sunday",
@@ -18,6 +19,12 @@ const SERVICE_LABEL: Record<(typeof SERVICE_KEYS)[number], string> = {
   midweek: "Midweek Service",
   bibleStudy: "Bible Study",
 };
+
+const GIVING_FIELDS: Array<{ key: keyof GivingDetails; label: string }> = [
+  { key: "bankName", label: "Bank" },
+  { key: "accountName", label: "Account name" },
+  { key: "accountNumber", label: "Account number" },
+];
 
 type Values = {
   phone: string;
@@ -68,14 +75,17 @@ const FIELDS: Array<{
 export function AdminSettingsForm({
   initialValues,
   initialServices,
+  initialGiving,
   csrfToken,
 }: {
   initialValues: Values;
   initialServices: PublicService[];
+  initialGiving: GivingDetails;
   csrfToken: string;
 }) {
   const [values, setValues] = useState<Values>(initialValues);
   const [services, setServices] = useState<PublicService[]>(initialServices);
+  const [giving, setGiving] = useState<GivingDetails>(initialGiving);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +97,7 @@ export function AdminSettingsForm({
     const res = await fetch("/admin/api/settings", {
       method: "PUT",
       headers: { "content-type": "application/json", "x-csrf-token": csrfToken },
-      body: JSON.stringify({ ...values, services }),
+      body: JSON.stringify({ ...values, services, giving }),
     });
     if (!res.ok) {
       setError((await res.text()) || "Save failed.");
@@ -132,6 +142,31 @@ export function AdminSettingsForm({
           </label>
         ))}
       </div>
+
+      <section className="mt-8 border-t border-white/[0.08] pt-6">
+        <h2 className="text-base font-semibold text-white">Giving details</h2>
+        <p className="mt-1 text-xs leading-relaxed text-white/70">
+          Shown on the Giving page. Leave them empty and the page says the
+          details are not published yet.
+        </p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          {GIVING_FIELDS.map((field) => (
+            <label
+              key={field.key}
+              className="block text-xs font-medium text-white/80"
+            >
+              {field.label}
+              <input
+                value={giving[field.key]}
+                onChange={(e) =>
+                  setGiving({ ...giving, [field.key]: e.target.value })
+                }
+                className={input}
+              />
+            </label>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-8 border-t border-white/[0.08] pt-6">
         <h2 className="text-base font-semibold text-white">Weekly services</h2>
