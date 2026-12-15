@@ -153,7 +153,10 @@
       "postponed": "Sun síwájú"
     },
     "cancelledHint": "A ti fagilé ìṣẹ̀lẹ̀ yìí.",
-    "postponedHint": "A ó kéde ọjọ́ tuntun."
+    "postponedHint": "A ó kéde ọjọ́ tuntun.",
+    "pastHeading": "Àwọn ìṣẹ̀lẹ̀ àtijọ́",
+    "googleCalendar": "Kàlẹ́ńdà Google",
+    "downloadIcs": "Apple / Outlook (.ics)"
   },
   "records": {
     "heading": "Àkọsílẹ̀",

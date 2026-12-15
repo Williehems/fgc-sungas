@@ -153,7 +153,10 @@
       "postponed": "Postponed"
     },
     "cancelledHint": "This event has been cancelled.",
-    "postponedHint": "A new date will be announced."
+    "postponedHint": "A new date will be announced.",
+    "pastHeading": "Past events",
+    "googleCalendar": "Google Calendar",
+    "downloadIcs": "Apple / Outlook (.ics)"
   },
   "records": {
     "heading": "Records",

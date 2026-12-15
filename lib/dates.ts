@@ -144,6 +144,22 @@ export function formatTime(iso: string, locale: Locale): string {
   return time;
 }
 
+/**
+ * The calendar day of an instant, in Lagos time, formatted like `formatDay`.
+ * For event lists: `event_date` is an instant, and slicing its ISO string would
+ * show the UTC day, which is a day early for a late-evening Lagos programme.
+ */
+export function formatEventDay(iso: string, locale: Locale): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(intlLocale[locale] ?? "en-NG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Lagos",
+  }).format(date);
+}
+
 /** "YYYY-MM-DD" in Lagos time, used to tell whether two instants share a day. */
 function lagosDay(iso: string): string | null {
   const date = new Date(iso);
