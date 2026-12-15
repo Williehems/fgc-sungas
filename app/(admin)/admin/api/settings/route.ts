@@ -8,6 +8,7 @@ import {
   SERVICES_SETTING_KEY,
 } from "@/lib/service-schedule";
 import { GivingSchema } from "@/lib/giving";
+import { normalizeStreamUrl } from "@/lib/livestream";
 
 export const runtime = "nodejs";
 
@@ -70,6 +71,20 @@ export async function PUT(req: Request) {
     for (const [key, value] of Object.entries(parsed.data)) {
       entries[key] = value;
     }
+  }
+
+  // The live stream link is rendered as an external link in the hero, so an
+  // empty value clears it and anything else must be a real http(s) URL.
+  if (body.livestream !== undefined) {
+    const raw = typeof body.livestream === "string" ? body.livestream : "";
+    const normalized = normalizeStreamUrl(raw);
+    if (raw.trim() && !normalized) {
+      return json(
+        { error: "The live stream link must be a full http(s) URL." },
+        400,
+      );
+    }
+    entries.livestream = normalized ?? "";
   }
 
   await setSiteSettings(entries);
