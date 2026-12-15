@@ -11,6 +11,7 @@ import { badge } from "@/lib/badge";
 import { listRecords } from "@/lib/queries";
 import { images } from "@/lib/images";
 import { buildPageMetadata } from "@/lib/metadata";
+import { siteUrl } from "@/lib/site-url";
 
 // Content is admin-published, so the page must not be frozen at build time.
 // A minute is a fine ceiling for an archive; Phase 4 will call revalidatePath
@@ -27,7 +28,17 @@ export async function generateMetadata({
   const title = t("heading");
   const description = t("intro");
   const path = "records";
-  return buildPageMetadata(locale, { title, description, path });
+  const meta = buildPageMetadata(locale, { title, description, path });
+  // Feed discovery: readers and browsers offer the archive's RSS feed.
+  return {
+    ...meta,
+    alternates: {
+      ...meta.alternates,
+      types: {
+        "application/rss+xml": `${siteUrl}/${locale}/records/feed.xml`,
+      },
+    },
+  };
 }
 
 export default async function RecordsPage({
