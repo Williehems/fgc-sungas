@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/routing";
+import { getTranslations } from "next-intl/server";
 import { AudioPlayer } from "@/components/audio-player";
 import { Markdown } from "@/components/markdown";
 import { formatDay } from "@/lib/dates";
@@ -12,7 +13,7 @@ import type { MediaRow } from "@/lib/queries";
 // Styled to the reference theme's sermon-card idiom: an opaque white card with
 // an accent top rule, a media-type icon row (audio / written), a Playfair
 // italic date meta line and a heavy Poppins title.
-export function MediaList({
+export async function MediaList({
   items,
   locale,
   accent,
@@ -22,10 +23,15 @@ export function MediaList({
   /** Full Tailwind background class for the card's top rule, e.g. "bg-brand-gold". */
   accent: string;
 }) {
+  const t = await getTranslations({ locale, namespace: "reading" });
+
   return (
     <ul className="space-y-5">
       {items.map((item) => {
         const description = pickLocale(item.description, locale);
+        const transcript = item.transcript
+          ? pickLocale(item.transcript, locale)
+          : "";
 
         return (
           <li
@@ -41,7 +47,9 @@ export function MediaList({
                 {item.media_url ? (
                   <AudioGlyph className="h-4 w-4" />
                 ) : null}
-                {description ? <DocGlyph className="h-4 w-4" /> : null}
+                {description || transcript ? (
+                  <DocGlyph className="h-4 w-4" />
+                ) : null}
                 <time
                   dateTime={item.date}
                   className="font-accent text-sm italic text-ink/70"
@@ -62,6 +70,17 @@ export function MediaList({
                 <div className="mt-1">
                   <Markdown>{description}</Markdown>
                 </div>
+              ) : null}
+
+              {transcript ? (
+                <details className="mt-4 rounded-xl border border-ink/10 bg-cloud/40 p-3">
+                  <summary className="cursor-pointer text-sm font-medium text-ink/80 marker:text-accent">
+                    {t("transcript")}
+                  </summary>
+                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink/70">
+                    {transcript}
+                  </p>
+                </details>
               ) : null}
             </div>
           </li>

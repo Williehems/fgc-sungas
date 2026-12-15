@@ -4,6 +4,7 @@ import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
 import { MediaFrame } from "@/components/media-frame";
+import { TranscribeButton } from "@/components/transcribe-button";
 import { mediaBadge } from "@/lib/badge";
 import { toDirectLink } from "@/lib/dropbox";
 import { pickLocale } from "@/lib/i18n-content";
@@ -94,6 +95,27 @@ export default async function AdminMediaView({
         <div className="mt-6 text-white/80">
           <Markdown>{pickLocale(media.description, "en")}</Markdown>
         </div>
+      )}
+
+      {media.media_url && (
+        <TranscribeButton
+          mediaId={media.id}
+          csrfToken={csrfToken}
+          hasTranscript={Boolean(
+            media.transcript && pickLocale(media.transcript, "en"),
+          )}
+        />
+      )}
+
+      {media.transcript && pickLocale(media.transcript, "en") && (
+        <section className="mt-8 rounded-xl bg-white/[0.03] p-4 ring-1 ring-white/[0.06]">
+          <h2 className="text-sm font-semibold text-white">
+            Transcript (machine)
+          </h2>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-white/80">
+            {pickLocale(media.transcript, "en")}
+          </p>
+        </section>
       )}
     </main>
   );
