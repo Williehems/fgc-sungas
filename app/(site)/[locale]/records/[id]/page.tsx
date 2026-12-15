@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/routing";
 import { Markdown } from "@/components/markdown";
 import { MediaFrame } from "@/components/media-frame";
 import { PrintButton } from "@/components/print-button";
+import { QrCode } from "@/components/qr-code";
 import { ReadAloud } from "@/components/read-aloud";
 import { ShareLinks } from "@/components/share-links";
 import { formatDay } from "@/lib/dates";
@@ -138,6 +139,13 @@ export default async function RecordPage({
           </div>
         </details>
       ) : null}
+
+      <div className="mt-10">
+        <QrCode
+          url={`${siteUrl}/${locale}/records/${id}`}
+          label={tr("scanToOpen")}
+        />
+      </div>
     </article>
   );
 }
