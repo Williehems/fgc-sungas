@@ -167,7 +167,8 @@
     "back": "Back",
     "loading": "One moment...",
     "empty": "Nothing here yet.",
-    "openInMaps": "Open in Google Maps"
+    "openInMaps": "Open in Google Maps",
+    "print": "Print"
   },
   "about": {
     "heading": "About Our Church",

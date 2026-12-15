@@ -76,7 +76,7 @@ export function SiteFooter({
         </div>
       </section>
 
-      <footer className="border-t border-ink/10 bg-ink text-cloud">
+      <footer className="no-print border-t border-ink/10 bg-ink text-cloud">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:px-8">
         <div>
           <h2 className="mb-2 font-serif text-base">{tf("visitHeading")}</h2>

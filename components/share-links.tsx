@@ -46,7 +46,7 @@ export function ShareLinks({
   const message = `${title}\n${url}`;
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <div className={`no-print flex flex-wrap items-center gap-2 ${className}`}>
       <a
         href={`https://wa.me/?text=${encodeURIComponent(message)}`}
         target="_blank"

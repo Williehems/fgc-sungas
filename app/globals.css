@@ -224,3 +224,50 @@ h4 {
     transform: translateY(0);
   }
 }
+
+/* Print ---------------------------------------------------------------------
+   Records, hymns and tenets are the kind of thing people print or save as
+   PDF. Chrome around the content (fixed header, footer, floating buttons,
+   share/read-aloud/print tools) opts out with .no-print; everything that is
+   scroll-revealed is shown, since on paper it has already been "seen". */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .fade-in {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  /* Links keep their words; the underline is noise on paper. */
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* Keep a full-bleed photo from eating the whole first page. */
+  article img {
+    max-height: 9cm;
+    object-fit: contain;
+  }
+
+  figure,
+  li {
+    break-inside: avoid;
+  }
+}
