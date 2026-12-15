@@ -44,7 +44,6 @@ export async function generateMetadata({
     title,
     description,
     path: `records/${id}`,
-    image: record.image_url || "/og.jpg",
     type: "article",
   });
 }

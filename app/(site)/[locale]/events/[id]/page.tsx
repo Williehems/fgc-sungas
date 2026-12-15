@@ -44,7 +44,6 @@ export async function generateMetadata({
     title,
     description,
     path: `events/${id}`,
-    image: event.image_url || "/og.jpg",
     type: "article",
   });
 }
