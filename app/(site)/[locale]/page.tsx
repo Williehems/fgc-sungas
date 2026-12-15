@@ -12,7 +12,7 @@ import { pickLocale } from "@/lib/i18n-content";
 import { badge } from "@/lib/badge";
 import { listEvents, listRecords } from "@/lib/queries";
 import { images } from "@/lib/images";
-import { getServices } from "@/lib/site-settings";
+import { getLivestreamUrl, getServices } from "@/lib/site-settings";
 
 // Content is admin-published (the latest-records strip), so the home page must
 // not freeze at build time. A minute is a fine ceiling.
@@ -31,15 +31,16 @@ export default async function HomePage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const activeLocale = locale as Locale;
-  const [latest, events, services] = await Promise.all([
+  const [latest, events, services, livestreamUrl] = await Promise.all([
     listRecords(3),
     listEvents(),
     getServices(),
+    getLivestreamUrl(),
   ]);
 
   return (
     <>
-      <Hero services={services} />
+      <Hero services={services} livestreamUrl={livestreamUrl} />
 
       {/* The soonest event, tucked under the hero so a first-time visitor sees
           the next dated invitation before the welcome copy. Renders nothing

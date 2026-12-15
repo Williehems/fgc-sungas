@@ -147,7 +147,8 @@
     "featured": "Featured",
     "live": "E dey happen now",
     "liveNow": "E dey happen now: {name}, till {end}",
-    "liveNowShort": "E dey happen now till {end}"
+    "liveNowShort": "E dey happen now till {end}",
+    "watchLive": "Watch live"
   },
   "footer": {
     "visitHeading": "Come See Us",

@@ -147,7 +147,8 @@
     "featured": "Featured",
     "live": "On now",
     "liveNow": "On now: {name}, until {end}",
-    "liveNowShort": "On now until {end}"
+    "liveNowShort": "On now until {end}",
+    "watchLive": "Watch live"
   },
   "footer": {
     "visitHeading": "Visit Us",

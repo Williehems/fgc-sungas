@@ -147,7 +147,8 @@
     "featured": "Pàtàkì",
     "live": "Ó ń lọ báyìí",
     "liveNow": "Ó ń lọ báyìí: {name}, títí dé {end}",
-    "liveNowShort": "Ó ń lọ báyìí títí dé {end}"
+    "liveNowShort": "Ó ń lọ báyìí títí dé {end}",
+    "watchLive": "Wò ó lójú-ìwé"
   },
   "footer": {
     "visitHeading": "Bẹ̀ Wá Wò",

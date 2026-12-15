@@ -4,6 +4,7 @@ import {
   type GivingDetails,
   type GivingKey,
 } from "@/lib/giving";
+import { normalizeStreamUrl } from "@/lib/livestream";
 import {
   parseServices,
   SERVICES_SETTING_KEY,
@@ -55,4 +56,13 @@ export async function getGivingDetails(): Promise<GivingDetails> {
     accountName: pick("accountName"),
     accountNumber: pick("accountNumber"),
   };
+}
+
+/**
+ * The church's livestream link, or null. The hero only shows it while a
+ * service is actually live, so an old link never becomes a standing banner.
+ */
+export async function getLivestreamUrl(): Promise<string | null> {
+  const saved = await getSiteSettings();
+  return normalizeStreamUrl(saved.livestream);
 }

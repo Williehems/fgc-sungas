@@ -3,6 +3,7 @@ import { AdminSettingsForm } from "@/components/admin-settings-form";
 import {
   getContactSettings,
   getGivingDetails,
+  getLivestreamUrl,
   getServices,
 } from "@/lib/site-settings";
 import { AUTH_COOKIE, issueCsrfToken } from "@/lib/auth";
@@ -16,10 +17,11 @@ export const metadata = {
 };
 
 export default async function AdminSettingsPage() {
-  const [contact, services, giving] = await Promise.all([
+  const [contact, services, giving, livestream] = await Promise.all([
     getContactSettings(),
     getServices(),
     getGivingDetails(),
+    getLivestreamUrl(),
   ]);
   const csrfToken = issueCsrfToken((await cookies()).get(AUTH_COOKIE)?.value ?? "");
 
@@ -35,6 +37,7 @@ export default async function AdminSettingsPage() {
         initialValues={contact}
         initialServices={services}
         initialGiving={giving}
+        initialLivestream={livestream ?? ""}
         csrfToken={csrfToken}
       />
     </main>
