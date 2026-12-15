@@ -981,3 +981,44 @@ export async function deleteSubmission(id: string): Promise<void> {
   if (!UUID_RE.test(id)) throw new Error("deleteSubmission: malformed id");
   await query(`DELETE FROM submissions WHERE id = $1`, [id]);
 }
+
+// Audit log -----------------------------------------------------------------
+// Every admin mutation already writes a row (logAdminAction); these reads back
+// the /admin/activity page.
+
+export type AuditRow = {
+  id: string;
+  user: string;
+  action: string;
+  table: string;
+  row_id: string;
+  created_at: string;
+};
+
+/** Newest first, optionally narrowed to one table and/or action. */
+export function listAuditLog(
+  opts: { table?: string; action?: string; limit?: number } = {},
+): Promise<AuditRow[]> {
+  const where: string[] = [];
+  const params: unknown[] = [];
+  if (opts.table) {
+    params.push(opts.table);
+    where.push(`"table" = $${params.length}`);
+  }
+  if (opts.action) {
+    params.push(opts.action);
+    where.push(`action = $${params.length}`);
+  }
+  params.push(opts.limit ?? 200);
+
+  return rows<AuditRow>(
+    "listAuditLog",
+    `SELECT id, "user", action, "table", row_id,
+            to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at
+       FROM admin_audit
+       ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
+      ORDER BY created_at DESC
+      LIMIT $${params.length}`,
+    params,
+  );
+}
