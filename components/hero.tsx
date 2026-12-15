@@ -5,16 +5,22 @@ import { Reveal } from "@/components/reveal";
 import { images } from "@/lib/images";
 import { siteConfig } from "@/lib/site-config";
 import { liveServiceAt } from "@/lib/service-live";
+import type { PublicService } from "@/lib/service-schedule";
 
 // Full-bleed photo hero in the "My Religion" idiom: a landscape photo fills the
 // band, a slate colour overlay (`.overlay-photo::after`) keeps white text
 // legible, and the content sits above it. Playfair italic eyebrow, heavy
 // Poppins display headline, then the two theme CTAs (solid accent + outline).
-export function Hero() {
+export function Hero({
+  services = siteConfig.services,
+}: {
+  /** Admin-saved schedule (see lib/site-settings.ts); static config if omitted. */
+  services?: readonly PublicService[];
+}) {
   const t = useTranslations();
   // The page revalidates every 60 seconds. Only a service with a confirmed
   // end time can be live, so this never guesses.
-  const live = liveServiceAt(new Date(), siteConfig.services);
+  const live = liveServiceAt(new Date(), services);
 
   return (
     <section className="overlay-photo relative isolate flex min-h-[34rem] items-center overflow-hidden sm:min-h-[40rem] lg:min-h-[44rem]">
