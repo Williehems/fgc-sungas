@@ -13,6 +13,7 @@ export const navItems = [
   { key: "welcomeMessages", href: "/welcome-messages" },
   { key: "bibleStudy", href: "/bible-study" },
   { key: "hymns", href: "/hymns" },
+  { key: "gallery", href: "/gallery" },
   { key: "events", href: "/events" },
   { key: "contact", href: "/contact" },
   { key: "visit", href: "/visit" },
@@ -22,7 +23,7 @@ export const navItems = [
 // tucks the rest (plus "visit", which already has its own CTA button next to
 // the nav) behind a "More" dropdown — 8 nav items read as a wall of pills
 // otherwise.
-const moreKeys = ["welcomeMessages", "hymns", "contact"] as const;
+const moreKeys = ["welcomeMessages", "hymns", "gallery", "contact"] as const;
 const desktopItems = navItems.filter(
   (i) => i.key !== "visit" && !moreKeys.includes(i.key as (typeof moreKeys)[number]),
 );
