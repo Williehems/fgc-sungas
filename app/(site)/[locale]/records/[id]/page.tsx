@@ -61,9 +61,14 @@ export default async function RecordPage({
 
   const t = await getTranslations({ locale, namespace: "records" });
   const tc = await getTranslations({ locale, namespace: "common" });
+  const tr = await getTranslations({ locale, namespace: "reading" });
   const activeLocale = locale as Locale;
   const title = pickLocale(record.title, activeLocale);
   const body = pickLocale(record.body, activeLocale);
+  // Bilingual reading: when the visitor is on yo/pcm, the English original
+  // stays one tap away (never duplicated when it is already what they see).
+  const englishBody = record.body.en?.trim() ?? "";
+  const showEnglish = activeLocale !== "en" && englishBody.length > 0;
 
   return (
     <article className="mx-auto max-w-3xl px-4 pb-16 pt-24 sm:pb-24 sm:pt-28">
@@ -123,6 +128,17 @@ export default async function RecordPage({
       <div className="mt-6">
         <Markdown>{body}</Markdown>
       </div>
+
+      {showEnglish ? (
+        <details className="mt-10 rounded-2xl border border-ink/10 bg-cloud/40 p-4 sm:p-5">
+          <summary className="cursor-pointer text-sm font-semibold text-ink/80 marker:text-accent">
+            {tr("alsoEnglish")}
+          </summary>
+          <div className="mt-4">
+            <Markdown>{englishBody}</Markdown>
+          </div>
+        </details>
+      ) : null}
     </article>
   );
 }
