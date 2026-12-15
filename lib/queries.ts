@@ -943,6 +943,50 @@ export async function createSubmission(input: {
   return requireId(result.rows[0]);
 }
 
+// Search ---------------------------------------------------------------------
+// Case-insensitive substring search over the translatable JSONB fields. Small
+// archive, no migration: the whole value's text is matched, so a Yoruba or
+// Pidgin word finds the item in whichever locale it was typed. `q` is always a
+// bound parameter; only the wildcards are added here.
+
+function likeTerm(term: string): string {
+  return `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+}
+
+export function searchRecords(term: string, limit = 20): Promise<RecordRow[]> {
+  return rows<RecordRow>(
+    "searchRecords",
+    `SELECT ${RECORD_FIELDS} FROM records
+      WHERE deleted_at IS NULL AND (title::text ILIKE $1 OR body::text ILIKE $1)
+      ORDER BY date DESC, created_at DESC
+      LIMIT $2`,
+    [likeTerm(term), limit],
+  );
+}
+
+export function searchEvents(term: string, limit = 20): Promise<EventRow[]> {
+  return rows<EventRow>(
+    "searchEvents",
+    `SELECT ${EVENT_FIELDS} FROM events
+      WHERE deleted_at IS NULL
+        AND (title::text ILIKE $1 OR COALESCE(description, '{}'::jsonb)::text ILIKE $1 OR COALESCE(location, '') ILIKE $1)
+      ORDER BY event_date DESC
+      LIMIT $2`,
+    [likeTerm(term), limit],
+  );
+}
+
+export function searchHymns(term: string, limit = 20): Promise<HymnRow[]> {
+  return rows<HymnRow>(
+    "searchHymns",
+    `SELECT ${HYMN_FIELDS} FROM hymns
+      WHERE deleted_at IS NULL AND (title::text ILIKE $1 OR lyrics::text ILIKE $1)
+      ORDER BY number NULLS LAST, created_at ASC
+      LIMIT $2`,
+    [likeTerm(term), limit],
+  );
+}
+
 /** Admin: every message, newest first. */
 export function listSubmissions(limit = 200): Promise<SubmissionRow[]> {
   return rows<SubmissionRow>(
