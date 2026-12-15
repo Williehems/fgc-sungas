@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
 import { EmptyState } from "@/components/empty-state";
+import { TranslationBadges } from "@/components/translation-badges";
 import { badge } from "@/lib/badge";
 import { pickLocale } from "@/lib/i18n-content";
 import type { RecordRow, RecordType } from "@/lib/queries";
@@ -188,6 +189,7 @@ export function AdminRecordsList({
                 >
                   {record.date}
                 </time>
+                <TranslationBadges fields={[record.title, record.body]} />
                 <span className="ml-auto flex items-center gap-3 text-sm">
                   <Link
                     href={`/admin/records/${record.id}`}

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AdminDeleteConfirm } from "@/components/admin-delete-confirm";
 import { EmptyState } from "@/components/empty-state";
+import { TranslationBadges } from "@/components/translation-badges";
 import { pickLocale } from "@/lib/i18n-content";
 import type { EventRow } from "@/lib/queries";
 import { normalizeEventStatus } from "@/lib/event-status";
@@ -236,6 +237,9 @@ export function AdminEventsList({
                     {fmtDate(event.event_date)}
                     {event.ends_at ? ` - ${fmtDate(event.ends_at)}` : ""}
                   </time>
+                  <TranslationBadges
+                    fields={[event.title, event.description]}
+                  />
                   {event.location && (
                     <span className="text-xs text-white/70 flex items-center gap-1">
                       <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
