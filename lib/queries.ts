@@ -903,3 +903,81 @@ export async function setSiteSettings(
     );
   }
 }
+
+// Submissions ---------------------------------------------------------------
+// Prayer requests, first-time visitor cards and general messages from the
+// public contact form. The public side only creates; the admin inbox reads,
+// marks handled and deletes.
+
+export type SubmissionKind = "prayer" | "visitor" | "contact";
+
+export type SubmissionRow = {
+  id: string;
+  kind: SubmissionKind;
+  name: string;
+  contact: string;
+  message: string;
+  locale: string;
+  /** ISO instant, or null while the message is still open. */
+  handled_at: string | null;
+  created_at: string;
+};
+
+const SUBMISSION_FIELDS = `id, kind, name, contact, message, locale,
+       to_char(handled_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS handled_at,
+       to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at`;
+
+/** Public form write. Throws so the form can tell the visitor it failed. */
+export async function createSubmission(input: {
+  kind: SubmissionKind;
+  name: string;
+  contact: string;
+  message: string;
+  locale: string;
+}): Promise<string> {
+  const result = await query<{ id: string }>(
+    `INSERT INTO submissions (kind, name, contact, message, locale)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [input.kind, input.name, input.contact, input.message, input.locale],
+  );
+  return requireId(result.rows[0]);
+}
+
+/** Admin: every message, newest first. */
+export function listSubmissions(limit = 200): Promise<SubmissionRow[]> {
+  return rows<SubmissionRow>(
+    "listSubmissions",
+    `SELECT ${SUBMISSION_FIELDS} FROM submissions ORDER BY created_at DESC LIMIT $1`,
+    [limit],
+  );
+}
+
+export async function countOpenSubmissions(): Promise<number> {
+  const result = await rows<{ n: number }>(
+    "countOpenSubmissions",
+    `SELECT count(*)::int AS n FROM submissions WHERE handled_at IS NULL`,
+  );
+  return result[0]?.n ?? 0;
+}
+
+export async function setSubmissionHandled(
+  id: string,
+  handled: boolean,
+): Promise<void> {
+  if (!UUID_RE.test(id)) throw new Error("setSubmissionHandled: malformed id");
+  const result = await query(
+    `UPDATE submissions
+        SET handled_at = CASE WHEN $2 THEN now() ELSE NULL END
+      WHERE id = $1
+      RETURNING id`,
+    [id, handled],
+  );
+  if (result.rowCount === 0) {
+    throw new NotFoundError("setSubmissionHandled: submission not found");
+  }
+}
+
+export async function deleteSubmission(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) throw new Error("deleteSubmission: malformed id");
+  await query(`DELETE FROM submissions WHERE id = $1`, [id]);
+}

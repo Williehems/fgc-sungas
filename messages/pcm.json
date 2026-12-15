@@ -19,6 +19,26 @@
     "listen": "Hear this page",
     "stop": "Stop reading"
   },
+  "intake": {
+    "heading": "Send us message",
+    "intro": "Prayer request, first visit or anything else: e go reach the church direct.",
+    "kindLabel": "Wetin this one be about?",
+    "kinds": {
+      "prayer": "Prayer request",
+      "visitor": "I be new here",
+      "contact": "General message"
+    },
+    "name": "Your name (no required)",
+    "contact": "Phone or email (no required)",
+    "contactHint": "Only if you want make we reply.",
+    "message": "Your message",
+    "messagePlaceholder": "Write wetin you want make we pray about or know...",
+    "send": "Send am",
+    "sending": "E dey send...",
+    "sendAnother": "Send another one",
+    "success": "Thank you. Your message don reach the church.",
+    "error": "We no fit send the message. Abeg try again."
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land Wey Destiny Dey Complete"

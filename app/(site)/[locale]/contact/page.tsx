@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/page-header";
+import { IntakeForm } from "@/components/intake-form";
 import { MapEmbed } from "@/components/map-embed";
 import { Reveal } from "@/components/reveal";
 import { images } from "@/lib/images";
@@ -117,6 +118,7 @@ export default async function ContactPage({
       </div>
 
       <div className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:pb-24 sm:px-6 lg:px-8">
+        <IntakeForm className="mb-10" />
         <MapEmbed title={siteConfig.name} />
       </div>
     </>

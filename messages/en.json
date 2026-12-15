@@ -19,6 +19,26 @@
     "listen": "Listen to this page",
     "stop": "Stop reading"
   },
+  "intake": {
+    "heading": "Send us a message",
+    "intro": "A prayer request, a first visit or anything else: it reaches the church directly.",
+    "kindLabel": "What is this about?",
+    "kinds": {
+      "prayer": "Prayer request",
+      "visitor": "I'm new here",
+      "contact": "General message"
+    },
+    "name": "Your name (optional)",
+    "contact": "Phone or email (optional)",
+    "contactHint": "Only if you would like a reply.",
+    "message": "Your message",
+    "messagePlaceholder": "Write what you would like us to pray about or know...",
+    "send": "Send",
+    "sending": "Sending...",
+    "sendAnother": "Send another message",
+    "success": "Thank you. Your message has reached the church.",
+    "error": "The message could not be sent. Please try again."
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land of Fulfilled Destiny"
