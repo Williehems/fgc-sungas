@@ -46,6 +46,18 @@
     "photoAlt": "Àwòrán ìjọ",
     "openPhoto": "Ṣí àwòrán kíkún"
   },
+  "search": {
+    "heading": "Wá",
+    "intro": "Wá àkọsílẹ̀, ìṣẹ̀lẹ̀ tàbí orin nípa àkọlé tàbí ọ̀rọ̀ rẹ̀.",
+    "placeholder": "Wá nínú ojú-ìwé",
+    "submit": "Wá",
+    "hint": "Kọ ó kéré tán lẹ́tà méjì láti wá àwọn àkọsílẹ̀, àwọn ìṣẹ̀lẹ̀ àti àwọn orin.",
+    "noResults": "A kò rí nǹkan fún “{q}”.",
+    "resultsFor": "Àwọn àbájáde fún “{q}”",
+    "records": "Àkọsílẹ̀",
+    "events": "Àwọn Ìṣẹ̀lẹ̀",
+    "hymns": "Àwọn Orin"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Ilẹ̀ Àyànmọ́ Tí Ó Ṣẹ"
@@ -60,6 +72,7 @@
     "hymns": "Àwọn Orin",
     "gallery": "Àwòrán",
     "events": "Àwọn Ìṣẹ̀lẹ̀",
+    "search": "Wá",
     "visit": "Ṣètò Ìbẹ̀wò Rẹ",
     "contact": "Kàn Sí Wa",
     "menu": "Ṣí àkójọ",

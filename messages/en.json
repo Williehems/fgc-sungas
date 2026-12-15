@@ -46,6 +46,18 @@
     "photoAlt": "Church photo",
     "openPhoto": "Open full photo"
   },
+  "search": {
+    "heading": "Search",
+    "intro": "Find a record, an event or a hymn by its title or words.",
+    "placeholder": "Search the site",
+    "submit": "Search",
+    "hint": "Type at least two letters to search records, events and hymns.",
+    "noResults": "Nothing found for “{q}”.",
+    "resultsFor": "Results for “{q}”",
+    "records": "Records",
+    "events": "Events",
+    "hymns": "Hymns"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land of Fulfilled Destiny"
@@ -60,6 +72,7 @@
     "hymns": "Hymns",
     "gallery": "Gallery",
     "events": "Events",
+    "search": "Search",
     "visit": "Plan Your Visit",
     "contact": "Contact",
     "menu": "Open menu",

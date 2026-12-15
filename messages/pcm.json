@@ -46,6 +46,18 @@
     "photoAlt": "Church photo",
     "openPhoto": "Open full photo"
   },
+  "search": {
+    "heading": "Search",
+    "intro": "Find record, event or hymn by title or words.",
+    "placeholder": "Search the site",
+    "submit": "Search",
+    "hint": "Type at least two letters to search records, events and hymns.",
+    "noResults": "Nothing found for “{q}”.",
+    "resultsFor": "Results for “{q}”",
+    "records": "Records",
+    "events": "Events",
+    "hymns": "Hymns"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land Wey Destiny Dey Complete"
@@ -60,6 +72,7 @@
     "hymns": "Hymns",
     "gallery": "Gallery",
     "events": "Events",
+    "search": "Search",
     "visit": "Plan Your Visit",
     "contact": "Contact Us",
     "menu": "Open menu",
