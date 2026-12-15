@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { siteConfig } from "@/lib/site-config";
 import { liveServiceAt } from "@/lib/service-live";
+import type { PublicService } from "@/lib/service-schedule";
 import { weekdayName } from "@/lib/weekday";
 
 function ServiceIcon({ serviceKey }: { serviceKey: string }) {
@@ -32,22 +33,25 @@ function ServiceIcon({ serviceKey }: { serviceKey: string }) {
 export function ServiceTimes({
   className = "",
   id,
+  services = siteConfig.services,
 }: {
   className?: string;
   id?: string;
+  /** Admin-saved schedule (see lib/site-settings.ts); static config if omitted. */
+  services?: readonly PublicService[];
 }) {
   const t = useTranslations("services");
   const th = useTranslations("hero");
   const locale = useLocale();
 
-  // siteConfig.services is static config, not admin-published content, but
-  // guard it the same way as the home page's "latest records" strip so a
-  // future refactor that empties it can't ship a heading over a blank card.
-  if (!siteConfig.services.length) return null;
+  // The schedule is admin-editable now, so guard it the same way as the home
+  // page's "latest records" strip: a heading over a blank card is worse than
+  // no section at all.
+  if (!services.length) return null;
 
   // The page is revalidated every 60 seconds, so "on now" can be at most a
   // minute stale. A service without a confirmed end time is never marked live.
-  const live = liveServiceAt(new Date(), siteConfig.services);
+  const live = liveServiceAt(new Date(), services);
 
   return (
     <section id={id} className={`scroll-mt-24 ${className}`}>
@@ -61,7 +65,7 @@ export function ServiceTimes({
 
         <div className="mt-8 overflow-hidden rounded-3xl bg-white shadow-xl shadow-ink/5 ring-1 ring-ink/10">
           <ul className="divide-y divide-ink/[0.07]">
-            {siteConfig.services.map((s) => {
+            {services.map((s) => {
               const isSunday = s.serviceKey === "sunday";
               const isLive = live?.serviceKey === s.serviceKey;
               return (

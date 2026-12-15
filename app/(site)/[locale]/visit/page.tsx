@@ -5,6 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { ServiceTimes } from "@/components/service-times";
 import { images } from "@/lib/images";
 import { siteConfig } from "@/lib/site-config";
+import { getServices } from "@/lib/site-settings";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
@@ -71,7 +72,7 @@ export default async function VisitPage({
         </Reveal>
       </div>
 
-      <ServiceTimes className="pt-12" />
+      <ServiceTimes services={await getServices()} className="pt-12" />
 
       <div className="mx-auto max-w-4xl px-4 pb-16 pt-12 sm:pb-24 sm:px-6 lg:px-8">
         <MapEmbed title={siteConfig.name} />

@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/lib/site-config";
-import { getContactSettings } from "@/lib/site-settings";
+import { getContactSettings, getServices } from "@/lib/site-settings";
 import { siteUrl } from "@/lib/site-url";
 import { churchJsonLd } from "@/lib/church-json-ld";
 import { SiteHeader } from "@/components/site-header";
@@ -100,7 +100,10 @@ export default async function LocaleLayout({
   // Opt this layout into static rendering for the given locale.
   setRequestLocale(locale);
   const messages = await getMessages();
-  const contact = await getContactSettings();
+  const [contact, services] = await Promise.all([
+    getContactSettings(),
+    getServices(),
+  ]);
 
   return (
     <html lang={locale}>
@@ -130,7 +133,7 @@ export default async function LocaleLayout({
           <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
             <PageFade>{children}</PageFade>
           </main>
-          <SiteFooter contact={contact} />
+          <SiteFooter contact={contact} services={services} />
           <WhatsAppButton locale={locale} contact={contact} />
           <BackToTop />
         </NextIntlClientProvider>

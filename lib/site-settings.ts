@@ -1,5 +1,10 @@
 import { siteConfig, type Social } from "@/lib/site-config";
 import { getSiteSettings } from "@/lib/queries";
+import {
+  parseServices,
+  SERVICES_SETTING_KEY,
+  type PublicService,
+} from "@/lib/service-schedule";
 
 /**
  * Contact channels for the public site.
@@ -22,4 +27,14 @@ export async function getContactSettings(): Promise<Social> {
     email: pick("email"),
     phone: pick("phone"),
   };
+}
+
+/**
+ * Weekly services for the home page, Visit page and footer. The static
+ * schedule in lib/site-config.ts is the fallback; /admin/settings can override
+ * it without a deploy. A database hiccup returns the fallback schedule.
+ */
+export async function getServices(): Promise<PublicService[]> {
+  const saved = await getSiteSettings();
+  return parseServices(saved[SERVICES_SETTING_KEY], siteConfig.services);
 }

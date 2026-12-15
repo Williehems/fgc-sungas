@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { AdminSettingsForm } from "@/components/admin-settings-form";
-import { getContactSettings } from "@/lib/site-settings";
+import { getContactSettings, getServices } from "@/lib/site-settings";
 import { AUTH_COOKIE, issueCsrfToken } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,10 @@ export const metadata = {
 };
 
 export default async function AdminSettingsPage() {
-  const contact = await getContactSettings();
+  const [contact, services] = await Promise.all([
+    getContactSettings(),
+    getServices(),
+  ]);
   const csrfToken = issueCsrfToken((await cookies()).get(AUTH_COOKIE)?.value ?? "");
 
   return (
@@ -23,7 +26,11 @@ export default async function AdminSettingsPage() {
           Contact details for the public site.
         </p>
       </header>
-      <AdminSettingsForm initialValues={contact} csrfToken={csrfToken} />
+      <AdminSettingsForm
+        initialValues={contact}
+        initialServices={services}
+        csrfToken={csrfToken}
+      />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { siteConfig, type Social } from "@/lib/site-config";
+import type { PublicService } from "@/lib/service-schedule";
 import { weekdayName } from "@/lib/weekday";
 import {
   WhatsAppIcon,
@@ -33,7 +34,14 @@ function connectLinks(s: Social) {
   return out;
 }
 
-export function SiteFooter({ contact }: { contact?: Social }) {
+export function SiteFooter({
+  contact,
+  services = siteConfig.services,
+}: {
+  contact?: Social;
+  /** Admin-saved schedule (see lib/site-settings.ts); static config if omitted. */
+  services?: readonly PublicService[];
+}) {
   const tf = useTranslations("footer");
   const ts = useTranslations("services");
   const th = useTranslations("hero");
@@ -84,7 +92,7 @@ export function SiteFooter({ contact }: { contact?: Social }) {
         <div>
           <h2 className="mb-2 font-serif text-base">{tf("servicesHeading")}</h2>
           <ul className="space-y-1 text-sm text-cloud/80">
-            {siteConfig.services.map((s) => (
+            {services.map((s) => (
               <li key={s.serviceKey} className="flex justify-between gap-4">
                 <span>
                   {ts(s.serviceKey)}

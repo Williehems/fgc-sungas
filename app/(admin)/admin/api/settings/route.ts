@@ -3,6 +3,10 @@ import { revalidatePath } from "next/cache";
 import { AUTH_COOKIE, verifyCsrfToken, verifySession } from "@/lib/auth";
 import { json } from "@/lib/admin-payload";
 import { getSiteSettings, setSiteSettings } from "@/lib/queries";
+import {
+  ServicesSchema,
+  SERVICES_SETTING_KEY,
+} from "@/lib/service-schedule";
 
 export const runtime = "nodejs";
 
@@ -40,6 +44,19 @@ export async function PUT(req: Request) {
       return json({ error: `${key} is too long.` }, 400);
     }
     entries[key] = trimmed;
+  }
+
+  // The weekly schedule is a JSON array; validate it before it can reach the
+  // public pages (which also defend themselves in lib/service-schedule.ts).
+  if (body.services !== undefined) {
+    const parsed = ServicesSchema.safeParse(body.services);
+    if (!parsed.success) {
+      return json(
+        { error: "Check the service names, days and times." },
+        400,
+      );
+    }
+    entries[SERVICES_SETTING_KEY] = JSON.stringify(parsed.data);
   }
 
   await setSiteSettings(entries);
