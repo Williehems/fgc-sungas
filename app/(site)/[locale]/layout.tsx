@@ -13,6 +13,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { BackToTop } from "@/components/back-to-top";
 import { PageFade } from "@/components/page-fade";
+import { ServiceWorkerRegister } from "@/components/sw-register";
 import "@fontsource/poppins/500.css";
 import "@fontsource/poppins/600.css";
 import "@fontsource/poppins/700.css";
@@ -68,6 +69,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: siteConfig.name,
       description: DESCRIPTION,
       images: ["/og.jpg"],
+    },
+    // iOS: opened from the home screen it runs without Safari chrome.
+    appleWebApp: {
+      capable: true,
+      title: siteConfig.shortName,
+      statusBarStyle: "default",
     },
   };
 }
@@ -136,6 +143,7 @@ export default async function LocaleLayout({
           <SiteFooter contact={contact} services={services} />
           <WhatsAppButton locale={locale} contact={contact} />
           <BackToTop />
+          <ServiceWorkerRegister />
         </NextIntlClientProvider>
       </body>
     </html>
