@@ -19,6 +19,26 @@
     "listen": "Gbọ́ ojú-ìwé yìí",
     "stop": "Dúró kíkà"
   },
+  "intake": {
+    "heading": "Fi ọ̀rọ̀ ránṣẹ́ sí wa",
+    "intro": "Ìbéèrè àdúrà, ìbẹ̀wò àkọ́kọ́ tàbí ohunkóhun mìíràn: ó dé ọ̀dọ̀ ìjọ tààrà.",
+    "kindLabel": "Kí ni ọ̀rọ̀ yìí jẹ́?",
+    "kinds": {
+      "prayer": "Ìbéèrè àdúrà",
+      "visitor": "Mo ṣẹ̀ṣẹ̀ dé",
+      "contact": "Ọ̀rọ̀ gbogbogbò"
+    },
+    "name": "Orúkọ rẹ (kò pọn dandan)",
+    "contact": "Fọ́nù tàbí ímeèlì (kò pọn dandan)",
+    "contactHint": "Bí o bá fẹ́ kí a dáhùn.",
+    "message": "Ọ̀rọ̀ rẹ",
+    "messagePlaceholder": "Kọ ohun tí o fẹ́ kí a gbàdúrà nípa rẹ̀ tàbí kí a mọ̀...",
+    "send": "Ránṣẹ́",
+    "sending": "Ń ránṣẹ́...",
+    "sendAnother": "Rán ọ̀rọ̀ mìíràn",
+    "success": "Ẹ ṣé. Ọ̀rọ̀ rẹ ti dé ọ̀dọ̀ ìjọ.",
+    "error": "A kò lè rán ọ̀rọ̀ náà. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i."
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Ilẹ̀ Àyànmọ́ Tí Ó Ṣẹ"

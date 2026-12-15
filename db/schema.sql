@@ -150,3 +150,20 @@ CREATE TABLE IF NOT EXISTS site_settings (
   value      text NOT NULL DEFAULT '',
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Messages sent from the public site: prayer requests, first-time visitor
+-- cards and general enquiries. The public form only inserts; the inbox at
+-- /admin/submissions reads, marks handled and deletes them.
+CREATE TABLE IF NOT EXISTS submissions (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  kind       text NOT NULL CHECK (kind IN ('prayer','visitor','contact')),
+  name       text NOT NULL DEFAULT '',
+  contact    text NOT NULL DEFAULT '',
+  message    text NOT NULL,
+  locale     text NOT NULL DEFAULT 'en',
+  handled_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS submissions_created_idx ON submissions (created_at DESC);
+CREATE INDEX IF NOT EXISTS submissions_open_idx ON submissions (created_at DESC) WHERE handled_at IS NULL;
