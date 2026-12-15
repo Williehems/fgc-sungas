@@ -12,6 +12,7 @@ const paths = [
   "welcome-messages",
   "bible-study",
   "hymns",
+  "gallery",
   "events",
   "visit",
   "contact",

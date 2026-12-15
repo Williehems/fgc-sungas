@@ -39,6 +39,13 @@
     "success": "Thank you. Your message don reach the church.",
     "error": "We no fit send the message. Abeg try again."
   },
+  "gallery": {
+    "heading": "Gallery",
+    "intro": "Moments from the church life: worship, events and the people wey dey make am.",
+    "empty": "No photo dey yet. Abeg check back soon.",
+    "photoAlt": "Church photo",
+    "openPhoto": "Open full photo"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land Wey Destiny Dey Complete"
@@ -51,6 +58,7 @@
     "welcomeMessages": "Welcome Messages",
     "bibleStudy": "Bible Study",
     "hymns": "Hymns",
+    "gallery": "Gallery",
     "events": "Events",
     "visit": "Plan Your Visit",
     "contact": "Contact Us",

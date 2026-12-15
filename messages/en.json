@@ -39,6 +39,13 @@
     "success": "Thank you. Your message has reached the church.",
     "error": "The message could not be sent. Please try again."
   },
+  "gallery": {
+    "heading": "Gallery",
+    "intro": "Moments from the life of the church: worship, events and the people who make it.",
+    "empty": "No photos have been added yet. Please check back soon.",
+    "photoAlt": "Church photo",
+    "openPhoto": "Open full photo"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land of Fulfilled Destiny"
@@ -51,6 +58,7 @@
     "welcomeMessages": "Welcome Messages",
     "bibleStudy": "Bible Study",
     "hymns": "Hymns",
+    "gallery": "Gallery",
     "events": "Events",
     "visit": "Plan Your Visit",
     "contact": "Contact",
