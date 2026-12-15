@@ -81,6 +81,17 @@
   "dailyVerse": {
     "heading": "Ẹsẹ́ ọjọ́"
   },
+  "newsletter": {
+    "heading": "Wà ní ìbáṣepọ̀",
+    "intro": "Gba ìròyìn ìjọ nígbàlégbàá nípasẹ̀ ímeèlì. Kò sí àfọwọ́kọ, o sì lè ní kí a yọ ọ́ kúrò nígbàkúgbà.",
+    "emailLabel": "Adírẹ́sì ímeèlì",
+    "placeholder": "you@example.com",
+    "subscribe": "Forúkọ",
+    "sending": "Ń ránṣẹ́…",
+    "thanks": "Ẹ ṣé — o ti wà nínú àkọsílẹ̀.",
+    "already": "O ti wà nínú àkọsílẹ̀ tẹ́lẹ̀.",
+    "error": "A kò lè tọ́jú ímeèlì rẹ. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí."
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Ilẹ̀ Àyànmọ́ Tí Ó Ṣẹ"

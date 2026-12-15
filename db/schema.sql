@@ -172,3 +172,13 @@ CREATE TABLE IF NOT EXISTS submissions (
 
 CREATE INDEX IF NOT EXISTS submissions_created_idx ON submissions (created_at DESC);
 CREATE INDEX IF NOT EXISTS submissions_open_idx ON submissions (created_at DESC) WHERE handled_at IS NULL;
+
+-- Newsletter subscribers: one row per address (lower-cased, see
+-- lib/newsletter.ts). The public footer only inserts; /admin/subscribers
+-- lists them, removes one, or exports the list as CSV to send a mail from.
+CREATE TABLE IF NOT EXISTS subscribers (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email      text NOT NULL UNIQUE,
+  locale     text NOT NULL DEFAULT 'en',
+  created_at timestamptz NOT NULL DEFAULT now()
+);

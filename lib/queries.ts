@@ -1050,6 +1050,48 @@ export async function deleteSubmission(id: string): Promise<void> {
   await query(`DELETE FROM submissions WHERE id = $1`, [id]);
 }
 
+// Newsletter subscribers ------------------------------------------------------
+
+export type SubscriberRow = {
+  id: string;
+  email: string;
+  locale: string;
+  created_at: string;
+};
+
+/**
+ * Public footer write. Returns false when the address is already subscribed
+ * (ON CONFLICT DO NOTHING) so the form can say "already on the list" instead of
+ * pretending a second signup happened. Expects an already-normalized email.
+ */
+export async function createSubscriber(input: {
+  email: string;
+  locale: string;
+}): Promise<boolean> {
+  const result = await query(
+    `INSERT INTO subscribers (email, locale) VALUES ($1, $2)
+     ON CONFLICT (email) DO NOTHING`,
+    [input.email, input.locale],
+  );
+  return (result.rowCount ?? 0) > 0;
+}
+
+/** Admin: every subscriber, newest first. */
+export function listSubscribers(limit = 2000): Promise<SubscriberRow[]> {
+  return rows<SubscriberRow>(
+    "listSubscribers",
+    `SELECT id, email, locale,
+            to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at
+       FROM subscribers ORDER BY created_at DESC LIMIT $1`,
+    [limit],
+  );
+}
+
+export async function deleteSubscriber(id: string): Promise<void> {
+  if (!UUID_RE.test(id)) throw new Error("deleteSubscriber: malformed id");
+  await query(`DELETE FROM subscribers WHERE id = $1`, [id]);
+}
+
 // Audit log -----------------------------------------------------------------
 // Every admin mutation already writes a row (logAdminAction); these reads back
 // the /admin/activity page.

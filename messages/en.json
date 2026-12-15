@@ -81,6 +81,17 @@
   "dailyVerse": {
     "heading": "Verse of the day"
   },
+  "newsletter": {
+    "heading": "Stay in touch",
+    "intro": "Get occasional news from the church by email. No spam, and you can ask to be removed any time.",
+    "emailLabel": "Email address",
+    "placeholder": "you@example.com",
+    "subscribe": "Subscribe",
+    "sending": "Sending…",
+    "thanks": "Thank you — you are on the list.",
+    "already": "You are already on the list.",
+    "error": "Could not save your email. Please try again."
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land of Fulfilled Destiny"
