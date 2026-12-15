@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { SVGProps } from "react";
 import {
+  countOpenSubmissions,
   listAllEvents,
   listAllMedia,
+  listAuditLog,
   listRecords,
   listPictures,
   listTrashedEvents,
@@ -142,6 +144,8 @@ export default async function AdminHome() {
     trashedMedia,
     trashedEvents,
     trashedPictures,
+    openSubmissions,
+    latestActivity,
   ] = await Promise.all([
     listRecords(),
     listAllMedia(),
@@ -151,7 +155,16 @@ export default async function AdminHome() {
     listTrashedMedia(),
     listTrashedEvents(),
     listTrashedPictures(),
+    countOpenSubmissions(),
+    listAuditLog({ limit: 1 }),
   ]);
+
+  const trashTotal =
+    trashedRecords.length +
+    trashedMedia.length +
+    trashedEvents.length +
+    trashedPictures.length;
+  const lastActivity = latestActivity[0];
 
   const sections = [
     {
@@ -242,6 +255,66 @@ export default async function AdminHome() {
             {b.label}
           </Link>
         ))}
+      </div>
+
+      {/* Needs attention: what is waiting on a person, not what exists. */}
+      <div className="mb-10 grid gap-3 sm:grid-cols-3">
+        <Link
+          href="/admin/submissions"
+          className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.06] transition hover:bg-white/[0.06]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[13px] font-medium text-white/55">Open messages</p>
+            <span
+              className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                openSubmissions > 0
+                  ? "bg-brand-gold/25 text-white"
+                  : "bg-white/[0.06] text-white/50"
+              }`}
+            >
+              {openSubmissions === 0 ? "All clear" : "Inbox"}
+            </span>
+          </div>
+          <p className="mt-1 text-3xl font-bold tracking-tight text-white tabular-nums">
+            {openSubmissions}
+          </p>
+          <p className="mt-1 text-[12px] text-white/50">
+            Prayer requests, visitors and enquiries from the site
+          </p>
+        </Link>
+
+        <div className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.06]">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[13px] font-medium text-white/55">In trash</p>
+            <TrashIcon className="h-3.5 w-3.5 text-white/35" />
+          </div>
+          <p className="mt-1 text-3xl font-bold tracking-tight text-white tabular-nums">
+            {trashTotal}
+          </p>
+          <p className="mt-1 text-[12px] text-white/50">
+            Restorable until deleted for good
+          </p>
+        </div>
+
+        <Link
+          href="/admin/activity"
+          className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.06] transition hover:bg-white/[0.06]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[13px] font-medium text-white/55">Activity log</p>
+            <span aria-hidden className="text-white/35">
+              &rarr;
+            </span>
+          </div>
+          <p className="mt-1 text-[13px] font-medium text-white/85">
+            {lastActivity
+              ? `${lastActivity.action.replace("_", " ")} · ${lastActivity.table}`
+              : "Nothing recorded yet"}
+          </p>
+          <p className="mt-1 text-[12px] text-white/50">
+            Every create, delete and restore in the admin
+          </p>
+        </Link>
       </div>
 
       {/* Stat cards */}
