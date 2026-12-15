@@ -54,7 +54,7 @@ export function ReadAloud({
       type="button"
       onClick={toggle}
       aria-pressed={speaking}
-      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 text-xs font-medium text-ink/80 shadow-sm transition hover:bg-cloud hover:text-ink ${className}`}
+      className={`no-print inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 text-xs font-medium text-ink/80 shadow-sm transition hover:bg-cloud hover:text-ink ${className}`}
     >
       {speaking ? (
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

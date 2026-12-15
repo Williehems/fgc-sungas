@@ -32,7 +32,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+      className={`no-print fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         solid
           ? "bg-[#1f2a37]/95 shadow-lg shadow-ink/20 backdrop-blur"
           : "bg-transparent"

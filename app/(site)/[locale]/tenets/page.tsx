@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { Markdown } from "@/components/markdown";
+import { PrintButton } from "@/components/print-button";
 import { ReadAloud } from "@/components/read-aloud";
 import { Reveal } from "@/components/reveal";
 import { ShareLinks } from "@/components/share-links";
@@ -55,6 +56,7 @@ export default async function TenetsPage({
       <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-4 pt-8 sm:px-6 lg:px-8">
         <ShareLinks url={`${siteUrl}/${locale}/tenets`} title={t("heading")} />
         <ReadAloud text={plain} />
+        <PrintButton />
       </div>
 
       <div className="mx-auto max-w-4xl px-4 pb-16 pt-8 sm:pb-24 sm:px-6 lg:px-8">

@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Markdown } from "@/components/markdown";
 import { MediaFrame } from "@/components/media-frame";
+import { PrintButton } from "@/components/print-button";
 import { ReadAloud } from "@/components/read-aloud";
 import { ShareLinks } from "@/components/share-links";
 import { formatDay } from "@/lib/dates";
@@ -103,6 +104,7 @@ export default async function RecordPage({
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <ShareLinks url={`${siteUrl}/${locale}/records/${id}`} title={title} />
           <ReadAloud text={markdownToPlainText(body)} />
+          <PrintButton />
         </div>
       </header>
 
