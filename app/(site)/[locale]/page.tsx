@@ -8,6 +8,7 @@ import { ServiceTimes } from "@/components/service-times";
 import { HomeTiles } from "@/components/home-tiles";
 import { Reveal } from "@/components/reveal";
 import { formatDay } from "@/lib/dates";
+import { verseForDate } from "@/lib/daily-verse";
 import { pickLocale } from "@/lib/i18n-content";
 import { badge } from "@/lib/badge";
 import { listEvents, listRecords } from "@/lib/queries";
@@ -37,6 +38,7 @@ export default async function HomePage({
     getServices(),
     getLivestreamUrl(),
   ]);
+  const verse = verseForDate(new Date());
 
   return (
     <>
@@ -46,6 +48,27 @@ export default async function HomePage({
           the next dated invitation before the welcome copy. Renders nothing
           when the events table has nothing upcoming. */}
       <NextEvent events={events} />
+
+      {/* Verse of the day: a quiet band, one scripture per day from a curated
+          list (no DB, no network). Same verse for every visitor that day. */}
+      {verse ? (
+        <section
+          aria-labelledby="verse-of-the-day"
+          className="border-b border-ink/5 bg-cloud/40"
+        >
+          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+            <p className="eyebrow text-sm">{t("dailyVerse.heading")}</p>
+            <blockquote id="verse-of-the-day" className="mt-3 max-w-3xl">
+              <p className="font-accent text-xl italic leading-relaxed text-ink/85 sm:text-2xl">
+                &ldquo;{pickLocale(verse.text, activeLocale)}&rdquo;
+              </p>
+              <cite className="mt-2 block text-sm font-semibold not-italic text-accent">
+                {verse.reference}
+              </cite>
+            </blockquote>
+          </div>
+        </section>
+      ) : null}
 
       {/* Hello & welcome: image beside a warm intro, linking to About. */}
       <section className="mx-auto max-w-6xl px-4 py-[var(--section-space)]">
