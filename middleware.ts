@@ -9,7 +9,8 @@ export default createMiddleware(routing);
 export const config = {
   matcher: [
     // Everything except: Next internals, /api, the unlocalized /admin area,
-    // and any path with a file extension (favicon.ico, church-logo.jpg, ...).
-    "/((?!api|admin|_next|_vercel|.*\\..*).*)",
+    // /offline (the service worker's locale-free fallback page), and any path
+    // with a file extension (favicon.ico, church-logo.jpg, ...).
+    "/((?!api|admin|offline|_next|_vercel|.*\\..*).*)",
   ],
 };
