@@ -15,6 +15,7 @@ const paths = [
   "gallery",
   "events",
   "search",
+  "give",
   "visit",
   "contact",
 ] as const;

@@ -58,6 +58,21 @@
     "events": "Àwọn Ìṣẹ̀lẹ̀",
     "hymns": "Àwọn Orin"
   },
+  "give": {
+    "heading": "Ìtọrẹ",
+    "intro": "Ṣe àtìlẹ́yìn fún iṣẹ́ ìjọ: níbi ìsìn, tàbí nípasẹ̀ gbígbé owó sínú báànkì.",
+    "inPersonTitle": "Níbi ìsìn",
+    "inPersonBody": "Mú ẹ̀bùn rẹ wá sí èyíkéyìí nínú àwọn ìsìn wa.",
+    "bankTitle": "Nípasẹ̀ báànkì",
+    "bankName": "Báànkì",
+    "accountName": "Orúkọ àkọsílẹ̀",
+    "accountNumber": "Nọ́mbà àkọsílẹ̀",
+    "copyAccount": "Da nọ́mbà àkọsílẹ̀",
+    "copied": "Ó ti dà",
+    "notPublished": "A kò tí ì fi àwọn àlàyé báànkì síbí. Jọ̀wọ́ padà wá bẹ̀ wò, tàbí béèrè ní ìjọ.",
+    "questions": "Ǹjẹ́ o ní ìbéèrè nípa ìtọrẹ?",
+    "contactLink": "Fi ọ̀rọ̀ ránṣẹ́ sí wa"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Ilẹ̀ Àyànmọ́ Tí Ó Ṣẹ"
@@ -73,6 +88,7 @@
     "gallery": "Àwòrán",
     "events": "Àwọn Ìṣẹ̀lẹ̀",
     "search": "Wá",
+    "give": "Ìtọrẹ",
     "visit": "Ṣètò Ìbẹ̀wò Rẹ",
     "contact": "Kàn Sí Wa",
     "menu": "Ṣí àkójọ",

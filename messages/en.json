@@ -58,6 +58,21 @@
     "events": "Events",
     "hymns": "Hymns"
   },
+  "give": {
+    "heading": "Giving",
+    "intro": "Support the work of the church: in person at a service, or by bank transfer.",
+    "inPersonTitle": "In person",
+    "inPersonBody": "Bring your gift to any of our services.",
+    "bankTitle": "Bank transfer",
+    "bankName": "Bank",
+    "accountName": "Account name",
+    "accountNumber": "Account number",
+    "copyAccount": "Copy account number",
+    "copied": "Copied",
+    "notPublished": "Bank details have not been added yet. Please check back later, or ask at the church.",
+    "questions": "Questions about giving?",
+    "contactLink": "Send us a message"
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land of Fulfilled Destiny"
@@ -73,6 +88,7 @@
     "gallery": "Gallery",
     "events": "Events",
     "search": "Search",
+    "give": "Giving",
     "visit": "Plan Your Visit",
     "contact": "Contact",
     "menu": "Open menu",

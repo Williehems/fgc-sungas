@@ -7,6 +7,7 @@ import {
   ServicesSchema,
   SERVICES_SETTING_KEY,
 } from "@/lib/service-schedule";
+import { GivingSchema } from "@/lib/giving";
 
 export const runtime = "nodejs";
 
@@ -57,6 +58,18 @@ export async function PUT(req: Request) {
       );
     }
     entries[SERVICES_SETTING_KEY] = JSON.stringify(parsed.data);
+  }
+
+  // Giving details are three flat keys; empty strings simply hide them on
+  // /give (see lib/giving.ts).
+  if (body.giving !== undefined) {
+    const parsed = GivingSchema.safeParse(body.giving);
+    if (!parsed.success) {
+      return json({ error: "Check the bank details." }, 400);
+    }
+    for (const [key, value] of Object.entries(parsed.data)) {
+      entries[key] = value;
+    }
   }
 
   await setSiteSettings(entries);
