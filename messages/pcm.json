@@ -81,6 +81,17 @@
   "dailyVerse": {
     "heading": "Verse of the day"
   },
+  "newsletter": {
+    "heading": "Stay in touch",
+    "intro": "Get church news by email once in a while. No spam, and you can ask us to remove you any time.",
+    "emailLabel": "Email address",
+    "placeholder": "you@example.com",
+    "subscribe": "Subscribe",
+    "sending": "Dey send…",
+    "thanks": "Thank you — you dey the list now.",
+    "already": "You dey the list already.",
+    "error": "We no fit save your email. Abeg try again."
+  },
   "site": {
     "name": "Foursquare Gospel Church, Sungas",
     "tagline": "Land Wey Destiny Dey Complete"

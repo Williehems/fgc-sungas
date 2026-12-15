@@ -11,6 +11,7 @@ interface AdminHeaderProps {
 const NAV_ITEMS = [
   { name: "Dashboard", href: "/admin", exact: true },
   { name: "Inbox", href: "/admin/submissions", exact: false },
+  { name: "Subscribers", href: "/admin/subscribers", exact: false },
   { name: "Pictures", href: "/admin/pictures", exact: false },
   { name: "Records", href: "/admin/records", exact: false },
   { name: "Media", href: "/admin/media", exact: false },

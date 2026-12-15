@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { NewsletterForm } from "@/components/newsletter-form";
 import { siteConfig, type Social } from "@/lib/site-config";
 import type { PublicService } from "@/lib/service-schedule";
 import { weekdayName } from "@/lib/weekday";
@@ -48,6 +49,7 @@ export function SiteFooter({
   const tsite = useTranslations("site");
   const tc = useTranslations("contact");
   const tn = useTranslations("nav");
+  const tnl = useTranslations("newsletter");
   const year = new Date().getFullYear();
   const links = connectLinks(contact ?? siteConfig.social);
   const locale = useLocale();
@@ -143,6 +145,14 @@ export function SiteFooter({
               })}
             </ul>
           )}
+        </div>
+      </div>
+
+      <div className="border-t border-cloud/10">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          <h2 className="mb-1 font-serif text-base">{tnl("heading")}</h2>
+          <p className="mb-3 max-w-md text-sm text-cloud/70">{tnl("intro")}</p>
+          <NewsletterForm className="max-w-md" />
         </div>
       </div>
 
