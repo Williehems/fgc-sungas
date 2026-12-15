@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { EmptyState } from "@/components/empty-state";
 import { EmptyStateCta } from "@/components/empty-state-cta";
@@ -6,10 +7,10 @@ import { Markdown } from "@/components/markdown";
 import { MediaFrame } from "@/components/media-frame";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
-import { formatEventRange } from "@/lib/dates";
+import { formatEventDay, formatEventRange } from "@/lib/dates";
 import { pickLocale } from "@/lib/i18n-content";
 import { normalizeEventStatus } from "@/lib/event-status";
-import { listEvents } from "@/lib/queries";
+import { listEvents, listPastEvents } from "@/lib/queries";
 import { images } from "@/lib/images";
 import { buildPageMetadata } from "@/lib/metadata";
 
@@ -37,7 +38,7 @@ export default async function EventsPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "events" });
   const th = await getTranslations({ locale, namespace: "hero" });
-  const events = await listEvents();
+  const [events, past] = await Promise.all([listEvents(), listPastEvents(12)]);
   const activeLocale = locale as Locale;
 
   return (
@@ -109,7 +110,12 @@ export default async function EventsPage({
                       )}
 
                       <h2 className="mt-1.5 text-balance display text-2xl leading-snug text-ink sm:text-[1.75rem]">
-                        {pickLocale(event.title, activeLocale)}
+                        <Link
+                          href={`/events/${event.id}`}
+                          className="transition hover:text-accent-dark"
+                        >
+                          {pickLocale(event.title, activeLocale)}
+                        </Link>
                       </h2>
 
                       {event.location ? (
@@ -142,6 +148,32 @@ export default async function EventsPage({
               );
             })}
           </Reveal>
+        )}
+
+        {past.length > 0 && (
+          <section className="mt-14">
+            <h2 className="display text-2xl text-ink">{t("pastHeading")}</h2>
+            <ul className="mt-4 space-y-2">
+              {past.map((event) => (
+                <li key={event.id}>
+                  <Link
+                    href={`/events/${event.id}`}
+                    className="group flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-2xl bg-white px-4 py-3 ring-1 ring-ink/10 transition hover:ring-ink/25"
+                  >
+                    <time
+                      dateTime={event.event_date}
+                      className="text-sm text-ink/60"
+                    >
+                      {formatEventDay(event.event_date, activeLocale)}
+                    </time>
+                    <span className="font-medium text-ink transition group-hover:text-accent-dark">
+                      {pickLocale(event.title, activeLocale)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </div>
     </>

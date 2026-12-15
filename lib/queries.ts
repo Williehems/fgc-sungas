@@ -215,6 +215,23 @@ export function listEvents(): Promise<EventRow[]> {
   );
 }
 
+/**
+ * Finished events, most recent first, for the public archive. Uses the same
+ * end-time rule as `listEvents`, so an event moves from one list to the other
+ * at exactly the moment it stops being upcoming.
+ */
+export function listPastEvents(limit = 50): Promise<EventRow[]> {
+  return rows<EventRow>(
+    "listPastEvents",
+    `SELECT ${EVENT_FIELDS} FROM events
+      WHERE COALESCE(ends_at, event_date + interval '3 hours') <= now()
+        AND deleted_at IS NULL
+      ORDER BY event_date DESC
+      LIMIT $1`,
+    [limit],
+  );
+}
+
 /** Admin: all events (past + future), soonest first, editable archive. */
 export function listAllEvents(): Promise<EventRow[]> {
   return rows<EventRow>(
