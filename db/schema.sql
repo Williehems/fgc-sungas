@@ -45,6 +45,11 @@ ALTER TABLE records ADD COLUMN IF NOT EXISTS deleted_at  timestamptz;
 ALTER TABLE records ADD COLUMN IF NOT EXISTS updated_at  timestamptz;
 ALTER TABLE media    ADD COLUMN IF NOT EXISTS deleted_at  timestamptz;
 ALTER TABLE media    ADD COLUMN IF NOT EXISTS updated_at  timestamptz;
+
+-- Machine transcript of a recording, filled from the admin (Groq Whisper) and
+-- shown on the public Welcome Messages / Bible Study pages.
+ALTER TABLE media    ADD COLUMN IF NOT EXISTS transcript     jsonb;
+ALTER TABLE media    ADD COLUMN IF NOT EXISTS transcribed_at timestamptz;
 ALTER TABLE events   ADD COLUMN IF NOT EXISTS deleted_at  timestamptz;
 ALTER TABLE events   ADD COLUMN IF NOT EXISTS updated_at  timestamptz;
 

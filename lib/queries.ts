@@ -35,6 +35,10 @@ export type MediaRow = {
   media_url: string | null;
   description: Translatable | null;
   date: string;
+  /** Machine transcript of the recording (English), or null. */
+  transcript?: Translatable | null;
+  /** ISO instant when the transcript was saved, or null. */
+  transcribed_at?: string | null;
 };
 
 export type EventRow = {
@@ -74,8 +78,9 @@ export type PictureRow = {
 // which timezone the server happens to run in.
 const RECORD_FIELDS = `id, type, title, body, to_char(date, 'YYYY-MM-DD') AS date, COALESCE(image_url, NULL) AS image_url, COALESCE(video_url, NULL) AS video_url`;
 
-const MEDIA_FIELDS = `id, category, title, media_url, description,
-       to_char(date, 'YYYY-MM-DD') AS date`;
+const MEDIA_FIELDS = `id, category, title, media_url, description, transcript,
+       to_char(date, 'YYYY-MM-DD') AS date,
+       to_char(transcribed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS transcribed_at`;
 
 const EVENT_FIELDS = `id, title, description, location,
        to_char(event_date AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS event_date,
@@ -197,6 +202,25 @@ export async function getMedia(id: string): Promise<MediaRow | null> {
     [id],
   );
   return found[0] ?? null;
+}
+
+/** Admin: save the machine transcript (English text) of a recording. */
+export async function setMediaTranscript(
+  id: string,
+  text: string,
+): Promise<void> {
+  if (!UUID_RE.test(id)) throw new Error("setMediaTranscript: malformed id");
+  const result = await query(
+    `UPDATE media
+        SET transcript = jsonb_build_object('en', $2::text),
+            transcribed_at = now()
+      WHERE id = $1 AND deleted_at IS NULL
+      RETURNING id`,
+    [id, text],
+  );
+  if (result.rowCount === 0) {
+    throw new NotFoundError("setMediaTranscript: media not found");
+  }
 }
 
 /**
