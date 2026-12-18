@@ -41,7 +41,7 @@ npm run dev
 | `ADMIN_PASSWORD` | Shared password for the `/admin` gate (Phase 4) |
 | `SESSION_SECRET` | Random string signing the admin session cookie |
 | `GROQ_API_KEY` | Powers AI translation (Llama 3.3) + Whisper transcription (Phase 4) |
-| `NEXT_PUBLIC_SITE_URL` | Production origin, set this on Vercel |
+| `NEXT_PUBLIC_SITE_URL` | Production origin, set this on Railway |
 
 Local dev works without a database: every content query degrades to `[]`, and
 the site renders its intentional empty states.
@@ -54,8 +54,9 @@ Schema lives in [`db/schema.sql`](db/schema.sql) (idempotent, safe to re-run).
 npm run migrate   # applies db/schema.sql to DATABASE_URL
 ```
 
-Migrations are **not** automatic on Vercel (serverless). Run the above before
-the first deploy and after every schema change.
+Migrations run automatically on Railway via the pre-deploy command in
+`railway.toml`. Locally (and on any host without a pre-deploy step) run the
+above before the first deploy and after every schema change.
 
 ## Project layout
 
@@ -89,24 +90,46 @@ the first deploy and after every schema change.
   Maps embed needs a `frame-src` allowlist).
 - **Local dev domain**, `localhost:3100` (see `lib/site-url.ts`).
 
-## Deploy
+## Deploy (Railway)
 
-1. Add the `NEXT_PUBLIC_SITE_URL` environment variable on Vercel (point at the
-   real production domain; omit to fall back to `VERCEL_URL`).
-2. Run `npm run migrate` against the production database once.
-3. Deploy the `main` branch, Vercel builds and serves automatically.
+The app is a plain Next.js server, so Railway runs it as a long-lived Node
+service (`next start`), with none of Vercel's serverless limits.
+[`railway.toml`](railway.toml) sets the build/start commands, the
+`/api/health` healthcheck and a pre-deploy `npm run migrate` (so schema changes
+ship with the release; if the plan has no pre-deploy step, run `npm run migrate`
+once by hand instead).
+
+1. **Export the Vercel environment first** (in the project directory, once
+   `vercel login` and `vercel link` are done):
+   `vercel env pull .env.production.local`
+2. Create a Railway project from the GitHub repo.
+3. Copy every variable into the Railway service: `DATABASE_URL` (the same Neon
+   URL works; Railway's own Postgres plugin is an alternative), `ADMIN_PASSWORD`,
+   `SESSION_SECRET`, `GROQ_API_KEY`, `NEXT_PUBLIC_SITE_URL` and
+   `BLOB_READ_WRITE_TOKEN` (see Uploads below).
+4. Set `NEXT_PUBLIC_SITE_URL` to the final public origin (the custom domain,
+   e.g. `https://fgcsungas.org`). Canonicals, Open Graph tags, the sitemap and
+   the JSON-LD all derive from it, and the app refuses to run in production
+   without it.
+5. Add the custom domain in the Railway service settings and create the DNS
+   records Railway shows at your domain registrar. Railway terminates TLS.
+6. Once the domain answers, remove the old Vercel project (or keep it as a
+   redirect) so the two hosts cannot disagree.
+
+Railway injects `PORT`; `next start` picks it up, so no extra config is needed.
 
 ### Uploads (Vercel Blob)
 
-Uploads from `/admin` (pictures, PDFs, audio) are stored in Vercel Blob.
+Uploads from `/admin` (pictures, PDFs, audio) are stored in Vercel Blob, which
+keeps working from Railway - but only through a long-lived token.
 
 1. Vercel dashboard, Storage, Create, Blob. Choose **Public** access. The public
    pages serve these files by URL, and Vercel does not allow changing a store's
    access mode after it is created, so a private store cannot be used here.
-2. Connect the store to the project. Keep one Blob store connected at a time so
-   `BLOB_STORE_ID` is unambiguous.
-3. Redeploy so the new environment reaches the Functions, then upload once from
-   `/admin/pictures` to confirm.
+2. Create a read-write token for the store and set it as
+   `BLOB_READ_WRITE_TOKEN` on Railway. The OIDC shortcut (`BLOB_STORE_ID` plus
+   per-request `x-vercel-oidc-token`) only exists on Vercel itself.
+3. Redeploy, then upload once from `/admin/pictures` to confirm.
 
 ### Third-party file hosting
 
