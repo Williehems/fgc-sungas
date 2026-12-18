@@ -12,8 +12,10 @@
 // Provenance. No credit is rendered on the site: the hero was supplied locally
 // and the rest are Pexels or CC0, none of which requires attribution. Keep this
 // list accurate so a later editor can check a licence or fetch a clean copy.
-// - /hero.webp: a drumming group in the church hall, supplied locally. Confirm
-//   the photographer and permission; record them here.
+// - /hero-church.jpg: the church building (front entrance, Fourfold Gospel
+//   emblem), photographed by the church and supplied locally on 2026-12-18,
+//   from 20261213_160712.jpg (resized to 2400px wide, quality 82). Replaces
+//   /hero.webp (a drumming group in the church hall, also supplied locally).
 // - /cta-visit.webp: Pexels 12044265, Brett Sayles, Pexels licence.
 // - /cta-give.webp: Wikimedia Commons, "Passing a basket for Giving ritual",
 //   Mawakhiwe, CC0.
@@ -34,10 +36,10 @@ export type SiteImage = {
 };
 
 export const images = {
-  // Full-bleed home hero: a drumming group in the church hall.
+  // Full-bleed home hero: the church building itself, seen from the street.
   // Decorative, because the h1 carries the meaning.
   hero: {
-    src: "/hero.webp",
+    src: "/hero-church.jpg",
     alt: "",
   },
   // "Plan a visit" CTA banner: a worship band leading a service.
